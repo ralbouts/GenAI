@@ -8,14 +8,14 @@ SCRYFALL_BASE = "https://api.scryfall.com"
 _last_request = 0.0
 
 
-async def _get(url: str) -> dict:
+async def _get(url: str, params: dict | None = None) -> dict:
     global _last_request
     now = asyncio.get_event_loop().time()
     wait = 0.1 - (now - _last_request)
     if wait > 0:
         await asyncio.sleep(wait)
     async with httpx.AsyncClient() as client:
-        r = await client.get(url, timeout=10)
+        r = await client.get(url, params=params, timeout=10)
         r.raise_for_status()
     _last_request = asyncio.get_event_loop().time()
     return r.json()
@@ -68,11 +68,11 @@ async def get_card_by_name(name: str, db: Session) -> Card | None:
     if existing:
         return existing
     try:
-        data = await _get(f"{SCRYFALL_BASE}/cards/named?exact={httpx.URL('', params={'exact': name}).params}")
+        data = await _get(f"{SCRYFALL_BASE}/cards/named", params={"exact": name})
         return _upsert_card(db, data)
     except httpx.HTTPStatusError:
         try:
-            data = await _get(f"{SCRYFALL_BASE}/cards/named?fuzzy={name}")
+            data = await _get(f"{SCRYFALL_BASE}/cards/named", params={"fuzzy": name})
             return _upsert_card(db, data)
         except httpx.HTTPStatusError:
             return None

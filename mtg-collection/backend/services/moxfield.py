@@ -21,10 +21,10 @@ async def fetch_deck(deck_id: str) -> dict:
 
 def parse_deck(data: dict) -> dict:
     """Normalize Moxfield deck response into a flat structure."""
-    boards = data.get("boards", {})
 
     def get_cards(board_name: str) -> list[dict]:
-        board = boards.get(board_name, {})
+        board = data.get(board_name, {})
+        # board is a dict keyed by card name; each value has quantity + card sub-object
         return [
             {
                 "name": entry["card"]["name"],
@@ -32,7 +32,8 @@ def parse_deck(data: dict) -> dict:
                 "quantity": entry["quantity"],
                 "board": board_name,
             }
-            for entry in board.get("cards", {}).values()
+            for entry in (board.values() if isinstance(board, dict) else [])
+            if isinstance(entry, dict) and "card" in entry
         ]
 
     commanders = get_cards("commanders")

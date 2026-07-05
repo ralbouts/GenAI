@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
-  getDeck, getDeckCards, getPrimer, savePrimer, updateDeck,
+  getDeck, getDeckCards, getPrimer, savePrimer, updateDeck, deleteDeck, getDeckSummary,
   type Deck, type DeckCard, type Primer,
 } from "../api/client";
 import BracketBadge from "../components/BracketBadge";
@@ -24,11 +24,13 @@ export default function DeckDetail() {
   const [primerDraft, setPrimerDraft] = useState<Partial<Primer>>({});
   const [hoveredCard, setHoveredCard] = useState<DeckCard | null>(null);
   const [bracketEdit, setBracketEdit] = useState(false);
+  const [summary, setSummary] = useState<Record<string, number>>({});
 
   useEffect(() => {
     getDeck(deckId).then(setDeck);
     getDeckCards(deckId).then(setCards);
     getPrimer(deckId).then(setPrimer);
+    getDeckSummary(deckId).then(setSummary);
   }, [deckId]);
 
   const savePrimerChanges = async () => {
@@ -62,7 +64,19 @@ export default function DeckDetail() {
   return (
     <div className="p-6 max-w-6xl mx-auto">
       {/* Header */}
-      <button onClick={() => nav("/")} className="text-gray-400 hover:text-white text-sm mb-4 block">← Back to decks</button>
+      <div className="flex items-center justify-between mb-4">
+        <button onClick={() => nav("/")} className="text-gray-400 hover:text-white text-sm">← Back to decks</button>
+        <button
+          onClick={async () => {
+            if (!confirm(`Delete "${deck.name}"? This cannot be undone.`)) return;
+            await deleteDeck(deckId);
+            nav("/");
+          }}
+          className="text-red-500 hover:text-red-400 text-sm"
+        >
+          Delete deck
+        </button>
+      </div>
       <div className="flex gap-6 mb-6 items-start">
         {deck.commander?.image_uri && (
           <img src={deck.commander.image_uri} alt={deck.commander.name} className="w-32 rounded-xl shadow-lg hidden sm:block" />
@@ -116,6 +130,7 @@ export default function DeckDetail() {
             )}
           </div>
 
+          {/* Overview */}
           <section>
             <h2 className="text-lg font-semibold text-white mb-2">Overview</h2>
             {editingPrimer ? (
@@ -126,57 +141,140 @@ export default function DeckDetail() {
             )}
           </section>
 
-          {primer.strategies.length > 0 && (
+          {/* Strategies */}
+          {(editingPrimer || (primerDraft.strategies ?? primer.strategies).length > 0) && (
             <section>
               <h2 className="text-lg font-semibold text-white mb-3">Strategies</h2>
               <div className="space-y-3">
-                {primer.strategies.map((s, i) => (
+                {(editingPrimer ? primerDraft.strategies ?? [] : primer.strategies).map((s, i) => (
                   <div key={i} className="bg-gray-800 rounded-lg p-4">
-                    <h3 className="text-indigo-400 font-medium mb-1">{s.title}</h3>
-                    <p className="text-gray-300 text-sm">{s.body}</p>
+                    {editingPrimer ? (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <input className="flex-1 bg-gray-700 text-white rounded px-3 py-1.5 text-sm border border-gray-600 focus:border-indigo-500 outline-none"
+                            value={s.title} placeholder="Strategy title"
+                            onChange={(e) => { const a = [...(primerDraft.strategies ?? [])]; a[i] = { ...a[i], title: e.target.value }; setPrimerDraft({ ...primerDraft, strategies: a }); }} />
+                          <button onClick={() => { const a = (primerDraft.strategies ?? []).filter((_, j) => j !== i); setPrimerDraft({ ...primerDraft, strategies: a }); }}
+                            className="text-red-400 hover:text-red-300 px-2 text-lg">×</button>
+                        </div>
+                        <textarea className="w-full bg-gray-700 text-gray-100 rounded px-3 py-2 text-sm h-20 border border-gray-600 focus:border-indigo-500 outline-none"
+                          value={s.body} placeholder="Strategy description"
+                          onChange={(e) => { const a = [...(primerDraft.strategies ?? [])]; a[i] = { ...a[i], body: e.target.value }; setPrimerDraft({ ...primerDraft, strategies: a }); }} />
+                      </div>
+                    ) : (
+                      <>
+                        <h3 className="text-indigo-400 font-medium mb-1">{s.title}</h3>
+                        <p className="text-gray-300 text-sm">{s.body}</p>
+                      </>
+                    )}
                   </div>
                 ))}
+                {editingPrimer && (
+                  <button onClick={() => setPrimerDraft({ ...primerDraft, strategies: [...(primerDraft.strategies ?? []), { title: "", body: "" }] })}
+                    className="w-full border border-dashed border-gray-600 hover:border-indigo-500 text-gray-400 hover:text-white rounded-lg py-2 text-sm transition-colors">
+                    + Add Strategy
+                  </button>
+                )}
               </div>
             </section>
           )}
 
-          {primer.cards_of_note.length > 0 && (
+          {/* Key Cards */}
+          {(editingPrimer || (primerDraft.cards_of_note ?? primer.cards_of_note).length > 0) && (
             <section>
               <h2 className="text-lg font-semibold text-white mb-3">Key Cards</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {primer.cards_of_note.map((cn, i) => {
+                {(editingPrimer ? primerDraft.cards_of_note ?? [] : primer.cards_of_note).map((cn, i) => {
                   const card = cards.find((c) => c.scryfall_id === cn.scryfall_id);
                   return (
                     <div key={i} className="bg-gray-800 rounded-lg overflow-hidden">
                       <CardImage uri={card?.image_uri ?? null} name={card?.name ?? cn.scryfall_id} className="w-full aspect-[5/7] object-cover" />
-                      <p className="p-2 text-xs text-gray-300">{cn.note}</p>
+                      {editingPrimer ? (
+                        <div className="p-2 space-y-1">
+                          <input className="w-full bg-gray-700 text-gray-100 rounded px-2 py-1 text-xs border border-gray-600 focus:border-indigo-500 outline-none"
+                            value={cn.scryfall_id} placeholder="Scryfall ID"
+                            onChange={(e) => { const a = [...(primerDraft.cards_of_note ?? [])]; a[i] = { ...a[i], scryfall_id: e.target.value }; setPrimerDraft({ ...primerDraft, cards_of_note: a }); }} />
+                          <textarea className="w-full bg-gray-700 text-gray-100 rounded px-2 py-1 text-xs h-16 border border-gray-600 focus:border-indigo-500 outline-none"
+                            value={cn.note} placeholder="Note about this card"
+                            onChange={(e) => { const a = [...(primerDraft.cards_of_note ?? [])]; a[i] = { ...a[i], note: e.target.value }; setPrimerDraft({ ...primerDraft, cards_of_note: a }); }} />
+                          <button onClick={() => { const a = (primerDraft.cards_of_note ?? []).filter((_, j) => j !== i); setPrimerDraft({ ...primerDraft, cards_of_note: a }); }}
+                            className="w-full text-red-400 hover:text-red-300 text-xs">Remove</button>
+                        </div>
+                      ) : (
+                        <p className="p-2 text-xs text-gray-300">{cn.note}</p>
+                      )}
                     </div>
                   );
                 })}
+                {editingPrimer && (
+                  <button onClick={() => setPrimerDraft({ ...primerDraft, cards_of_note: [...(primerDraft.cards_of_note ?? []), { scryfall_id: "", note: "" }] })}
+                    className="border border-dashed border-gray-600 hover:border-indigo-500 text-gray-400 hover:text-white rounded-lg aspect-[5/7] flex items-center justify-center text-sm transition-colors">
+                    + Add Card
+                  </button>
+                )}
               </div>
             </section>
           )}
 
-          {primer.combos.length > 0 && (
+          {/* Combos */}
+          {(editingPrimer || (primerDraft.combos ?? primer.combos).length > 0) && (
             <section>
               <h2 className="text-lg font-semibold text-white mb-3">Combos</h2>
               <div className="space-y-3">
-                {primer.combos.map((combo, i) => (
+                {(editingPrimer ? primerDraft.combos ?? [] : primer.combos).map((combo, i) => (
                   <div key={i} className="bg-gray-800 rounded-lg p-4">
-                    <p className="text-gray-300 text-sm">{combo.description}</p>
+                    {editingPrimer ? (
+                      <div className="flex gap-2">
+                        <textarea className="flex-1 bg-gray-700 text-gray-100 rounded px-3 py-2 text-sm h-20 border border-gray-600 focus:border-indigo-500 outline-none"
+                          value={combo.description} placeholder="Describe the combo and its pieces"
+                          onChange={(e) => { const a = [...(primerDraft.combos ?? [])]; a[i] = { ...a[i], description: e.target.value }; setPrimerDraft({ ...primerDraft, combos: a }); }} />
+                        <button onClick={() => { const a = (primerDraft.combos ?? []).filter((_, j) => j !== i); setPrimerDraft({ ...primerDraft, combos: a }); }}
+                          className="text-red-400 hover:text-red-300 px-1 text-lg self-start">×</button>
+                      </div>
+                    ) : (
+                      <p className="text-gray-300 text-sm">{combo.description}</p>
+                    )}
                   </div>
                 ))}
+                {editingPrimer && (
+                  <button onClick={() => setPrimerDraft({ ...primerDraft, combos: [...(primerDraft.combos ?? []), { card_ids: [], description: "" }] })}
+                    className="w-full border border-dashed border-gray-600 hover:border-indigo-500 text-gray-400 hover:text-white rounded-lg py-2 text-sm transition-colors">
+                    + Add Combo
+                  </button>
+                )}
               </div>
             </section>
           )}
 
-          {primer.tips.length > 0 && (
+          {/* Tips */}
+          {(editingPrimer || (primerDraft.tips ?? primer.tips).length > 0) && (
             <section>
               <h2 className="text-lg font-semibold text-white mb-3">Tips</h2>
               <ul className="space-y-2">
-                {primer.tips.map((tip, i) => (
-                  <li key={i} className="text-gray-300 text-sm flex gap-2"><span className="text-indigo-400">•</span>{tip}</li>
+                {(editingPrimer ? primerDraft.tips ?? [] : primer.tips).map((tip, i) => (
+                  <li key={i} className="flex gap-2 items-start">
+                    <span className="text-indigo-400 mt-0.5">•</span>
+                    {editingPrimer ? (
+                      <>
+                        <input className="flex-1 bg-gray-700 text-gray-100 rounded px-3 py-1.5 text-sm border border-gray-600 focus:border-indigo-500 outline-none"
+                          value={tip}
+                          onChange={(e) => { const a = [...(primerDraft.tips ?? [])]; a[i] = e.target.value; setPrimerDraft({ ...primerDraft, tips: a }); }} />
+                        <button onClick={() => { const a = (primerDraft.tips ?? []).filter((_, j) => j !== i); setPrimerDraft({ ...primerDraft, tips: a }); }}
+                          className="text-red-400 hover:text-red-300 text-lg leading-none">×</button>
+                      </>
+                    ) : (
+                      <span className="text-gray-300 text-sm">{tip}</span>
+                    )}
+                  </li>
                 ))}
+                {editingPrimer && (
+                  <li>
+                    <button onClick={() => setPrimerDraft({ ...primerDraft, tips: [...(primerDraft.tips ?? []), ""] })}
+                      className="ml-4 text-gray-400 hover:text-white text-sm border border-dashed border-gray-600 hover:border-indigo-500 rounded px-3 py-1 transition-colors">
+                      + Add Tip
+                    </button>
+                  </li>
+                )}
               </ul>
             </section>
           )}
@@ -218,15 +316,37 @@ export default function DeckDetail() {
       {/* Stats Tab */}
       {tab === "stats" && (
         <div className="space-y-8">
+
+          {Object.keys(summary).length > 0 && (
+            <div>
+              <h2 className="text-lg font-semibold text-white mb-4">Functional Summary</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {Object.entries(summary).map(([label, count]) => (
+                  <div key={label} className="bg-gray-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                    <span className="text-gray-300 text-sm">{label}</span>
+                    <span className="text-white font-bold text-lg leading-none">{count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
             <h2 className="text-lg font-semibold text-white mb-4">Mana Curve</h2>
-            <div className="flex items-end gap-2 h-32">
+            <div className="flex items-end gap-2" style={{ height: "120px" }}>
               {manaCurve.map((x) => (
-                <div key={x.cmc} className="flex flex-col items-center gap-1 flex-1">
-                  <span className="text-xs text-gray-400">{x.count || ""}</span>
-                  <div className="w-full bg-indigo-600 rounded-t transition-all" style={{ height: `${(x.count / maxCurve) * 100}%`, minHeight: x.count > 0 ? "4px" : "0" }} />
-                  <span className="text-xs text-gray-400">{x.cmc}</span>
+                <div key={x.cmc} className="flex flex-col items-center justify-end flex-1 h-full">
+                  <span className="text-xs text-gray-400 mb-1">{x.count || ""}</span>
+                  <div
+                    className="w-full bg-indigo-600 rounded-t transition-all"
+                    style={{ height: x.count > 0 ? `${Math.max((x.count / maxCurve) * 100, 4)}px` : "0" }}
+                  />
                 </div>
+              ))}
+            </div>
+            <div className="flex gap-2 mt-1">
+              {manaCurve.map((x) => (
+                <div key={x.cmc} className="flex-1 text-center text-xs text-gray-400">{x.cmc}</div>
               ))}
             </div>
           </div>
@@ -236,8 +356,8 @@ export default function DeckDetail() {
             <div className="flex gap-3 flex-wrap">
               {Object.entries(colorCounts).map(([col, count]) => (
                 <div key={col} className={`${COLOR_BG[col] ?? "bg-gray-600"} rounded-lg px-4 py-3 text-center min-w-16`}>
-                  <div className="text-white font-bold text-lg">{count}</div>
-                  <div className="text-white/80 text-xs">{COLOR_NAMES[col] ?? col}</div>
+                  <div className="text-black font-bold text-lg">{count}</div>
+                  <div className="text-black/70 text-xs">{COLOR_NAMES[col] ?? col}</div>
                 </div>
               ))}
             </div>
