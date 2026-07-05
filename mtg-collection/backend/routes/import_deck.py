@@ -9,6 +9,27 @@ from services import scryfall, moxfield
 router = APIRouter(prefix="/import", tags=["import"])
 
 
+@router.get("/debug")
+async def debug_moxfield(url: str):
+    deck_id = moxfield.extract_deck_id(url)
+    if not deck_id:
+        raise HTTPException(400, "Invalid URL")
+    raw = await moxfield.fetch_deck(deck_id)
+    boards = raw.get("boards", {})
+    return {
+        "top_level_keys": list(raw.keys()),
+        "board_keys": list(boards.keys()),
+        "boards_sample": {
+            k: {
+                "keys": list(v.keys()) if isinstance(v, dict) else type(v).__name__,
+                "cards_type": type(v.get("cards", None)).__name__ if isinstance(v, dict) else None,
+                "cards_sample": list(v.get("cards", {}).items())[:2] if isinstance(v, dict) else None,
+            }
+            for k, v in boards.items()
+        },
+    }
+
+
 class ImportRequest(BaseModel):
     url: str
     existing_deck_id: int | None = None  # if set, update this deck instead of creating new
@@ -91,7 +112,10 @@ async def do_import(body: ImportRequest, db: Session = Depends(get_db)):
 
     # Resolve and add mainboard cards
     for entry in parsed["mainboard"]:
-        card = await scryfall.get_card_by_name(entry["name"], db)
+        if entry.get("scryfall_id"):
+            card = await scryfall.get_card_by_id(entry["scryfall_id"], db)
+        else:
+            card = await scryfall.get_card_by_name(entry["name"], db)
         if not card:
             continue
         category = _categorize(card.type_line or "")

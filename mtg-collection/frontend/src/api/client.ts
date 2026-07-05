@@ -16,6 +16,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 export const getDecks = () => request<Deck[]>("/decks/");
 export const getDeck = (id: number) => request<Deck>(`/decks/${id}`);
 export const getDeckCards = (id: number) => request<DeckCard[]>(`/decks/${id}/cards`);
+export const getDeckSummary = (id: number) => request<Record<string, number>>(`/decks/${id}/summary`);
 export const createDeck = (body: Partial<Deck>) => request<Deck>("/decks/", { method: "POST", body: JSON.stringify(body) });
 export const updateDeck = (id: number, body: Partial<Deck>) => request<Deck>(`/decks/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 export const deleteDeck = (id: number) => request(`/decks/${id}`, { method: "DELETE" });
