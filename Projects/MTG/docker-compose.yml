@@ -1,0 +1,9 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: commander-site
+    ports:
+      - "80:80"
+    volumes:
+      - .:/usr/share/nginx/html:ro
+    restart: unless-stopped

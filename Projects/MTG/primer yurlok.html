@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yurlok of Scorch Thrash — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:        #060e08;
+            --bg2:       #0c180f;
+            --bg3:       #101f13;
+            --gold:      #16a34a;
+            --gold2:     #4ade80;
+            --text:      #e0ddd8;
+            --muted:     #888;
+            --border:    #1a2e1c;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        .hero {
+            background: linear-gradient(160deg, #030a04 0%, #071208 40%, #09080a 100%);
+            border-bottom: 3px solid var(--gold);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:''; position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(22,163,74,.15) 0%, rgba(10,80,20,.08) 40%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero::after {
+            content:''; position:absolute; inset:0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(180,60,20,.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(22,163,74,.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--gold2);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(74,222,128,.45), 0 0 80px rgba(22,163,74,.25);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub { color:var(--muted); letter-spacing:3px; font-size:.95em; margin-bottom:30px; position:relative; }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 50px rgba(22,163,74,.35), 0 0 100px rgba(10,50,15,.4);
+            position: relative;
+        }
+
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--gold2); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:#fff; }
+
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        h2 {
+            font-size:1.8em; color:var(--gold2); letter-spacing:2px;
+            margin-bottom:18px; display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--gold),transparent); }
+        h3 { color:var(--gold2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n   { font-size:2.4em; color:var(--gold2); font-weight:bold; }
+        .stat .lbl { font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--gold2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        .box { background:var(--bg2); border-left:4px solid var(--gold); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip   { border-left-color:#4a90d9; }
+        .box.warn  { border-left-color:#ef4444; }
+        .box.combo { border-left-color:#9b59b6; }
+        .box.rules { border-left-color:#f59e0b; }
+
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--gold); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--gold2); margin-bottom:4px; }
+
+        .layer-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; margin:20px 0; }
+        .layer-card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:22px; position:relative; overflow:hidden;
+        }
+        .layer-card::before {
+            content: attr(data-num);
+            position:absolute; right:16px; top:10px;
+            font-size:3.5em; font-weight:bold; color:rgba(74,222,128,.07);
+            font-family:Georgia,serif; line-height:1;
+        }
+        .layer-card h4 { color:var(--gold2); margin-bottom:10px; font-size:1.05em; }
+        .layer-card p  { font-size:.88em; color:#bbb; margin:0; line-height:1.65; }
+        .layer-card .layer-label {
+            display:inline-block; font-size:.68em; font-weight:700; letter-spacing:.08em;
+            padding:2px 10px; border-radius:10px; text-transform:uppercase; margin-bottom:10px;
+        }
+        .layer-guaranteed { background:#0f2e14; color:#4ade80; border:1px solid #16a34a; }
+        .layer-punish     { background:#2e1a0a; color:#fb923c; border:1px solid #c2670a; }
+        .layer-denial     { background:#1a0f2e; color:#c4b5fd; border:1px solid #7c3aed; }
+
+        .tutor-list { list-style:none; padding:0; }
+        .tutor-list li {
+            border-left:3px solid var(--gold);
+            padding:10px 16px; margin-bottom:8px;
+            background:var(--bg2); border-radius:0 6px 6px 0;
+            font-size:.93em;
+        }
+        .tutor-list li strong { color:var(--gold2); }
+
+        .land-group { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; margin:18px 0; }
+        .land-card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .land-card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); }
+        .land-card img  { width:100%; border-radius:7px; display:block; }
+        .land-card span { display:block; margin-top:6px; font-size:.75em; color:var(--muted); }
+
+        footer {
+            background:var(--bg3); border-top:3px solid var(--gold);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--gold2); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+    
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--gold);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-b">B</span>
+        <span class="pip pip-r">R</span>
+        <span class="pip pip-g">G</span>
+    </div>
+    <h1>YURLOK OF SCORCH THRASH</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; JUND (B/R/G)</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 25-05-2026</div>
+    <div style="color:var(--gold);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">GROUP SLUG ENCHANTRESS &nbsp;·&nbsp; JOHNNY</div>
+    <img src="images/Yurlok of Scorch Thrash.jpg" alt="Yurlok of Scorch Thrash">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#layers">The Three Layers</a></li>
+        <li><a href="#enchantress">Enchantress Engine</a></li>
+        <li><a href="#mana">Mana Engine</a></li>
+        <li><a href="#pillowfort">Pillowfort</a></li>
+        <li><a href="#winconditions">Win Conditions</a></li>
+        <li><a href="#combos">Combo Package</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 1: OVERVIEW -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+
+    <p>What if every resource in the game — every land tap, every spell cast, every card drawn — slowly bled your opponents dry? Yurlok of Scorch Thrash turns the basic act of generating mana into a weapon. As long as Yurlok is on the battlefield, any player who lets mana go unspent pays for it in life. The table is never safe.</p>
+    <p>This is a <strong style="color:var(--gold2)">Group Slug Enchantress</strong> deck. Group Slug means everyone suffers — mana punishment, land punishment, spell punishment, and attack punishment stack up across the table while a deep enchantment package keeps your hand full. Unlike conventional aggro or control, you don't need to target any single opponent. The board state itself kills people.</p>
+    <p>No game plays the same way twice. Depending on which enchantments land, you might win through attrition, through a lethal X-spell fueled by a massive mana engine, or through a single Blasphemous Act that deals 13 damage per creature to every controller on the board. The deck is deliberately built without tutors — the chaos of drawing into different combinations each game is the point.</p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">3</div><div class="lbl">COLORS (B/R/G)</div></div>
+        <div class="stat"><div class="n">~24</div><div class="lbl">ENCHANTMENTS</div></div>
+        <div class="stat"><div class="n">36</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">3</div><div class="lbl">CMC COMMANDER</div></div>
+        <div class="stat"><div class="n">7</div><div class="lbl">POWER LEVEL (1–10)</div></div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Deck Identity:</strong> Force mana into everyone's pool, punish them for spending it and for having it unspent, protect yourself with pillowfort enchantments, draw your entire deck through the enchantress engine, and close with lethal X-spells backed by a mana tripler and doubler. Every game is different. Every game is dangerous.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 2: THE COMMANDER -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Yurlok of Scorch Thrash.jpg" alt="Yurlok of Scorch Thrash">
+        <div>
+            <h4>Yurlok of Scorch Thrash</h4>
+            <p><strong style="color:var(--gold)">BRG · 3/3 · Legendary Creature — Lizard Shaman · Vigilance</strong></p>
+            <p style="margin-top:10px;"><em>"A player losing unspent mana causes that player to lose that much life."</em></p>
+            <p style="margin-top:10px;"><em>"{T}: Each player adds {B}{R}{G}."</em></p>
+            <p style="margin-top:10px;">Yurlok has two abilities working in tandem. The <strong style="color:var(--gold2)">passive ability</strong> is always active the moment he enters the battlefield — it converts the normal rule of "unused mana empties harmlessly" into "unused mana deals damage." This fires automatically at the end of every step and phase for every player at the table.</p>
+            <p>The <strong style="color:var(--gold2)">tap ability</strong> injects {B}{R}{G} into every player's mana pool simultaneously. Most players will struggle to spend all three colours in one main phase — especially if you've already disrupted their spell-casting with City of Solitude or loaded their pool with extra mana from Mana Flare. Whatever they can't spend becomes damage.</p>
+            <p><strong style="color:var(--gold2)">Vigilance</strong> is the hidden gem. Yurlok doesn't tap when he attacks, meaning he can attack in combat and still be tapped for his {T} ability in the postcombat main phase — dealing damage through combat and pumping everyone's mana pool in the same turn.</p>
+        </div>
+    </div>
+
+    <div class="box rules">
+        <strong style="color:#f59e0b">Critical Rules Interaction — Tapping ≠ Mana Production:</strong> In Magic, tapping a land and activating its mana ability are two separate things. When an effect <em>forces</em> a land to tap (like War's Toll or Mana Web), that land just becomes tapped — <strong>no mana is produced.</strong> The mana ability was never activated. This means War's Toll and Mana Web are <em>resource denial</em> tools, not mana-flooding tools. They lock opponents out of their lands without feeding Yurlok's passive. The real mana injection comes from Yurlok's {T} ability and Eladamri's Vineyard — both add mana directly to players' pools whether they want it or not.
+    </div>
+
+    <div class="box tip">
+        <strong style="color:#4a90d9">Horizon Stone — Your Protection:</strong> Normally, Yurlok's passive hurts you too. Horizon Stone changes this: "If unused mana would be emptied from your mana pool, that mana becomes colorless instead." Your unspent mana doesn't disappear — it rolls over as colourless. Yurlok's passive never fires on you as long as Horizon Stone is in play. Getting this online early is a significant asymmetry in your favour.
+    </div>
+
+    <h3>Vigilance Sequence</h3>
+    <p>A typical Yurlok turn with vigilance:</p>
+    <ol style="padding-left:24px;color:#bbb;font-size:.93em;line-height:2;">
+        <li>Untap step — Yurlok untaps normally</li>
+        <li>Precombat main — cast spells, build board, don't tap Yurlok yet</li>
+        <li>Combat — declare Yurlok as an attacker. Due to vigilance, he stays untapped</li>
+        <li>Postcombat main — <strong style="color:var(--gold2)">tap Yurlok:</strong> each player adds {B}{R}{G}. Anyone who can't spend all of it by end of phase loses 3 life minimum</li>
+    </ol>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 3: THE THREE DAMAGE LAYERS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="layers">
+    <h2>The Three Damage Layers</h2>
+
+    <p>The deck punishes opponents through three distinct mechanisms. Opponents who dodge one layer walk straight into another. All three can fire simultaneously in a single turn cycle.</p>
+
+    <div class="layer-grid">
+        <div class="layer-card" data-num="1">
+            <span class="layer-label layer-guaranteed">Guaranteed</span>
+            <h4>Layer 1 — Forced Mana</h4>
+            <p>Mana is added to every player's pool whether they want it or not. Yurlok's {T} ability gives everyone {B}{R}{G}. Eladamri's Vineyard gives everyone {G}{G} at the start of each precombat main phase. Players receive this mana involuntarily — if they can't spend all of it before the end of the phase, Yurlok's passive converts it to life loss. This layer fires every turn regardless of what opponents do.</p>
+        </div>
+        <div class="layer-card" data-num="2">
+            <span class="layer-label layer-punish">Punishes Playing</span>
+            <h4>Layer 2 — Mana Punishment</h4>
+            <p>These effects punish players for tapping their own lands. Manabarbs deals 1 damage per mana tapped. Overabundance makes each land tap for 3 mana but deals 1 damage per mana produced. Mana Flare and Heartbeat of Spring double all mana from land taps, inflating pools players may not fully spend. Opponents <em>could</em> choose not to tap their lands — but then they can't cast spells. This layer fires whenever opponents play the game normally.</p>
+        </div>
+        <div class="layer-card" data-num="3">
+            <span class="layer-label layer-denial">Denial Trap</span>
+            <h4>Layer 3 — The Damned-Either-Way Trap</h4>
+            <p>Citadel of Pain punishes players for ending upkeep with untapped lands — forcing them to tap. Power Surge punishes players for having untapped lands from the previous upkeep — also forcing tapping. War's Toll and Mana Web force all matching lands to tap when any one is tapped — but those forced lands produce no mana (forced tap ≠ mana ability activation). Result: opponents are pressured to tap, but doing so locks all their lands without generating full mana. Tapped out, lower mana than expected, and Yurlok still feeds on whatever they couldn't spend.</p>
+        </div>
+    </div>
+
+    <div class="box combo">
+        <strong style="color:#9b59b6">Wound Reflection Multiplier:</strong> Every point of damage from all three layers is doubled by Wound Reflection — "Whenever an opponent loses life, they lose that much life again." A player who would lose 6 life from unspent mana loses 12. A Blasphemous Act that kills 4 creatures whose controllers take 13 damage each becomes 26 each. Wound Reflection is the single card that most accelerates the clock and should be protected at all costs once it resolves.
+    </div>
+
+    <h3>Repercussion — The Board Wipe Combo</h3>
+    <div class="row">
+        <img src="images/Repercussion.jpg" alt="Repercussion">
+        <div>
+            <h4>Repercussion + Blasphemous Act</h4>
+            <p>Repercussion: "Whenever a creature is dealt damage, Repercussion deals that much damage to that creature's controller." Blasphemous Act deals 13 damage to every creature on the battlefield. With Repercussion in play, each creature causes its controller to take 13 damage as well. With Wound Reflection, each controller then takes another 13. A board of 8 creatures across three opponents — just 2-3 per player — deals 26 damage per creature to each controller. This can eliminate the entire table from a single 1-mana board wipe. Repercussion is an enchantment, so it triggers Eidolon of Blossoms on ETB.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 4: ENCHANTRESS ENGINE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="enchantress">
+    <h2>Enchantress Engine</h2>
+
+    <p>With ~24 enchantments in the deck, the enchantress draw package turns every punishment piece you cast into a free card draw. The more enchantments you chain, the more cards you draw, the more enchantments you find. In an active game, a single turn can cycle through 5–8 cards simply from playing enchantments.</p>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Enchantress%2527s Presence.jpg" alt="Enchantress's Presence">
+            <span>Enchantress's Presence</span>
+        </div>
+        <div class="card">
+            <img src="images/Eidolon of Blossoms.jpg" alt="Eidolon of Blossoms">
+            <span>Eidolon of Blossoms</span>
+        </div>
+        <div class="card">
+            <img src="images/Argothian Enchantress.jpg" alt="Argothian Enchantress">
+            <span>Argothian Enchantress</span>
+        </div>
+        <div class="card">
+            <img src="images/Phyrexian Arena.jpg" alt="Phyrexian Arena">
+            <span>Phyrexian Arena</span>
+        </div>
+        <div class="card">
+            <img src="images/Greed.jpg" alt="Greed">
+            <span>Greed</span>
+        </div>
+        <div class="card">
+            <img src="images/Decree of Pain.jpg" alt="Decree of Pain">
+            <span>Decree of Pain</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Enchantress%2527s Presence.jpg" alt="Enchantress's Presence">
+        <div>
+            <h4>The Three Enchantresses</h4>
+            <p><strong style="color:var(--gold2)">Enchantress's Presence</strong> draws a card whenever you cast an enchantment. <strong style="color:var(--gold2)">Eidolon of Blossoms</strong> draws a card whenever any enchantment enters the battlefield under your control (including itself). <strong style="color:var(--gold2)">Argothian Enchantress</strong> draws a card whenever you cast an enchantment and has shroud, making it nearly impossible to remove. Together, these three mean casting a single enchantment can draw 2–3 cards simultaneously, chaining into more enchantments, which draw more cards. The engine is self-sustaining once two or more enchantresses are in play.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sanctum Weaver.jpg" alt="Sanctum Weaver">
+        <div>
+            <h4>Sanctum Weaver + Staff of Domination</h4>
+            <p>Sanctum Weaver taps for green mana equal to the number of enchantments you control. With 15 enchantments on the battlefield, Sanctum Weaver produces 15 mana by itself — more than any mana rock in the deck. Staff of Domination's draw ability costs 2 mana per card and its untap ability costs 5. With Sanctum Weaver generating 15+ mana, this becomes infinite card draw: tap Sanctum Weaver for 15, use Staff to draw, use Staff to untap Sanctum Weaver (5 mana), tap again, repeat. Once the engine is active, you draw into every win condition simultaneously.</p>
+        </div>
+    </div>
+
+    <h3>The Punishment Enchantments</h3>
+    <p>Nearly every punishment card in the deck is an enchantment — meaning playing your hate pieces also draws cards through the enchantress engine. This creates a virtuous cycle: punishment enchantments hurt opponents while simultaneously refueling your hand with more punishment enchantments.</p>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Manabarbs.jpg" alt="Manabarbs">
+            <span>Manabarbs</span>
+        </div>
+        <div class="card">
+            <img src="images/Citadel of Pain.jpg" alt="Citadel of Pain">
+            <span>Citadel of Pain</span>
+        </div>
+        <div class="card">
+            <img src="images/Painful Quandary.jpg" alt="Painful Quandary">
+            <span>Painful Quandary</span>
+        </div>
+        <div class="card">
+            <img src="images/Wound Reflection.jpg" alt="Wound Reflection">
+            <span>Wound Reflection</span>
+        </div>
+        <div class="card">
+            <img src="images/Polluted Bonds.jpg" alt="Polluted Bonds">
+            <span>Polluted Bonds</span>
+        </div>
+        <div class="card">
+            <img src="images/Ankh of Mishra.jpg" alt="Ankh of Mishra">
+            <span>Ankh of Mishra</span>
+        </div>
+        <div class="card">
+            <img src="images/Sulfuric Vortex.jpg" alt="Sulfuric Vortex">
+            <span>Sulfuric Vortex</span>
+        </div>
+        <div class="card">
+            <img src="images/Havoc Festival.jpg" alt="Havoc Festival">
+            <span>Havoc Festival</span>
+        </div>
+        <div class="card">
+            <img src="images/Rain of Gore.jpg" alt="Rain of Gore">
+            <span>Rain of Gore</span>
+        </div>
+        <div class="card">
+            <img src="images/Repercussion.jpg" alt="Repercussion">
+            <span>Repercussion</span>
+        </div>
+        <div class="card">
+            <img src="images/Overabundance.jpg" alt="Overabundance">
+            <span>Overabundance</span>
+        </div>
+        <div class="card">
+            <img src="images/Mana Flare.jpg" alt="Mana Flare">
+            <span>Mana Flare</span>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Havoc Festival:</strong> No player can gain life. At the beginning of each player's upkeep, that player loses half their life rounded up. With Wound Reflection, opponents lose their half — then lose it again. You lose X life, each opponent loses 2X. Your pillowfort (No Mercy, Crawlspace, Hissing Miasma) means opponents are already taking extra damage while attacking you — Havoc Festival accelerates their clock far faster than your own.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 5: MANA ENGINE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="mana">
+    <h2>Mana Engine</h2>
+
+    <p>Once the enchantress engine finds Nyxbloom Ancient and Mana Reflection, your mana output becomes extraordinary. This turns the X-spells from reasonable finishers into one-shot table eliminations.</p>
+
+    <div class="row">
+        <img src="images/Nyxbloom Ancient.jpg" alt="Nyxbloom Ancient">
+        <div>
+            <h4>Nyxbloom Ancient + Mana Reflection</h4>
+            <p>Nyxbloom Ancient triples all mana you produce. Mana Reflection doubles all mana you produce. Together they multiply every mana source by six. A single Swamp taps for 6 black mana. Sanctum Weaver tapping for 10 mana produces 60. Cabal Coffers with 10 Swamps produces 54 mana from one tap. This level of mana means Exsanguinate or Torment of Hailfire with X = 30–40 is achievable in a single turn, dealing lethal to the entire table simultaneously.</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Nyxbloom Ancient.jpg" alt="Nyxbloom Ancient">
+            <span>Nyxbloom Ancient</span>
+        </div>
+        <div class="card">
+            <img src="images/Mana Reflection.jpg" alt="Mana Reflection">
+            <span>Mana Reflection</span>
+        </div>
+        <div class="card">
+            <img src="images/Sanctum Weaver.jpg" alt="Sanctum Weaver">
+            <span>Sanctum Weaver</span>
+        </div>
+        <div class="card">
+            <img src="images/Sol Ring.jpg" alt="Sol Ring">
+            <span>Sol Ring</span>
+        </div>
+        <div class="card">
+            <img src="images/Chromatic Lantern.jpg" alt="Chromatic Lantern">
+            <span>Chromatic Lantern</span>
+        </div>
+        <div class="card">
+            <img src="images/Horizon Stone.jpg" alt="Horizon Stone">
+            <span>Horizon Stone</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 6: PILLOWFORT -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="pillowfort">
+    <h2>Pillowfort</h2>
+
+    <p>A Group Slug deck that hurts everyone equally — including itself — needs protection. The pillowfort package makes attacking you so costly that opponents redirect aggression at each other, buying you time to build the enchantment engine and assemble the mana for a lethal X-spell.</p>
+
+    <div class="row">
+        <img src="images/No Mercy.jpg" alt="No Mercy">
+        <div>
+            <h4>No Mercy</h4>
+            <p>Whenever a creature deals damage to you, destroy it. Any attacker that connects is immediately destroyed — triggering Repercussion if it's in play (the attacker's controller takes damage equal to the creature's power before it dies). Creatures with deathtouch, first strike, or trample still die after damage is dealt. No Mercy turns every attempted attack into a suicide run and an enchantress draw trigger simultaneously.</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/No Mercy.jpg" alt="No Mercy">
+            <span>No Mercy</span>
+        </div>
+        <div class="card">
+            <img src="images/Crawlspace.jpg" alt="Crawlspace">
+            <span>Crawlspace</span>
+        </div>
+        <div class="card">
+            <img src="images/Koskun Falls.jpg" alt="Koskun Falls">
+            <span>Koskun Falls</span>
+        </div>
+        <div class="card">
+            <img src="images/Hissing Miasma.jpg" alt="Hissing Miasma">
+            <span>Hissing Miasma</span>
+        </div>
+        <div class="card">
+            <img src="images/Erebos God of the Dead.jpg" alt="Erebos, God of the Dead">
+            <span>Erebos, God of the Dead</span>
+        </div>
+        <div class="card">
+            <img src="images/City of Solitude.jpg" alt="City of Solitude">
+            <span>City of Solitude</span>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">City of Solitude + Forced Mana:</strong> City of Solitude prevents all players from casting spells or activating non-mana abilities outside their own turn. When combined with Yurlok's tap ability and Eladamri's Vineyard, opponents receive forced mana during your turn but cannot spend it on instant-speed interaction. Whatever is left in their pool at the end of your turn drains away — and Yurlok burns them for it.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 7: WIN CONDITIONS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="winconditions">
+    <h2>Win Conditions</h2>
+
+    <p>The deck has four distinct paths to victory. All three opponents can be eliminated simultaneously through any of them — the goal is never to target one player.</p>
+
+    <ul class="tutor-list">
+        <li><strong>Exsanguinate / Torment of Hailfire</strong> — With Nyxbloom Ancient + Mana Reflection backing a large mana base, X = 20–40 is achievable. Exsanguinate drains each opponent for X and gains you X life. Torment of Hailfire forces each opponent to choose between losing 3 life, discarding, or sacrificing for each iteration of X — at X = 15, all choices lead to death.</li>
+        <li><strong>Comet Storm / Crackle with Power</strong> — Multitarget direct damage. Comet Storm deals X damage to multiple targets. Crackle with Power deals 5X damage to a single target — with even X = 8, that's 40 damage per opponent. With Wound Reflection, each of these is doubled.</li>
+        <li><strong>Repercussion + Blasphemous Act</strong> — The explosive one-turn kill. Blasphemous Act costs 1 mana with enough creatures on board. With Repercussion in play, every creature death translates to 13 damage to its controller. With Wound Reflection, 26 per creature. A modest board of 6 opponents' creatures can deal 156 damage total across three players.</li>
+        <li><strong>Attrition through Group Slug</strong> — If no single explosive turn presents itself, the accumulation of Sulfuric Vortex (2 per upkeep), Manabarbs, Ankh of Mishra, Polluted Bonds, Painful Quandary, Havoc Festival, and Yurlok's unspent mana damage bleeds opponents to zero over 8–12 turns. Wound Reflection doubles everything throughout.</li>
+    </ul>
+
+    <div class="box combo">
+        <strong style="color:#9b59b6">Rain of Gore + Wound Reflection:</strong> Rain of Gore converts any life gain into equal life loss. Wound Reflection then doubles that life loss. Any opponent running a life-gain strategy is killed by their own engine — a 6-life Wurmcoil Token ETB becomes 6 life lost, then 6 more from Wound Reflection, for 12 total damage from a single trigger.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 8: COMBO PACKAGE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="combos">
+    <h2>Combo Package</h2>
+
+    <p>Commander Spellbook confirms <strong>3 fully assembled infinite combos</strong> in this deck. All three involve <strong>Staff of Domination</strong>, which functions as an infinite card draw and lifegain engine once any mana producer exceeds its 5-mana untap cost. The combos are not the primary game plan — this deck wins through Group Slug attrition — but they provide a clean alternate kill line when the enchantress engine finds Staff and a large mana source in the same turn.</p>
+
+    <div class="row">
+        <img src="images/Staff of Domination.jpg" alt="Staff of Domination">
+        <div>
+            <h4>Staff of Domination + Sanctum Weaver &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · most reliable</span></h4>
+            <p>Sanctum Weaver taps for green mana equal to the number of enchantments you control. With 6+ enchantments (trivially reached by mid-game), Sanctum Weaver produces more than the 5 mana needed to untap Staff of Domination. Loop: tap Sanctum Weaver for X, pay 5 to untap it via Staff, tap again for X — net gain per cycle. Draw a card via Staff for 2 mana whenever you want. Infinite card draw, infinite colored mana, infinite life. This line is already referenced in the Enchantress Engine section; it also assembles a formal infinite combo via Commander Spellbook.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Nyxbloom Ancient.jpg" alt="Nyxbloom Ancient">
+        <div>
+            <h4>Yurlok of Scorch Thrash + Staff of Domination + Nyxbloom Ancient &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards</span></h4>
+            <p>Nyxbloom Ancient triples all mana you produce. Yurlok's tap ability gives each player {B}{R}{G}. With Nyxbloom in play, tapping Yurlok generates {B}{B}{B}{R}{R}{R}{G}{G}{G} for you — 9 mana from one tap. Pay 5 to untap Yurlok via Staff of Domination, repeat. Net gain per cycle allows infinite mana into Staff's draw and lifegain abilities: draw your entire library, gain infinite life. Opponents also receive the tripled mana from Yurlok and lose it all to his passive — dealing infinite damage to every opponent simultaneously.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Mana Reflection.jpg" alt="Mana Reflection">
+        <div>
+            <h4>Yurlok of Scorch Thrash + Staff of Domination + Mana Reflection &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards</span></h4>
+            <p>Mana Reflection doubles all mana you produce. Yurlok taps to give each player {B}{R}{G} — doubled to {B}{B}{R}{R}{G}{G} for you (6 mana), which exceeds the 5-mana untap cost on Staff of Domination. Same loop as the Nyxbloom version: infinite mana, infinite card draw, infinite life. With Wound Reflection in play alongside this, the doubled life loss on opponents from unspent mana also triggers Wound Reflection — effectively quadrupling the damage from each Yurlok activation.</p>
+        </div>
+    </div>
+
+    <div class="box combo">
+        <strong style="color:#9b59b6">How to Assemble:</strong> The deck has no tutors by design — chaos and variance are the point. Draw into Staff of Domination naturally via the enchantress engine. Once Sanctum Weaver is on the board with 6+ enchantments (Enchantress's Presence, Eidolon of Blossoms, and a few punishment enchantments easily reach this), Staff of Domination immediately goes infinite. The Yurlok variants require Mana Reflection or Nyxbloom Ancient — both are in the deck primarily as X-spell amplifiers, so the combo is a bonus win condition that assembles opportunistically rather than by design.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 9: GAME PLAN -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <p>There is no single linear game plan — the deck is intentionally built without tutors to ensure variety. However, every game progresses through the same three phases regardless of which cards appear.</p>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Turns 1–3: Establish Mana and Protection</h4>
+            <p>Priority one is Sol Ring, Arcane Signet, Chromatic Lantern, and color-fixing lands. Priority two is Horizon Stone — getting it into play before Yurlok means you're protected from his passive the moment he arrives. Any pillowfort piece (Crawlspace, Hissing Miasma, Koskun Falls) played early reduces incoming pressure significantly. Swiftfoot Boots or Mithril Coat should be held for Yurlok — he needs protection to keep tapping each turn.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Turn 3–4: Deploy Yurlok and Begin the Punishment</h4>
+            <p>Cast Yurlok. Immediately equip Swiftfoot Boots or Mithril Coat if available. From this point, every end step where any player has unspent mana deals damage. Play an enchantress engine piece (Enchantress's Presence, Eidolon of Blossoms, or Argothian Enchantress) — the next enchantment you cast will draw a card, and the chain begins. Use Yurlok's tap ability each turn: attack first (vigilance keeps him untapped), then tap postcombat to pump everyone's mana pool.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Turns 4–7: Chain Enchantments and Build the Board State</h4>
+            <p>With an enchantress in play, casting punishment enchantments draws more enchantments. The ideal mid-game board includes Wound Reflection (doubles all damage), one or two mana doublers (Mana Flare, Heartbeat of Spring), one or two direct punishment pieces (Manabarbs, Citadel of Pain, Painful Quandary), and at least two pillowfort cards. Eladamri's Vineyard combined with City of Solitude is particularly strong — free mana given to opponents during your turn that they cannot spend on interaction. Each Yurlok tap adds another guaranteed wave of damage. At this stage, opponents are losing 5–15 life per turn through accumulated effects without you targeting anyone directly.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Turn 7+: Close the Game</h4>
+            <p>Two paths present themselves depending on what the enchantress engine found. If Nyxbloom Ancient or Mana Reflection resolved, hold mana for a lethal Exsanguinate or Torment of Hailfire. Calculate whether X kills all three opponents simultaneously — it usually does by this point. If Repercussion is in play alongside Blasphemous Act, wait for a turn when opponents have 3–4 creatures each, then cast Blasphemous Act for 1 mana and watch 13 damage per creature ripple across the table, doubled by Wound Reflection. If neither line is available, Havoc Festival cuts everyone's life total in half each upkeep while Wound Reflection doubles the effect — the game typically ends within 2–3 turns of Havoc Festival resolving regardless of board state.</p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong style="color:#4a90d9">Bojuka Bog — Graveyard Insurance:</strong> Bojuka Bog enters tapped and exiles a target player's entire graveyard when it does. In a deck that wins through attrition over many turns, opponents will accumulate powerful graveyard recursion — reanimation, Flashback, and recursion engines can undo the damage you've dealt over several turns. Drop Bojuka Bog at end of an opponent's turn just before they untap to hit their graveyard when it's fullest. It is a free piece of graveyard hate on a land that costs you nothing beyond a tapped-land tempo loss.
+    </div>
+
+    <div class="box warn">
+        <strong style="color:#ef4444">Watch Out For:</strong> Enchantment hate (Naturalize, Tranquil Frillback, Bane of Progress) can dismantle the entire engine in one spell. Keep Beast Within, Assassin's Trophy, Chaos Warp, and Feed the Swarm available for the most threatening hate pieces. Vandalblast handles artifact-based hate. If Yurlok is removed repeatedly, Command Beacon allows you to return him to hand and recast from there, completely bypassing commander tax — keep it in mind as a safety valve.
+    </div>
+</section>
+
+</div><!-- /wrap -->
+
+<footer>
+    <strong>Yurlok of Scorch Thrash</strong> &nbsp;·&nbsp; Commander Deck Primer &nbsp;·&nbsp; Jund (B/R/G) &nbsp;·&nbsp; Group Slug Enchantress
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>

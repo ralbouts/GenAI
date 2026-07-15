@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body { background: #111; font-family: monospace; font-size: 16px; padding: 30px; }
+.box { display: inline-block; background: #1a1a1a; border: 1px solid #333; padding: 20px 30px; border-radius: 6px; }
+.row { display: flex; justify-content: space-between; gap: 40px; padding: 3px 0; }
+.label { color: #ccc; }
+.count { color: #ccc; text-align: right; min-width: 30px; }
+.green { color: #22c55e; font-weight: bold; }
+.yellow { color: #f59e0b; font-weight: bold; }
+.red    { color: #ef4444; font-weight: bold; }
+.dim    { color: #555; }
+.sep { color: #444; padding: 4px 0; }
+.title { color: #1ab8a0; font-weight: bold; padding-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="sep">──────────────────────────────────</div>
+  <div class="row title"><span>DECK HEALTH  Omnath</span></div>
+  <div class="sep">──────────────────────────────────</div>
+  <div class="row"><span class="label">Ramp</span>          <span><span class="count">35</span>  <span class="green">✓</span></span></div>
+  <div class="row"><span class="label">Card Draw</span>     <span><span class="count">14</span>  <span class="green">✓</span></span></div>
+  <div class="row"><span class="label">Removal</span>       <span><span class="count"> 5</span>  <span class="yellow">⚠</span></span></div>
+  <div class="row"><span class="label">Board Wipes</span>   <span><span class="count"> 4</span>  <span class="green">✓</span></span></div>
+  <div class="row"><span class="label">Tutors</span>        <span><span class="count"> 3</span>  <span class="green">✓</span></span></div>
+  <div class="row"><span class="label">Protection</span>    <span><span class="count"> 1</span>  <span class="yellow">⚠</span></span></div>
+  <div class="row"><span class="label">Win Cons</span>      <span><span class="count"> 1</span>  <span class="red">✗</span></span></div>
+  <div class="row"><span class="dim">Uncategorized</span> <span><span class="count dim">46</span>  <span class="dim"> </span></span></div>
+  <div class="sep">──────────────────────────────────</div>
+</div>
+</body>
+</html>

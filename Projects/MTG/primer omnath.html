@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omnath, Locus of Creation — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:    #020b0e;
+            --bg2:   #071318;
+            --bg3:   #0a1a1f;
+            --teal:  #1ab8a0;
+            --teal2: #2de0c5;
+            --text:  #d8e8e6;
+            --muted: #5a8a88;
+            --border:#0e2428;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(160deg, #010608 0%, #04141a 50%, #020b0e 100%);
+            border-bottom: 3px solid var(--teal);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(26,184,160,.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--teal);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(26,184,160,.45);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub {
+            color: var(--muted);
+            letter-spacing: 3px;
+            font-size: .95em;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--teal);
+            box-shadow: 0 0 50px rgba(26,184,160,.35);
+            position: relative;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--teal); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--teal2); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-size:1.8em; color:var(--teal); letter-spacing:2px;
+            margin-bottom:18px;
+            display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--teal),transparent); }
+        h3 { color:var(--teal2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* ── STAT BOXES ── */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n  { font-size:2.4em; color:var(--teal); font-weight:bold; }
+        .stat .lbl{ font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* ── CARD GRID ── */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--teal); position:relative; z-index:50; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* ── CARD ROW (image + text) ── */
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--teal2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        /* ── CALLOUT BOXES ── */
+        .box { background:var(--bg2); border-left:4px solid var(--teal); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#4a90d9; }
+        .box.warn { border-left-color:#ef4444; }
+
+        /* ── STEPS ── */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--teal); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--teal2); margin-bottom:4px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--bg3); border-top:3px solid var(--teal);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--teal); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+
+        /* ── IMAGE HOVER ZOOM ── */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* ── LIGHTBOX ── */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--teal);
+            box-shadow: 0 0 80px rgba(26,184,160,.45);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--teal);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-w">W</span>
+        <span class="pip pip-u">U</span>
+        <span class="pip pip-r">R</span>
+        <span class="pip pip-g">G</span>
+    </div>
+    <h1>OMNATH, LOCUS OF CREATION</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; FOUR-COLOR LANDFALL COMBO</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 05-07-2026</div>
+    <div style="color:var(--teal);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">COMBO &nbsp;·&nbsp; SPIKE / JOHNNY</div>
+    <img src="images/Omnath Locus of Creation.jpg" alt="Omnath, Locus of Creation">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#engine">Landfall Engine</a></li>
+        <li><a href="#combos">Key Combos</a></li>
+        <li><a href="#mana">Mana Package</a></li>
+        <li><a href="#draw">Card Draw</a></li>
+        <li><a href="#removal">Removal &amp; Protection</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════
+     OVERVIEW
+══════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+    <p>
+        This is a four-color (White/Blue/Red/Green) Landfall Commander deck built around <strong>Omnath, Locus of Creation</strong>. The strategy is to chain land drops every turn to fuel Omnath's escalating landfall triggers — gaining life, generating WURG mana, and dealing 4 damage to each opponent — while assembling infinite landfall combos to close out the game.
+    </p>
+    <p>
+        The deck runs nine distinct infinite combo lines across two engines (Retreat to Coralhelm and Kodama of the East Tree), a Valakut land-based burn package, and a dense web of extra-land-drop enablers that make hitting three or more lands per turn completely routine. Every land you play is fuel. Every fetch crack is a resource. Every landfall trigger stacks.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">4</div><div class="lbl">COLORS</div></div>
+        <div class="stat"><div class="n">40</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">18</div><div class="lbl">RAMP</div></div>
+        <div class="stat"><div class="n">8</div><div class="lbl">CARD DRAW</div></div>
+        <div class="stat"><div class="n">4</div><div class="lbl">BOARD WIPES</div></div>
+        <div class="stat"><div class="n">7</div><div class="lbl">REMOVAL</div></div>
+        <div class="stat"><div class="n">4</div><div class="lbl">TUTORS</div></div>
+        <div class="stat"><div class="n">4</div><div class="lbl">PROTECTION</div></div>
+        <div class="stat"><div class="n">4</div><div class="lbl">WIN CONDITIONS</div></div>
+    </div>
+
+    <div class="box">
+        <strong>Threat Assessment:</strong> Omnath draws a card on every ETB, so even through repeated removal it refuels your hand. Protect your combo enchantments — <em>Retreat to Coralhelm</em>, <em>Prismatic Omen</em>, and <em>Exploration</em> are key pieces that Sterling Grove tutors and shields.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE COMMANDER
+══════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Omnath Locus of Creation.jpg" alt="Omnath, Locus of Creation">
+        <div>
+            <h4>Omnath, Locus of Creation &nbsp;·&nbsp; WURG &nbsp;·&nbsp; 4/4 Legendary Elemental</h4>
+            <p>Omnath is a four-trigger machine. When it enters the battlefield you draw a card — casting it through multiple removals still generates value. Each turn, the first land you play gains you 4 life, the second produces WURG mana, and the third deals 4 damage to each opponent and each planeswalker they control. The counter caps there — lands beyond the third don't trigger Omnath again that turn; they feed Valakut, Lotus Cobra, and your other payoffs instead. Hit three land drops per turn and the table clock ticks hard.</p>
+            <p>The command tax is real at 4 mana, but the ETB draw and the life padding make each recast low-risk. Prioritize getting your land drop enablers in place before recasting so the damage trigger comes online immediately.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Omnath Locus of the Roil.jpg" alt="Omnath, Locus of the Roil">
+        <div>
+            <h4>Omnath, Locus of the Roil &nbsp;·&nbsp; 1GUR &nbsp;·&nbsp; 3/3 Legendary Elemental</h4>
+            <p>The previous Omnath in the 99 is not just flavor — it synergizes directly with the commander. Locus of the Roil deals damage equal to the number of Elementals you control when an Elemental enters, and draws a card when a land enters if you control 7 or more lands. Both Omnaths snowball together as the game progresses, creating a damage-and-draw loop that rapidly pulls ahead of the table.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     LANDFALL ENGINE
+══════════════════════════════════════ -->
+<section id="engine">
+    <h2>Landfall Engine</h2>
+    <p>The deck runs eight dedicated extra-land-drop effects, turning your normal one-land-per-turn into three, four, or more with a single card in play. Every additional land drop is another Omnath trigger, another Lotus Cobra mana, another Scute Swarm copy.</p>
+
+    <h3>Extra Land Drops</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Exploration.jpg" alt="Exploration"><span>Exploration</span></div>
+        <div class="card"><img src="images/Azusa Lost but Seeking.jpg" alt="Azusa, Lost but Seeking"><span>Azusa, Lost but Seeking</span></div>
+        <div class="card"><img src="images/Dryad of the Ilysian Grove.jpg" alt="Dryad of the Ilysian Grove"><span>Dryad of the Ilysian Grove</span></div>
+        <div class="card"><img src="images/Oracle of Mul Daya.jpg" alt="Oracle of Mul Daya"><span>Oracle of Mul Daya</span></div>
+        <div class="card"><img src="images/Mina and Denn Wildborn.jpg" alt="Mina and Denn, Wildborn"><span>Mina and Denn, Wildborn</span></div>
+        <div class="card"><img src="images/Wayward Swordtooth.jpg" alt="Wayward Swordtooth"><span>Wayward Swordtooth</span></div>
+        <div class="card"><img src="images/Aesi Tyrant of Gyre Strait.jpg" alt="Aesi, Tyrant of Gyre Strait"><span>Aesi, Tyrant of Gyre Strait</span></div>
+        <div class="card"><img src="images/Sakura-Tribe Scout.jpg" alt="Sakura-Tribe Scout"><span>Sakura-Tribe Scout</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Tip — Sakura-Tribe Scout</strong> puts lands into play at instant speed by tapping. Use it on an opponent's end step to trigger landfall right before your untap, leaving you full mana on your own turn while still firing Omnath's triggers.
+    </div>
+
+    <h3>Landfall Payoffs</h3>
+    <p>Beyond Omnath himself, the deck stacks multiple payoff layers. With several in play, each land drop triggers a cascade of effects simultaneously.</p>
+    <div class="grid">
+        <div class="card"><img src="images/Lotus Cobra.jpg" alt="Lotus Cobra"><span>Lotus Cobra</span></div>
+        <div class="card"><img src="images/Scute Swarm.jpg" alt="Scute Swarm"><span>Scute Swarm</span></div>
+        <div class="card"><img src="images/Felidar Retreat.jpg" alt="Felidar Retreat"><span>Felidar Retreat</span></div>
+        <div class="card"><img src="images/Tatyova Benthic Druid.jpg" alt="Tatyova, Benthic Druid"><span>Tatyova, Benthic Druid</span></div>
+        <div class="card"><img src="images/Tireless Tracker.jpg" alt="Tireless Tracker"><span>Tireless Tracker</span></div>
+        <div class="card"><img src="images/Ruin Ghost.jpg" alt="Ruin Ghost"><span>Ruin Ghost</span></div>
+        <div class="card"><img src="images/Purphoros God of the Forge.jpg" alt="Purphoros, God of the Forge"><span>Purphoros, God of the Forge</span></div>
+        <div class="card"><img src="images/Avenger of Zendikar.jpg" alt="Avenger of Zendikar"><span>Avenger of Zendikar</span></div>
+        <div class="card"><img src="images/Trove Warden.jpg" alt="Trove Warden"><span>Trove Warden</span></div>
+    </div>
+
+    <div class="box">
+        <strong>Ruin Ghost</strong> blinks a land you control every upkeep — a free landfall trigger every single turn at zero ongoing mana cost. Blink Valakut for free damage every turn. Blink Simic Growth Chamber to bounce a land to hand and replay it. It demands an answer immediately.
+    </div>
+
+    <h3>Land Recursion &amp; Trigger Doublers</h3>
+    <p>Fetching, cracking, and sacrificing lands is a core part of the strategy. These pieces ensure lands in the graveyard keep generating value and can be replayed for additional triggers.</p>
+    <div class="grid">
+        <div class="card"><img src="images/Ancient Greenwarden.jpg" alt="Ancient Greenwarden"><span>Ancient Greenwarden</span></div>
+        <div class="card"><img src="images/Traveling Chocobo.jpg" alt="Traveling Chocobo"><span>Traveling Chocobo</span></div>
+        <div class="card"><img src="images/Twinflame Travelers.jpg" alt="Twinflame Travelers"><span>Twinflame Travelers</span></div>
+        <div class="card"><img src="images/Lumra Bellow of the Woods.jpg" alt="Lumra, Bellow of the Woods"><span>Lumra, Bellow of the Woods</span></div>
+        <div class="card"><img src="images/Crucible of Worlds.jpg" alt="Crucible of Worlds"><span>Crucible of Worlds</span></div>
+        <div class="card"><img src="images/Ramunap Excavator.jpg" alt="Ramunap Excavator"><span>Ramunap Excavator</span></div>
+        <div class="card"><img src="images/Trade Routes.jpg" alt="Trade Routes"><span>Trade Routes</span></div>
+        <div class="card"><img src="images/Knight of the Reliquary.jpg" alt="Knight of the Reliquary"><span>Knight of the Reliquary</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Ancient Greenwarden</strong> doubles every landfall trigger in the deck. <strong>Traveling Chocobo</strong> doubles every land ETB triggered ability. <strong>Twinflame Travelers</strong> doubles every triggered ability of Elementals you control. Important ruling for Omnath himself: extra copies of his trigger <em>advance his per-turn counter</em> — they don't repeat the same tier. With doublers out, a single land walks through life + WURG + damage at once, bringing the 4-damage tier online on your first land instead of your third. The real multiplication hits the uncapped triggers: Valakut, Lotus Cobra, Aesi, and Omnath, Locus of the Roil genuinely fire two to four times per land.
+    </div>
+
+    <div class="row">
+        <img src="images/Traveling Chocobo.jpg" alt="Traveling Chocobo">
+        <div>
+            <h4>Traveling Chocobo — Second Trigger Doubler</h4>
+            <p>Whenever a land you control entering the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time. This is functionally a second Ancient Greenwarden for land ETB triggers — every Omnath trigger, every Lotus Cobra mana, every Aesi/Tatyova draw, every Valakut ping, every Ruin Ghost blink fires twice. Notably, Chocobo's wording covers Valakut's triggered ability directly (not just formal "landfall" keyword abilities), meaning it doubles Valakut burn even in edge cases where Greenwarden might not. With both Greenwarden and Chocobo in play, each land entering triggers <em>four times</em>.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Twinflame Travelers.jpg" alt="Twinflame Travelers">
+        <div>
+            <h4>Twinflame Travelers &nbsp;·&nbsp; {2}{U}{R} &nbsp;·&nbsp; Creature — Human Wizard (Lorwyn Eclipsed)</h4>
+            <p>
+                Whenever a triggered ability of an Elemental you control triggers, that ability triggers an additional time.
+            </p>
+            <br>
+            <p>
+                Omnath, Locus of Creation is an Elemental — so his landfall trigger doubles. By official ruling the copy advances his per-turn counter: your first land resolves tiers one and two (4 life, then WURG), and your second land already reaches the 4-damage tier — the kill trigger comes online a land early every turn. Where Twinflame multiplies without any cap is Omnath, Locus of the Roil: its Elemental damage and land-draw triggers genuinely fire twice. Stacks with Ancient Greenwarden and Traveling Chocobo to push every uncapped landfall payoff to four triggers per land.
+            </p>
+            <br>
+            <p>
+                Note the precision: Twinflame Travelers doubles <em>Elemental</em> triggers specifically, not all landfall triggers. Lotus Cobra, Felidar Retreat, and Tatyova are not Elementals, so they are unaffected. What it does double is exactly what wins games: Omnath's own damage clock, plus Omnath, Locus of the Roil's triggered ETB damage. Two mana creatures that double your commander's triggers are rare — this is a tier-one engine piece.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Lumra Bellow of the Woods.jpg" alt="Lumra, Bellow of the Woods">
+        <div>
+            <h4>Lumra, Bellow of the Woods — Mass Land Recovery</h4>
+            <p>When Lumra enters: mill 4, then return all land cards from your graveyard to the battlefield tapped simultaneously. With 10 fetchlands cracking throughout the game, you will regularly have 8–15 lands in the graveyard by turn 6. The mill-4 clause fires first, potentially adding even more before the return resolves. Every returned land enters simultaneously, generating a massive stack of concurrent Omnath triggers, Lotus Cobra mana, Aesi draws, and Valakut damage — all at once. With Ancient Greenwarden or Traveling Chocobo in play, each returned land triggers twice. Lumra's power and toughness equal your land count, so it enters as a 15+/* vigilance reach body that demands an immediate answer.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     KEY COMBOS
+══════════════════════════════════════ -->
+<section id="combos">
+    <h2>Key Combos</h2>
+    <p>The deck contains <strong>9 fully assembled infinite combos</strong> confirmed by Commander Spellbook, built around two primary engines: <strong>Retreat to Coralhelm</strong> (5 combos) and <strong>Kodama of the East Tree</strong> (4 combos). Every combo produces infinite landfall triggers. Omnath's own trigger caps at its third resolution each turn, so the loops kill through the <em>uncapped</em> payoffs layered on top: Valakut with Prismatic Omen or Dryad (3 damage per looped land), Purphoros with the token-producing loops (2 damage per token), or simply an arbitrarily large token army. The deck also runs the Valakut burn package and Scapeshift as non-combo burst wins.</p>
+
+    <!-- ── RETREAT ENGINE ── -->
+    <h3>Retreat to Coralhelm Engine</h3>
+    <p>Retreat to Coralhelm triggers on every landfall, letting you untap a creature. That untapped creature puts another land into play, looping indefinitely. The loop itself is the engine — the kill comes from an uncapped payoff in play: Valakut (with Omen/Dryad typing) burns 3 per looped land, Purphoros pings 2 per token in the token variants, and Locus of the Roil scales with every Elemental. Omnath's own trigger contributes its three tiers once per turn.</p>
+
+    <div class="row">
+        <img src="images/Retreat to Coralhelm.jpg" alt="Retreat to Coralhelm">
+        <div>
+            <h4>Ruin Ghost + Retreat to Coralhelm &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · simplest loop</span></h4>
+            <p>Activate Ruin Ghost ({W}, tap): blink a land. Land re-enters → Retreat untaps Ruin Ghost. Repeat. Requires only one white mana to start and a land already in play — the cheapest, most resilient loop in the deck.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sakura-Tribe Scout.jpg" alt="Sakura-Tribe Scout">
+        <div>
+            <h4>Retreat to Coralhelm + Sakura-Tribe Scout + Simic Growth Chamber &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards</span></h4>
+            <p>Tap Scout: put Simic Growth Chamber (SGC) from hand onto the battlefield. SGC triggers Retreat, untapping Scout. SGC also triggers itself, returning to your hand. Repeat. Needs SGC in hand to start the loop.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Trade Routes.jpg" alt="Trade Routes">
+        <div>
+            <h4>Retreat to Coralhelm + Sakura-Tribe Scout + Trade Routes &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards</span></h4>
+            <p>Tap land for {1}. Activate Trade Routes ({1}): return land to hand. Tap Scout: put land back into play. Land ETB → Retreat untaps Scout. Repeat. Trade Routes replaces the need for Simic Growth Chamber, turning any land into the bounce piece.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Meloku the Clouded Mirror.jpg" alt="Meloku the Clouded Mirror">
+        <div>
+            <h4>Retreat to Coralhelm + Sakura-Tribe Scout + Meloku the Clouded Mirror &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards · produces tokens</span></h4>
+            <p>Tap Scout: put a land into play. Land ETB → Retreat untaps Scout. Tap land for {1}. Activate Meloku ({1}): return land to hand, create a 1/1 flying Illusion token. Repeat. Produces infinite 1/1 flying tokens alongside infinite landfall — closes the game through both Omnath damage and a flying army.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ancient Greenwarden.jpg" alt="Ancient Greenwarden">
+        <div>
+            <h4>Ancient Greenwarden + Mina and Denn, Wildborn + Lotus Cobra + Retreat to Coralhelm + Sakura-Tribe Scout &nbsp;<span style="font-size:.8em;color:var(--muted)">5 cards · infinite mana</span></h4>
+            <p>Tap Scout: put a land into play. Ancient Greenwarden doubles the landfall triggers — Lotus Cobra fires twice, generating {R}{G}. Retreat fires twice, untapping Scout and scrying 1. Activate Mina and Denn ({R}{G}): return land to hand. Repeat. The only combo in the deck that also produces infinite mana, enabling infinite spell casts on the same turn.</p>
+        </div>
+    </div>
+
+    <!-- ── KODAMA ENGINE ── -->
+    <h3>Kodama of the East Tree Engine</h3>
+    <p>Kodama of the East Tree triggers whenever another nontoken permanent enters under your control, letting you put a permanent from your hand onto the battlefield for free. Combined with Simic Growth Chamber — which bounces itself back to hand on entry — Kodama creates a self-sustaining loop that chains permanents into play without spending mana.</p>
+
+    <div class="row">
+        <img src="images/Kodama of the East Tree.jpg" alt="Kodama of the East Tree">
+        <div>
+            <h4>Kodama of the East Tree + Meloku the Clouded Mirror &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · S-tier</span></h4>
+            <p>Activate Meloku ({1}): return a land to hand, create a 1/1 flying Illusion token. The Illusion ETB triggers Kodama: put the same land from hand onto the battlefield for free. Tap the land for {1}. Repeat. The only 2-card infinite in the deck requiring no extra pieces beyond a single land in play. With Omnath active this is an instant win.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Scute Swarm.jpg" alt="Scute Swarm">
+        <div>
+            <h4>Kodama of the East Tree + Simic Growth Chamber + Scute Swarm &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards · produces tokens</span></h4>
+            <p>Play SGC. SGC, Scute Swarm, and Kodama all trigger. Let Kodama pass (no target). SGC returns to hand. Scute Swarm creates a token. The token ETB triggers Kodama: put SGC from hand back into play. SGC and Scute Swarm trigger again. Repeat. Produces infinite Insect tokens alongside infinite landfall.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Felidar Retreat.jpg" alt="Felidar Retreat">
+        <div>
+            <h4>Kodama of the East Tree + Simic Growth Chamber + Felidar Retreat &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards · produces tokens</span></h4>
+            <p>Same loop as above with Felidar Retreat replacing Scute Swarm. Play SGC → Kodama passes → SGC returns to hand → Felidar Retreat creates a 1/1 white Cat Beast token → token ETB triggers Kodama → put SGC back. Repeat. Produces infinite Cat tokens and infinite landfall.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Tireless Tracker.jpg" alt="Tireless Tracker">
+        <div>
+            <h4>Kodama of the East Tree + Simic Growth Chamber + Tireless Tracker &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards · produces Clues</span></h4>
+            <p>Same SGC loop with Tireless Tracker replacing the token producer. Each land ETB creates a Clue token — the Clue ETB triggers Kodama, putting SGC back. Produces infinite Clue tokens and infinite landfall. Crack Clues for infinite card draw after the loop is established.</p>
+        </div>
+    </div>
+
+    <!-- ── BURST WINS ── -->
+    <h3>Burst Wins</h3>
+
+    <div class="row">
+        <img src="images/Valakut the Molten Pinnacle.jpg" alt="Valakut, the Molten Pinnacle">
+        <div>
+            <h4>Valakut, the Molten Pinnacle + Prismatic Omen / Dryad of the Ilysian Grove</h4>
+            <p>Prismatic Omen and Dryad both make every land you control every basic land type, including Mountain. Valakut deals 3 damage to any target whenever a Mountain enters — provided you control at least 5 other Mountains at that moment. With the typing active, every land you play is a Mountain and fires one 3-damage trigger. The damage scales additively: each simultaneous land entry is a separate trigger, so Scapeshift fetching 10 lands fires 10 triggers for 30 damage in one shot. <strong>Thespian's Stage</strong> and <strong>Vesuva</strong> copy Valakut to double every trigger. <strong>Crop Rotation</strong> at instant speed finds Valakut in response to any threat.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Scapeshift.jpg" alt="Scapeshift">
+        <div>
+            <h4>Scapeshift — The One-Shot Win</h4>
+            <p>Sacrifice all lands, fetch 10–15 from your library and put them onto the battlefield simultaneously. Omnath's landfall ability fires exactly three times regardless of how many lands enter — gaining 4 life, adding WURG, then dealing 4 damage to each opponent once. The real lethal engine is <strong>Valakut</strong>: with Prismatic Omen or Dryad active, each of the 10–15 fetched lands fires a separate 3-damage Valakut trigger, totalling 30–45 damage in a single resolution. Avenger of Zendikar enters with a massive Plant army, and Scute Swarm copies exponentially. Most often a same-turn kill requiring no prior setup beyond a large land count and Valakut on the battlefield.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong>Tutoring priority:</strong> Eladamri's Call finds Sakura-Tribe Scout (Retreat combos), Kodama of the East Tree, or Meloku. Wargate at X=1 finds Scout, Lotus Cobra, or Ruin Ghost. Sterling Grove finds Retreat to Coralhelm, Prismatic Omen, or any enchantment. Crop Rotation at instant speed finds Valakut, Simic Growth Chamber, Yavimaya, or any utility land. The two 2-card infinites (Ruin Ghost + Retreat and Kodama + Meloku) are the highest-priority lines to assemble.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     MANA PACKAGE
+══════════════════════════════════════ -->
+<section id="mana">
+    <h2>Mana Package</h2>
+    <p>Forty lands plus eighteen ramp spells means this deck almost never misses a land drop. The land base is built around ten fetchlands, six shocklands, and a suite of typed duals so that Nature's Lore, Three Visits, and Skyshroud Claim always find what you need entering untapped.</p>
+
+    <h3>Ramp Spells</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Farseek.jpg" alt="Farseek"><span>Farseek</span></div>
+        <div class="card"><img src="images/Nature%2527s Lore.jpg" alt="Nature's Lore"><span>Nature's Lore</span></div>
+        <div class="card"><img src="images/Three Visits.jpg" alt="Three Visits"><span>Three Visits</span></div>
+        <div class="card"><img src="images/Growth Spiral.jpg" alt="Growth Spiral"><span>Growth Spiral</span></div>
+        <div class="card"><img src="images/Skyshroud Claim.jpg" alt="Skyshroud Claim"><span>Skyshroud Claim</span></div>
+        <div class="card"><img src="images/Hour of Promise.jpg" alt="Hour of Promise"><span>Hour of Promise</span></div>
+        <div class="card"><img src="images/Pir%2527s Whim.jpg" alt="Pir's Whim"><span>Pir's Whim</span></div>
+        <div class="card"><img src="images/Wargate.jpg" alt="Wargate"><span>Wargate</span></div>
+        <div class="card"><img src="images/Crop Rotation.jpg" alt="Crop Rotation"><span>Crop Rotation</span></div>
+    </div>
+
+    <h3>Key Utility Lands</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Valakut the Molten Pinnacle.jpg" alt="Valakut, the Molten Pinnacle"><span>Valakut, the Molten Pinnacle</span></div>
+        <div class="card"><img src="images/Yavimaya Cradle of Growth.jpg" alt="Yavimaya, Cradle of Growth"><span>Yavimaya, Cradle of Growth</span></div>
+        <div class="card"><img src="images/Thespian%2527s Stage.jpg" alt="Thespian's Stage"><span>Thespian's Stage</span></div>
+        <div class="card"><img src="images/Vesuva.jpg" alt="Vesuva"><span>Vesuva</span></div>
+        <div class="card"><img src="images/Simic Growth Chamber.jpg" alt="Simic Growth Chamber"><span>Simic Growth Chamber</span></div>
+        <div class="card"><img src="images/Krosan Verge.jpg" alt="Krosan Verge"><span>Krosan Verge</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Simic Growth Chamber</strong> bounces a land to your hand on entry. In this deck that is a feature: the bounced land goes back to hand and can be replayed for an additional landfall trigger, fueling Retreat to Coralhelm loops and Sakura-Tribe Scout activations.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CARD DRAW
+══════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Draw</h2>
+    <p>Omnath draws a card on every ETB, making even a removed-and-recast commander a net positive on cards. The deck's draw engines beyond that are heavily weighted toward landfall-based draw so the engine naturally refuels itself as you play land after land.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Rhystic Study.jpg" alt="Rhystic Study"><span>Rhystic Study</span></div>
+        <div class="card"><img src="images/Aesi Tyrant of Gyre Strait.jpg" alt="Aesi, Tyrant of Gyre Strait"><span>Aesi, Tyrant of Gyre Strait</span></div>
+        <div class="card"><img src="images/Tatyova Benthic Druid.jpg" alt="Tatyova, Benthic Druid"><span>Tatyova, Benthic Druid</span></div>
+        <div class="card"><img src="images/Consecrated Sphinx.jpg" alt="Consecrated Sphinx"><span>Consecrated Sphinx</span></div>
+        <div class="card"><img src="images/Greater Good.jpg" alt="Greater Good"><span>Greater Good</span></div>
+        <div class="card"><img src="images/Tireless Tracker.jpg" alt="Tireless Tracker"><span>Tireless Tracker</span></div>
+    </div>
+
+    <div class="box">
+        <strong>Aesi + Tatyova</strong> are both landfall draw engines. With either in play and three land drops per turn you draw three additional cards per turn cycle. With both in play simultaneously that is six cards per turn — the hand never bottoms out, and every extra land drawn feeds directly back into the engine.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     REMOVAL & PROTECTION
+══════════════════════════════════════ -->
+<section id="removal">
+    <h2>Removal &amp; Protection</h2>
+
+    <h3>Targeted Removal</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Swords to Plowshares.jpg" alt="Swords to Plowshares"><span>Swords to Plowshares</span></div>
+        <div class="card"><img src="images/Beast Within.jpg" alt="Beast Within"><span>Beast Within</span></div>
+        <div class="card"><img src="images/Generous Gift.jpg" alt="Generous Gift"><span>Generous Gift</span></div>
+        <div class="card"><img src="images/Mana Drain.jpg" alt="Mana Drain"><span>Mana Drain</span></div>
+        <div class="card"><img src="images/Negate.jpg" alt="Negate"><span>Negate</span></div>
+        <div class="card"><img src="images/Oko Thief of Crowns.jpg" alt="Oko, Thief of Crowns"><span>Oko, Thief of Crowns</span></div>
+        <div class="card"><img src="images/Heliod%2527s Intervention.jpg" alt="Heliod's Intervention"><span>Heliod's Intervention</span></div>
+        <div class="card"><img src="images/Mythos of Illuna.jpg" alt="Mythos of Illuna"><span>Mythos of Illuna</span></div>
+    </div>
+
+    <h3>Board Wipes</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Wrath of God.jpg" alt="Wrath of God"><span>Wrath of God</span></div>
+        <div class="card"><img src="images/Tragic Arrogance.jpg" alt="Tragic Arrogance"><span>Tragic Arrogance</span></div>
+        <div class="card"><img src="images/Ondu Inversion.jpg" alt="Ondu Inversion"><span>Ondu Inversion // Ondu Sea Gate</span></div>
+        <div class="card"><img src="images/Heliod%2527s Intervention.jpg" alt="Heliod's Intervention"><span>Heliod's Intervention</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Tragic Arrogance</strong> is the premier board wipe here. You keep one creature (Omnath), one enchantment (Retreat to Coralhelm or Prismatic Omen), and one land (Valakut). Opponents lose everything. The asymmetry routinely ends games on the spot.<br><br>
+        <strong>Heliod's Intervention</strong> doubles as targeted removal or a full wipe of all artifacts and enchantments when you have enough mana — a flexible answer that scales with the game state.
+    </div>
+
+    <h3>Protection</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Heroic Intervention.jpg" alt="Heroic Intervention"><span>Heroic Intervention</span></div>
+        <div class="card"><img src="images/Sterling Grove.jpg" alt="Sterling Grove"><span>Sterling Grove</span></div>
+    </div>
+
+    <div class="box">
+        <strong>Sterling Grove</strong> gives all your enchantments shroud, protecting Exploration, Retreat to Coralhelm, Prismatic Omen, and Felidar Retreat from targeted removal. It also functions as a tutor: sacrifice it to put any enchantment on top of your library and draw it on your next draw step.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     GAME PLAN
+══════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Early Game (Turns 1–3) — Establish the Engine</h4>
+            <p>Play ramp and land drop enablers. Exploration, Farseek, Nature's Lore, Three Visits, and Growth Spiral on turns 1–2 get you to Omnath mana a turn early. Lotus Cobra on turn 2 means every fetch you crack generates mana. Rhystic Study gives you draw that pressures opponents to pay or fall behind. Fetch shock lands aggressively — you need all four colors online by turn 4. Sakura-Tribe Scout on turn 1 sets up instant-speed land drops for the rest of the game.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Mid Game (Turns 4–5) — Deploy Omnath</h4>
+            <p>Cast Omnath, draw a card. Immediately start maximizing land drops. The first land each turn gains 4 life, the second generates WURG mana. Prioritize getting to a third land drop this turn — use Sakura-Tribe Scout at end of an opponent's turn, crack a fetch you have been holding, or replay a land bounced by Simic Growth Chamber. Layer Azusa, Oracle of Mul Daya, or Mina and Denn to guarantee three drops per turn going forward. Once the damage trigger is firing every turn the table is on a clock.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Engine Running (Turns 5–7) — Build the Board</h4>
+            <p>Use the WURG mana from Omnath's second landfall trigger to cast more threats for free. Aesi draws three cards per turn cycle, Tatyova refuels further, Ancient Greenwarden doubles every trigger on the board. Begin assembling combo pieces. Eladamri's Call finds Sakura-Tribe Scout for the Retreat combo. Sterling Grove finds Retreat to Coralhelm or Prismatic Omen. Wargate finds Lotus Cobra or Sakura-Tribe Scout. Keep mana open for Heroic Intervention if your board is threatened.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Win — Combo or Burst</h4>
+            <p>Execute one of the three combo lines or cast Scapeshift. <strong>Retreat to Coralhelm + Sakura-Tribe Scout</strong> with Omnath's third trigger active kills the table on the spot. <strong>Meloku + Kodama + Lotus Cobra</strong> generates infinite tokens and infinite damage through Purphoros. <strong>Scapeshift</strong> with Valakut and Prismatic Omen or Dryad online is a one-shot kill — sacrifice all lands, every land entering is a Mountain, Valakut chains lethal damage. If combo is disrupted, Avenger of Zendikar into a land drop floods the board with a Plant army pumped by each subsequent land ETB — often enough to close through combat even without the combo line.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong>When Omnath gets removed repeatedly:</strong> each recast still draws a card and pads your life total. Do not over-invest mana recasting into open countermagic. Wait until you have a guaranteed third land drop in hand so the damage trigger fires immediately on recast — a 4-mana draw spell that also threatens the table is worth the tax.
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <strong>Omnath, Locus of Creation</strong> &nbsp;·&nbsp; Commander Deck Primer<br>
+    Four-Color Landfall Combo &nbsp;·&nbsp; WURG
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">✕</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    const lb     = document.getElementById('lightbox');
+    const lbImg  = document.getElementById('lightbox-img');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function close() { lb.classList.remove('open'); }
+
+    lb.addEventListener('click', close);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+}());
+</script>
+
+</body>
+</html>

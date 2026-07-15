@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTG Shopping List</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0d0d;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+      border-bottom: 2px solid #333;
+      padding: 36px 40px 28px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    header p {
+      color: #888;
+      margin-top: 6px;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+    }
+
+    .progress-bar-wrap {
+      max-width: 680px;
+      margin: 28px auto 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 8px;
+    }
+
+    .progress-label span:last-child {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .progress-track {
+      background: #222;
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #2d8f4e, #3dbb6a);
+      transition: width 0.4s ease;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    .deck-section {
+      margin-bottom: 44px;
+    }
+
+    .deck-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .deck-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .deck-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #fff;
+    }
+
+    .deck-header .commander {
+      font-size: 0.8rem;
+      color: #888;
+      margin-left: auto;
+      letter-spacing: 0.04em;
+    }
+
+    .deck-header .count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      color: #aaa;
+      white-space: nowrap;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #141414;
+      border: 1px solid #1f1f1f;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .card-row:hover {
+      background: #1a1a1a;
+      border-color: #2e2e2e;
+    }
+
+    .card-row.acquired {
+      background: #0e1a12;
+      border-color: #1d3626;
+    }
+
+    .card-row.acquired .card-name {
+      text-decoration: line-through;
+      color: #4a7a5a;
+    }
+
+    .card-row.acquired .card-checkbox {
+      background: #2d8f4e;
+      border-color: #2d8f4e;
+    }
+
+    .card-row.acquired .card-checkbox::after {
+      content: '✓';
+      color: #fff;
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+
+    .card-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid #444;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .card-name {
+      font-size: 0.95rem;
+      color: #e0e0e0;
+      flex: 1;
+      transition: color 0.15s;
+    }
+
+    .priority-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+
+    .priority-high {
+      background: #3d1515;
+      color: #f87171;
+      border: 1px solid #5a2020;
+    }
+
+    .priority-medium {
+      background: #1e2a14;
+      color: #86efac;
+      border: 1px solid #2d4420;
+    }
+
+    .priority-low {
+      background: #1a1a28;
+      color: #93c5fd;
+      border: 1px solid #252540;
+    }
+
+    footer {
+      text-align: center;
+      color: #444;
+      font-size: 0.8rem;
+      margin-top: 60px;
+      letter-spacing: 0.04em;
+    }
+
+    .reset-btn {
+      display: block;
+      margin: 32px auto 0;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #888;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .reset-btn:hover {
+      border-color: #555;
+      color: #bbb;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>MTG Commander — Shopping List</h1>
+  <p>Cards to acquire across all Commander decks</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span>Cards acquired</span>
+      <span id="progress-text">0 / 40</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── JURASSIC PARK DINOS ─────────────────────────────────── -->
+  <div class="deck-section">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#c8891e;"></div>
+      <h2>Jurassic Park Dinos</h2>
+      <span class="commander">Pantlaza, Sun-Favored · Naya</span>
+      <span class="count-badge" id="dinos-count">0 / 29</span>
+    </div>
+    <div class="card-list" id="dinos-list">
+      <div class="card-row" data-deck="dinos" data-id="dinos-1" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Forerunner of the Empire</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-2" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Blasphemous Act</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-3" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Garruk's Uprising</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-4" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Greater Good</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-5" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Kodama's Reach</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-6" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Nature's Lore</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-7" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Skyshroud Claim</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-8" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Heroic Intervention</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-9" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Lightning Greaves</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-10" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Semester's End</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-11" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Beast Within</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-12" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Fateful Absence</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-13" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Bellowing Aegisaur</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-14" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Trapjaw Tyrant</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-15" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Thunderherd Migration</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-16" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Swords to Plowshares</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-17" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Otepec Huntmaster</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-18" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Flawless Maneuver</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-19" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Runic Armasaur</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-20" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Get Lost</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-21" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Ondu Inversion</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-22" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Shatterskull Smashing</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-23" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Drover of the Mighty</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-24" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Carnage Tyrant</span>
+        <span class="priority-badge priority-low">Low</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-25" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Roaming Throne</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-26" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Ghalta, Stampede Tyrant</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-27" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Atla Palani, Nest Tender</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-28" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Vaultborn Tyrant</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="dinos" data-id="dinos-29" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Bonehoard Dracosaur</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SYR KONRAD ──────────────────────────────────────────── -->
+  <div class="deck-section">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#9333ea;"></div>
+      <h2>Syr Konrad, the Grim</h2>
+      <span class="commander">Syr Konrad, the Grim · Mono-Black</span>
+      <span class="count-badge" id="konrad-count">0 / 7</span>
+    </div>
+    <div class="card-list" id="konrad-list">
+      <div class="card-row" data-deck="konrad" data-id="konrad-1" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Buried Alive</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="konrad" data-id="konrad-2" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Necropotence</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="konrad" data-id="konrad-3" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Grave Pact</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="konrad" data-id="konrad-4" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Rings of Brighthearth</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="konrad" data-id="konrad-5" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Stitcher's Supplier</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="konrad" data-id="konrad-6" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Phyrexian Arena</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+      <div class="card-row" data-deck="konrad" data-id="konrad-7" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Bolas's Citadel</span>
+        <span class="priority-badge priority-medium">Medium</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── OMNATH ─────────────────────────────────────────────── -->
+  <div class="deck-section">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#0d9488;"></div>
+      <h2>Omnath, Locus of Creation</h2>
+      <span class="commander">Omnath, Locus of Creation · WURG</span>
+      <span class="count-badge" id="omnath-count">0 / 3</span>
+    </div>
+    <div class="card-list" id="omnath-list">
+      <div class="card-row" data-deck="omnath" data-id="omnath-1" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Lumra, Bellow of the Woods</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="omnath" data-id="omnath-2" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Traveling Chocobo</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="omnath" data-id="omnath-3" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Twinflame Travelers</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="omnath" data-id="omnath-4" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Green Sun's Zenith</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="omnath" data-id="omnath-5" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Chord of Calling</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+      <div class="card-row" data-deck="omnath" data-id="omnath-6" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">Burgeoning</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DHALSIM ─────────────────────────────────────────────── -->
+  <div class="deck-section">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#c2670a;"></div>
+      <h2>Dhalsim, Pliable Pacifist</h2>
+      <span class="commander">Dhalsim, Pliable Pacifist · Selesnya</span>
+      <span class="count-badge" id="dhalsim-count">0 / 1</span>
+    </div>
+    <div class="card-list" id="dhalsim-list">
+      <div class="card-row" data-deck="dhalsim" data-id="dhalsim-1" onclick="toggle(this)">
+        <div class="card-checkbox"></div>
+        <span class="card-name">The Walls of Ba Sing Se</span>
+        <span class="priority-badge priority-high">High</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">Reset all checkboxes</button>
+
+</main>
+
+<footer>
+  <p>Checkboxes saved automatically · Refreshing the page keeps your progress</p>
+</footer>
+
+<script>
+  const TOTAL = 43;
+
+  function toggle(row) {
+    row.classList.toggle('acquired');
+    save(row.dataset.id, row.classList.contains('acquired'));
+    updateProgress();
+  }
+
+  function save(id, state) {
+    localStorage.setItem('mtg-shop-' + id, state ? '1' : '0');
+  }
+
+  function load() {
+    document.querySelectorAll('.card-row').forEach(row => {
+      const saved = localStorage.getItem('mtg-shop-' + row.dataset.id);
+      if (saved === '1') row.classList.add('acquired');
+    });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const acquired = document.querySelectorAll('.card-row.acquired').length;
+
+    // overall
+    document.getElementById('progress-text').textContent = acquired + ' / ' + TOTAL;
+    const pct = Math.round((acquired / TOTAL) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+
+    // per-deck counts
+    ['dinos', 'konrad', 'omnath', 'dhalsim'].forEach(deck => {
+      const rows = document.querySelectorAll(`.card-row[data-deck="${deck}"]`);
+      const done = document.querySelectorAll(`.card-row[data-deck="${deck}"].acquired`).length;
+      const el = document.getElementById(deck + '-count');
+      if (el) el.textContent = done + ' / ' + rows.length;
+    });
+  }
+
+  function resetAll() {
+    if (!confirm('Reset all checkboxes?')) return;
+    document.querySelectorAll('.card-row').forEach(row => {
+      row.classList.remove('acquired');
+      localStorage.removeItem('mtg-shop-' + row.dataset.id);
+    });
+    updateProgress();
+  }
+
+  load();
+</script>
+
+</body>
+</html>

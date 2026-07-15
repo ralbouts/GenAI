@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lathril, Blade of the Elves — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:     #040a04;
+            --bg2:    #0b140b;
+            --bg3:    #101a10;
+            --green:  #166534;
+            --green2: #4ade80;
+            --text:   #e4f4e4;
+            --muted:  #4d7a4d;
+            --border: #182818;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(160deg, #020602 0%, #0a1a0a 50%, #040a04 100%);
+            border-bottom: 3px solid var(--green);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(22,101,52,.18) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--green2);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(74,222,128,.4);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub {
+            color: var(--muted);
+            letter-spacing: 3px;
+            font-size: .95em;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--green);
+            box-shadow: 0 0 50px rgba(22,101,52,.5);
+            position: relative;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--green); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--green2); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-size:1.8em; color:var(--green2); letter-spacing:2px;
+            margin-bottom:18px;
+            display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--green),transparent); }
+        h3 { color:var(--green2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* ── STAT BOXES ── */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n  { font-size:2.4em; color:var(--green2); font-weight:bold; }
+        .stat .lbl{ font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* ── CARD GRID ── */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--green); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* ── CARD ROW (image + text) ── */
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--green2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        /* ── CALLOUT BOXES ── */
+        .box { background:var(--bg2); border-left:4px solid var(--green); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#3b82f6; }
+        .box.warn { border-left-color:#ef4444; }
+
+        /* ── STEPS ── */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--green); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--green2); margin-bottom:4px; }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--bg3); border-top:3px solid var(--green);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--green2); }
+    
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--green);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--green);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-b">B</span>
+        <span class="pip pip-g">G</span>
+    </div>
+    <h1>LATHRIL, BLADE OF THE ELVES</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; GOLGARI ELF TRIBAL</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 25-05-2026</div>
+    <div style="color:var(--green);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">COMBO DRAIN &nbsp;·&nbsp; JOHNNY / SPIKE</div>
+    <img src="images/Lathril Blade of the Elves.jpg" alt="Lathril, Blade of the Elves">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#mana">Mana Engine</a></li>
+        <li><a href="#horde">The Elf Horde</a></li>
+        <li><a href="#tokens">Token Generation</a></li>
+        <li><a href="#untap">Untap Engine</a></li>
+        <li><a href="#draw">Card Draw</a></li>
+        <li><a href="#removal">Removal &amp; Protection</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════
+     OVERVIEW
+══════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+    <p>
+        This is a Golgari (Black/Green) Elf tribal Commander deck built around <strong>Lathril, Blade of the Elves</strong>. The deck operates on two converging tracks: an explosive mana engine built entirely out of Elves, and a drain win condition that requires tapping ten Elves to deal 10 life to every opponent simultaneously. The strategy looks like a creature swarm until Lathril connects and suddenly the board is full of tokens — then the untap engine activates and the drain fires three times a round.
+    </p>
+    <p>
+        What separates this from a generic Elf tribal deck is the Black splash. The colour gives access to Patriarch's Bidding for mass recursion after a board wipe, Skullclamp on 1/1 tokens for explosive card draw, and a suite of sacrifice-based removal that no pure Green deck can access. The Elves are not just the beatdown — they are the mana, the win condition, and the draw engine all at once.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">2</div><div class="lbl">COLORS</div></div>
+        <div class="stat"><div class="n">34</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">18+</div><div class="lbl">MANA SOURCES</div></div>
+        <div class="stat"><div class="n">3</div><div class="lbl">WIN CONDITIONS</div></div>
+    </div>
+
+    <div class="box">
+        <strong>Why 34 lands?</strong> The deck runs 10+ dedicated mana Elves that act as additional land drops. By turn 3 you routinely have 6–8 mana available despite the low land count. Effective mana sources — lands plus mana-producing Elves — total over 40. The low land count is intentional: every slot filled by a basic Forest is a mana Elf that doesn't tap for five.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE COMMANDER
+══════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Lathril Blade of the Elves.jpg" alt="Lathril, Blade of the Elves">
+        <div>
+            <h4>Lathril, Blade of the Elves &nbsp;·&nbsp; 2BG &nbsp;·&nbsp; 2/3 Legendary Elf Noble</h4>
+            <p>Lathril has two abilities that work in sequence. First: she has menace, meaning she requires two blockers to stop. Whenever she deals combat damage to a player, you create that many 1/1 green Elf creature tokens. A single hit for 2 damage creates 2 Elves. If she connects repeatedly — or if Timberwatch Elf pumps her to a 5 or 6 before the swing — the token flood accelerates rapidly.</p>
+            <p>Second: tap ten untapped Elves you control and each opponent loses 10 life while you gain 10 life. This is the primary kill condition. With 30 Elves on board you can activate it three times in one turn cycle — dealing 30 life to each opponent before they can respond to the first activation. Combined with the untap engine, this ability fires on your turn and again during every opponent's turn.</p>
+            <p>The key vulnerability: Lathril must connect in combat to generate tokens. She has no protection of her own. Dropping her without a plan to protect her from removal before she attacks is the most common mistake. Always have mana up for Heroic Intervention, or use Gnarlroot Trapper's deathtouch to make her a dangerous block.</p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong>Gnarlroot Trapper synergy:</strong> Gnarlroot Trapper gives target Elf deathtouch until end of turn when you tap it for mana. Give Lathril deathtouch before combat and opponents face a 2/3 menace with deathtouch — requiring two blockers who will both die. Most opponents choose not to block. The Trapper's mana ability is a bonus; the deathtouch enabler is why it is in the deck.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     MANA ENGINE
+══════════════════════════════════════ -->
+<section id="mana">
+    <h2>Mana Engine</h2>
+    <p>The mana package is the strongest part of this deck and one of the most explosive mana engines in Commander. By turn 4, producing 12–20 mana in a single turn is routine. This is what makes everything else possible.</p>
+
+    <h3>One-Mana Dorks — The Foundation</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Elvish Mystic.jpg" alt="Elvish Mystic"><span>Elvish Mystic</span></div>
+        <div class="card"><img src="images/Llanowar Elves.jpg" alt="Llanowar Elves"><span>Llanowar Elves</span></div>
+        <div class="card"><img src="images/Fyndhorn Elves.jpg" alt="Fyndhorn Elves"><span>Fyndhorn Elves</span></div>
+        <div class="card"><img src="images/Elves of Deep Shadow.jpg" alt="Elves of Deep Shadow"><span>Elves of Deep Shadow</span></div>
+        <div class="card"><img src="images/Arbor Elf.jpg" alt="Arbor Elf"><span>Arbor Elf</span></div>
+        <div class="card"><img src="images/Gnarlroot Trapper.jpg" alt="Gnarlroot Trapper"><span>Gnarlroot Trapper</span></div>
+    </div>
+
+    <p>Six one-mana dorks means you are almost never without a turn-1 play that accelerates your turn 2. Elves of Deep Shadow produces Black instead of Green — essential for casting Attrition, Patriarch's Bidding, and the Black half of Lathril.</p>
+
+    <h3>The Scaling Engines — Where It Gets Broken</h3>
+
+    <div class="row">
+        <img src="images/Heritage Druid.jpg" alt="Heritage Druid">
+        <div>
+            <h4>Heritage Druid — The Combo Enabler</h4>
+            <p>Tap three untapped Elves you control to add {G}{G}{G}. The critical detail: Heritage Druid's ability is an activated ability, not a mana ability — and it does not require the Elves to have been in play since your previous turn. You can tap Elves that entered this turn to generate mana. Play three Elves, immediately tap all three (plus Heritage Druid) for four mana, play more Elves, repeat. This is how the deck goes from four lands in play to casting twelve spells on the same turn. Heritage Druid is the card that turns a normal Elf deck into a storm deck.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Priest of Titania.jpg" alt="Priest of Titania">
+        <div>
+            <h4>Priest of Titania &nbsp;·&nbsp; Wirewood Channeler &nbsp;·&nbsp; Elvish Archdruid</h4>
+            <p>These three cards each tap for Green mana equal to the number of Elves you control. With eight Elves on board, each one taps for eight mana. With fifteen Elves — a realistic mid-game board — you can tap any one of them for fifteen Green mana. Having all three in play simultaneously means tapping three creatures for forty-five mana. This is not a hypothetical. This deck achieves these numbers regularly by turn 5 or 6.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Circle of Dreams Druid.jpg" alt="Circle of Dreams Druid">
+        <div>
+            <h4>Circle of Dreams Druid &nbsp;·&nbsp; Marwyn, the Nurturer</h4>
+            <p>Circle of Dreams Druid is effectively a second Gaea's Cradle on a creature body — it taps for Green mana equal to the number of creatures you control, not just Elves. Marwyn enters as a 1/1 but gets a +1/+1 counter each time another Elf enters under your control, then taps for Green equal to her power. Deploy four Elves with Marwyn in play and she is a 5/5 that taps for five. Marwyn rewards the same storm-style turns that Heritage Druid enables.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Leyline of Abundance.jpg" alt="Leyline of Abundance">
+        <div>
+            <h4>Leyline of Abundance — The Multiplier</h4>
+            <p>Whenever you tap a creature for mana, add an additional {G}. Every single mana Elf in the deck now taps for twice as much. Arbor Elf produces two. Elvish Mystic produces two. Priest of Titania with eight Elves produces sixteen. Leyline of Abundance in the opening hand (where it enters for free) is a legitimate first-turn advantage that accelerates every subsequent play by a full turn. Its second ability lets you sink excess mana into +1/+1 counters during combat for surprise pump.</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card"><img src="images/Canopy Tactician.jpg" alt="Canopy Tactician"><span>Canopy Tactician · 3G/turn</span></div>
+        <div class="card"><img src="images/Llanowar Tribe.jpg" alt="Llanowar Tribe"><span>Llanowar Tribe · 3G/turn</span></div>
+        <div class="card"><img src="images/Tyvar Kell.jpg" alt="Tyvar Kell"><span>Tyvar Kell · Elves tap for G</span></div>
+        <div class="card"><img src="images/Sol Ring.jpg" alt="Sol Ring"><span>Sol Ring</span></div>
+        <div class="card"><img src="images/Harvest Season.jpg" alt="Harvest Season"><span>Harvest Season · land ramp</span></div>
+    </div>
+
+    <div class="box">
+        <strong>The math:</strong> Turn 1: Forest + Llanowar Elves. Turn 2: Forest + Heritage Druid. Turn 3: Forest + play three Elves using Heritage Druid to float mana after each pair → Priest of Titania enters with five Elves in play → taps for five. Turn 4: tap Priest of Titania for eight mana, cast Lathril and two more Elves. This is a normal opening, not a god hand.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE ELF HORDE
+══════════════════════════════════════ -->
+<section id="horde">
+    <h2>The Elf Horde</h2>
+    <p>The deck runs a focused collection of Elves — each one serving a specific role beyond being a body. Almost nothing here is a vanilla creature. Every Elf either produces mana, generates tokens, draws cards, tutors for other Elves, or enables a combo line.</p>
+
+    <h3>Tribal Lords &amp; Pumps</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Elvish Archdruid.jpg" alt="Elvish Archdruid"><span>Elvish Archdruid · +1/+1 to Elves</span></div>
+        <div class="card"><img src="images/Imperious Perfect.jpg" alt="Imperious Perfect"><span>Imperious Perfect · +1/+1 + token</span></div>
+        <div class="card"><img src="images/Timberwatch Elf.jpg" alt="Timberwatch Elf"><span>Timberwatch Elf · tap: +X/+X</span></div>
+        <div class="card"><img src="images/Canopy Tactician.jpg" alt="Canopy Tactician"><span>Canopy Tactician · +1/+1 when attacking</span></div>
+        <div class="card"><img src="images/Numa Joraga Chieftain.jpg" alt="Numa, Joraga Chieftain"><span>Numa, Joraga Chieftain</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Timberwatch Elf</strong> gives any target creature +X/+X until end of turn where X equals the number of Elves you control. Tap it before Lathril attacks to make her a 12/13 menace. She deals 12 combat damage, creates 12 Elf tokens, and now you have 12 more Elves to tap for the drain ability. Timberwatch Elf is the reason Lathril's token creation can snowball in a single turn.
+    </div>
+
+    <h3>Tutors &amp; Searchers</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Elvish Harbinger.jpg" alt="Elvish Harbinger"><span>Elvish Harbinger · ETB: find any Elf</span></div>
+        <div class="card"><img src="images/Fauna Shaman.jpg" alt="Fauna Shaman"><span>Fauna Shaman · discard: find creature</span></div>
+        <div class="card"><img src="images/Skyshroud Poacher.jpg" alt="Skyshroud Poacher"><span>Skyshroud Poacher · 4G: find Elf</span></div>
+        <div class="card"><img src="images/Chord of Calling.jpg" alt="Chord of Calling"><span>Chord of Calling · convoke tutor</span></div>
+        <div class="card"><img src="images/Sylvan Messenger.jpg" alt="Sylvan Messenger"><span>Sylvan Messenger · reveal 4 Elves</span></div>
+    </div>
+
+    <p>The tutor package is deep. Elvish Harbinger puts any Elf on top of the library when it enters — use it to guarantee your next draw step. Fauna Shaman discards any card to search for any creature, acting as a repeatable toolbox for finding whatever the situation demands. Chord of Calling uses your Elf board as the casting cost — with ten Elves in play, Chord for X=6 finds Regal Force for free.</p>
+
+    <h3>Utility Elves</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Miara Thorn of the Glade.jpg" alt="Miara, Thorn of the Glade"><span>Miara · draw when Elves die</span></div>
+        <div class="card"><img src="images/Skemfar Avenger.jpg" alt="Skemfar Avenger"><span>Skemfar Avenger · draw on Elf death</span></div>
+        <div class="card"><img src="images/Skemfar Shadowsage.jpg" alt="Skemfar Shadowsage"><span>Skemfar Shadowsage · ETB drain X</span></div>
+        <div class="card"><img src="images/Ezuri Renegade Leader.jpg" alt="Ezuri, Renegade Leader"><span>Ezuri · Overrun for 3G</span></div>
+        <div class="card"><img src="images/Wirewood Herald.jpg" alt="Wirewood Herald"><span>Wirewood Herald · dies: find Elf</span></div>
+        <div class="card"><img src="images/Elderfang Ritualist.jpg" alt="Elderfang Ritualist"><span>Elderfang Ritualist · graveyard recursion</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Skemfar Shadowsage.jpg" alt="Skemfar Shadowsage">
+        <div>
+            <h4>Skemfar Shadowsage — The ETB Bomb</h4>
+            <p>When Skemfar Shadowsage enters the battlefield, each opponent loses X life or you gain X life — where X is the greatest number of creatures you control that share a creature type. With twenty Elves in play, each opponent immediately loses 20 life. This is not a drain-over-time strategy — it is a game-ending burst. The Shadowsage ETB fires once when it enters. But with Patriarch's Bidding or recursive bounce effects, re-casting it from the graveyard or hand onto a board of twenty Elves deals 20 to every opponent the moment it resolves. Three opponents at 20 life each taken off 20 in one card. The Shadowsage is often a one-card kill from a developed board.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ezuri Renegade Leader.jpg" alt="Ezuri, Renegade Leader">
+        <div>
+            <h4>Ezuri, Renegade Leader — Emergency Overrun</h4>
+            <p>For {2}{G}{G}{G}, Ezuri gives all Elves you control +3/+3 and trample until end of turn. He can activate this multiple times in one turn with enough mana. He also has regenerate, making him the hardest Elf to remove from the board. Ezuri is the backup plan when combat is the answer — opponents who have stabilised against the drain strategy will not survive a board of fifteen 4/4+ Elves with trample all attacking simultaneously. He also naturally protects himself and other key Elves from targeted destruction spells that would stop the engine.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TOKEN GENERATION
+══════════════════════════════════════ -->
+<section id="tokens">
+    <h2>Token Generation</h2>
+    <p>Tokens serve two purposes in this deck: they are the bodies needed to activate Lathril's drain ability, and they are Skullclamp fodder for drawing ten cards in a single turn. The deck generates tokens from multiple sources so that losing any one of them does not break the strategy.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Elvish Warmaster.jpg" alt="Elvish Warmaster"><span>Elvish Warmaster</span></div>
+        <div class="card"><img src="images/Lys Alana Huntmaster.jpg" alt="Lys Alana Huntmaster"><span>Lys Alana Huntmaster</span></div>
+        <div class="card"><img src="images/Imperious Perfect.jpg" alt="Imperious Perfect"><span>Imperious Perfect</span></div>
+        <div class="card"><img src="images/Tyvar Kell.jpg" alt="Tyvar Kell"><span>Tyvar Kell</span></div>
+        <div class="card"><img src="images/Wolverine Riders.jpg" alt="Wolverine Riders"><span>Wolverine Riders</span></div>
+        <div class="card"><img src="images/Elvish Promenade.jpg" alt="Elvish Promenade"><span>Elvish Promenade</span></div>
+        <div class="card"><img src="images/Kindred Summons.jpg" alt="Kindred Summons"><span>Kindred Summons</span></div>
+        <div class="card"><img src="images/Elven Ambush.jpg" alt="Elven Ambush"><span>Elven Ambush</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Elvish Warmaster.jpg" alt="Elvish Warmaster">
+        <div>
+            <h4>Elvish Warmaster — Passive Token Factory</h4>
+            <p>Whenever one or more other Elves enter the battlefield under your control, create a 1/1 green Elf Warrior token. This triggers once per turn even if multiple Elves enter simultaneously. On turns where you play three or four Elves, you get an additional free 1/1 every time the trigger fires. He also has an activated pump ability costing {3}{G} to give Elves +2/+2 for the turn — useful for closing out combat. Warmaster is a passive engine that grows the board without spending any mana on its main trigger.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Kindred Summons.jpg" alt="Kindred Summons">
+        <div>
+            <h4>Kindred Summons — The Explosive Doubler</h4>
+            <p>Choose a creature type, then reveal cards from the top of your library until you reveal X creature cards of that type where X equals the number of creatures of that type you control. Put those revealed creatures onto the battlefield and the rest on the bottom of the library. With fifteen Elves in play, Kindred Summons reveals fifteen more Elves from your library directly into play — instantly doubling your board from fifteen to thirty. Every newly entered Elf triggers Elvish Warmaster, Lys Alana Huntmaster, and Elvish Archdruid simultaneously. Cast this at instant speed (it is an instant) at end of an opponent's turn to arrive with a fresh board on your attack step.</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong>The Skullclamp engine:</strong> With fifteen or more 1/1 Elf tokens in play and Skullclamp equipped, sacrifice any two tokens to draw four cards. The 1/1 tokens that Lathril, Warmaster, Huntmaster, Promenade, and Kindred Summons create are the fuel. In a single turn with a large token board you can draw twelve to twenty cards by chaining Skullclamp sacrifices — then play all those cards using the mana engine and immediately have twenty more tokens to Skullclamp again. This is the deck's most powerful draw loop.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     UNTAP ENGINE
+══════════════════════════════════════ -->
+<section id="untap">
+    <h2>Untap Engine</h2>
+    <p>Lathril's drain ability taps ten Elves. Without an untap effect, this is a once-per-turn play that deals 10 life to each opponent — powerful but slow against 40 life totals. The untap engine converts a once-per-turn drain into a win condition that fires every turn including each opponent's upkeep.</p>
+
+    <div class="row">
+        <img src="images/Quest for Renewal.jpg" alt="Quest for Renewal">
+        <div>
+            <h4>Quest for Renewal — The Primary Untapper</h4>
+            <p>Once Quest for Renewal has four charge counters (gained whenever a creature you control becomes tapped), untap all creatures you control during each other player's untap step. Against three opponents, this fires three times per full round in addition to your own untap. Tap ten Elves on your turn for -10/-10 everywhere. First opponent untaps — you untap all your Elves. Tap ten again for another -10/-10. Second opponent untaps — repeat. Third opponent untaps — repeat. Four activations per round totals 40 damage to each opponent before anyone takes a turn. Quest for Renewal is built for this deck.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Seedborn Muse.jpg" alt="Seedborn Muse">
+        <div>
+            <h4>Seedborn Muse — The Redundant Untapper</h4>
+            <p>Untaps all your permanents during each other player's untap step. Identical effect to Quest for Renewal but on a creature body, making it easier to protect with Heroic Intervention and harder to remove with enchantment removal. Having both in play does not create additional untap triggers — you only untap once per player's untap step regardless. But redundancy ensures the engine survives targeted answers. Seedborn Muse also untaps your lands, meaning you can hold up Heroic Intervention or Chord of Calling mana on any opponent's turn while still benefiting from the drain loop.</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card"><img src="images/Copperhorn Scout.jpg" alt="Copperhorn Scout"><span>Copperhorn Scout · untaps on attack</span></div>
+        <div class="card"><img src="images/Wirewood Symbiote.jpg" alt="Wirewood Symbiote"><span>Wirewood Symbiote · bounce Elf: untap</span></div>
+        <div class="card"><img src="images/Wirewood Lodge.jpg" alt="Wirewood Lodge"><span>Wirewood Lodge · {G}: untap Elf</span></div>
+        <div class="card"><img src="images/Curse of Bounty.jpg" alt="Curse of Bounty"><span>Curse of Bounty · attack: untap all</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Copperhorn Scout + Heritage Druid</strong> is a key interaction. Copperhorn Scout untaps all other creatures you control when it attacks. Declare it as an attacker, all other Elves untap. Tap three of those Elves with Heritage Druid for {G}{G}{G} — generate mana mid-attack. Untap again via Combat trigger from the next attacker. This produces mana during combat and can re-enable Lathril's drain immediately after the attack step.
+    </div>
+
+    <div class="box tip">
+        <strong>Wirewood Symbiote</strong> returns an Elf to your hand to untap any target creature once per turn. Use this to bounce Elvish Harbinger (re-use the ETB tutor), Reclamation Sage (re-use the artifact/enchantment removal), or Voice of Many (draw again). The Elf going back to hand is not a loss — it is a resource you replay next turn with full value.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CARD DRAW
+══════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Draw</h2>
+    <p>The draw package matches the speed of the mana engine. When you can produce twenty mana in a turn, you need twenty cards to spend it on. The deck has multiple ways to refill immediately — and several that trigger passively as you play creatures.</p>
+
+    <h3>Passive Draw — Triggers as You Play</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Beast Whisperer.jpg" alt="Beast Whisperer"><span>Beast Whisperer</span></div>
+        <div class="card"><img src="images/Guardian Project.jpg" alt="Guardian Project"><span>Guardian Project</span></div>
+        <div class="card"><img src="images/Toski Bearer of Secrets.jpg" alt="Toski, Bearer of Secrets"><span>Toski, Bearer of Secrets</span></div>
+        <div class="card"><img src="images/Miara Thorn of the Glade.jpg" alt="Miara, Thorn of the Glade"><span>Miara, Thorn of the Glade</span></div>
+        <div class="card"><img src="images/Skemfar Avenger.jpg" alt="Skemfar Avenger"><span>Skemfar Avenger</span></div>
+    </div>
+
+    <p>Beast Whisperer draws a card whenever you cast a creature spell — on storm turns where you cast eight Elves, it draws eight cards. Guardian Project draws when a creature with a new name enters — fires on almost every Elf since you run one copy of each. Toski is indestructible and draws when any creature you control deals combat damage to a player. Miara and Skemfar Avenger convert Elf deaths (from board wipes or sacrifices) into cards at the cost of life — giving value back even after a loss.</p>
+
+    <h3>Burst Draw — Refills the Hand</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Regal Force.jpg" alt="Regal Force"><span>Regal Force</span></div>
+        <div class="card"><img src="images/Shamanic Revelation.jpg" alt="Shamanic Revelation"><span>Shamanic Revelation</span></div>
+        <div class="card"><img src="images/Pact of the Serpent.jpg" alt="Pact of the Serpent"><span>Pact of the Serpent</span></div>
+        <div class="card"><img src="images/Voice of Many.jpg" alt="Voice of Many"><span>Voice of Many</span></div>
+        <div class="card"><img src="images/Skullclamp.jpg" alt="Skullclamp"><span>Skullclamp</span></div>
+    </div>
+
+    <div class="box warn">
+        <strong>Pact of the Serpent</strong> draws cards equal to the number of Elves you name, then you lose that much life. With twenty Elves in play, this draws twenty cards and costs you twenty life. This is almost always correct to cast — you have forty life, your mana engine replaces the loss, and twenty new cards into your hand will win the game. Be aware that Pact is a one-shot resource; time it for a turn where you can immediately deploy what you draw.
+    </div>
+
+    <div class="row">
+        <img src="images/Skullclamp.jpg" alt="Skullclamp">
+        <div>
+            <h4>Skullclamp — The Engine</h4>
+            <p>Equip for {1}. Equipped creature gets +1/-1. When the equipped creature dies, draw two cards. The -1 toughness kills any 1/1 token the instant Skullclamp is equipped to it. Each 1/1 Elf token you feed into Skullclamp draws two cards for {1} total (equip cost). With twenty tokens and enough mana, draw forty cards in a single turn. Skullclamp is the reason you always want to generate 1/1 tokens rather than larger ones — every token becomes a {1} draw-two. It converts the overflow of the token generation engine directly into cards.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     REMOVAL & PROTECTION
+══════════════════════════════════════ -->
+<section id="removal">
+    <h2>Removal &amp; Protection</h2>
+
+    <h3>Board Protection</h3>
+
+    <div class="row">
+        <img src="images/Heroic Intervention.jpg" alt="Heroic Intervention">
+        <div>
+            <h4>Heroic Intervention — The Counter</h4>
+            <p>Two mana instant: all permanents you control gain hexproof and indestructible until end of turn. This is the deck's sole dedicated protection against board wipes. Hold two mana open whenever possible when your board is developed. Cast in response to Wrath of God, Cyclonic Rift, or any board wipe targeting your creatures. With Seedborn Muse and Quest for Renewal untapping your lands during opponents' turns, you can hold the mana available on every opponent's turn without sacrificing your own game plan.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Patriarch%2527s Bidding.jpg" alt="Patriarch's Bidding">
+        <div>
+            <h4>Patriarch's Bidding — Mass Recursion</h4>
+            <p>Each player chooses a creature type, then returns all creatures of that type from all graveyards to the battlefield. You name Elf. Opponents may name their own types, but they are unlikely to have twenty Elves in their graveyard. After a board wipe, Patriarch's Bidding returns your entire army from the graveyard to the battlefield in a single spell — including Priest of Titania, Elvish Archdruid, and every other piece of the engine. The untap engine re-activates, the mana engine re-activates, and you are back to full strength on the same turn the board wipe resolved. This is your recovery tool and it is more powerful than most replacement boards other decks can assemble.</p>
+        </div>
+    </div>
+
+    <h3>Removal Suite</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Attrition.jpg" alt="Attrition"><span>Attrition</span></div>
+        <div class="card"><img src="images/Casualties of War.jpg" alt="Casualties of War"><span>Casualties of War</span></div>
+        <div class="card"><img src="images/Putrefy.jpg" alt="Putrefy"><span>Putrefy</span></div>
+        <div class="card"><img src="images/Ruthless Winnower.jpg" alt="Ruthless Winnower"><span>Ruthless Winnower</span></div>
+        <div class="card"><img src="images/Reclamation Sage.jpg" alt="Reclamation Sage"><span>Reclamation Sage</span></div>
+        <div class="card"><img src="images/Priest of Forgotten Gods.jpg" alt="Priest of Forgotten Gods"><span>Priest of Forgotten Gods</span></div>
+        <div class="card"><img src="images/Kenrith%2527s Transformation.jpg" alt="Kenrith's Transformation"><span>Kenrith's Transformation</span></div>
+        <div class="card"><img src="images/Lys Alana Scarblade.jpg" alt="Lys Alana Scarblade"><span>Lys Alana Scarblade</span></div>
+    </div>
+
+    <div class="box">
+        <strong>Attrition</strong> is the Black answer this deck needs — sacrifice an Elf (never in short supply) to destroy any non-Black creature. Repeatable as a permanent on the board, and you are never short of Elves to feed it. Use it to clear blockers before Lathril attacks, to remove problematic commanders, or to deal with creatures that other answers can't hit cleanly.
+    </div>
+
+    <div class="box">
+        <strong>Ruthless Winnower:</strong> At the beginning of each player's upkeep, that player sacrifices a non-Elf creature if they control one. Your board is entirely Elves. Opponents must sacrifice their best creature every upkeep as long as Winnower is in play. This shuts down creature-based strategies completely and clears the path for your attacks. At 5 mana it is expensive, but once it resolves it is a one-sided Grave Pact on a clock.
+    </div>
+
+    <div class="box">
+        <strong>Casualties of War</strong> can destroy one of each: artifact, enchantment, land, creature, and planeswalker — five permanents for six mana. In the late game when you have ten mana to spare, this answers any problem on the board in a single card. The fact that you can hit a land is relevant against decks built around Cabal Coffers, Gaea's Cradle, or other utility lands.
+    </div>
+
+    <h3>Graveyard Insurance</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Bojuka Bog.jpg" alt="Bojuka Bog"><span>Bojuka Bog</span></div>
+        <div class="card"><img src="images/Serpent%2527s Soul-Jar.jpg" alt="Serpent's Soul-Jar"><span>Serpent's Soul-Jar</span></div>
+    </div>
+
+    <p>Bojuka Bog is a land that exiles a target player's graveyard when it enters — free graveyard hate with no opportunity cost. Serpent's Soul-Jar exiles Elves as they die rather than letting them go to the graveyard, then lets you pay 2 life and tap the artifact to cast an exiled creature. This protects your key Elves from graveyard exile effects while giving you a slow recursion engine.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     GAME PLAN
+══════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Early Game (Turns 1–3) — Build the Mana Base</h4>
+            <p>The opening hand needs at least two lands and one mana Elf. Turn 1 Llanowar Elves or Elvish Mystic into turn 2 Heritage Druid is the best opening in the deck. Drop Elves as fast as possible. Every Elf that enters play before turn 4 is a mana source that will generate five or ten times its casting cost by turn 6. Do not be tempted to hold back Elves for protection — the faster the engine comes online, the faster you can protect yourself through overwhelming board presence. Leyline of Abundance in the opening hand enters for free and immediately doubles all mana Elf production for the rest of the game.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Mid Game (Turns 4–5) — Deploy Lathril, Begin the Flood</h4>
+            <p>Cast Lathril with enough mana in reserve to deploy another Elf or two after she resolves. Before she attacks, activate Timberwatch Elf to pump her power — this multiplies the tokens she generates on connection. Use Gnarlroot Trapper to give her deathtouch before combat; opponents who cannot profitably double-block a 2/3 deathtouch with menace will let her through. When she connects with Timberwatch pumping her to a 7, you create seven 1/1 tokens immediately. Now use those tokens to begin activating the drain ability if you already have ten Elves total. Look for Pact of the Serpent, Shamanic Revelation, or Regal Force to refuel and keep deploying.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Engine Running (Turns 5–7) — Assemble the Drain Loop</h4>
+            <p>Once you have fifteen or more Elves and either Quest for Renewal or Seedborn Muse in play, the drain loop is active. Tap ten Elves on your turn for -10/-10 everywhere. Pass the turn. On the first opponent's untap step, all your Elves untap. Immediately tap ten for another -10/-10. On the second opponent's untap, repeat. By the time your own turn comes around again every opponent has taken 30 damage from drain alone. Use Skullclamp to draw into Heroic Intervention protection. Keep Patriarch's Bidding in hand as insurance. If opponents try to disrupt with targeted removal at Lathril, let them — she has done her job generating the token army and the drain ability activates regardless of whether she is on the battlefield.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Win — Three Routes to Victory</h4>
+            <p><strong>Drain Route:</strong> Lathril's tap-ten ability with Quest for Renewal or Seedborn Muse active. Four drain activations per round (one per player) deals 40 damage to every opponent before anyone takes a meaningful action. Most games end on the turn you assemble ten Elves plus an untap effect and enough mana to activate repeatedly. Skemfar Shadowsage accelerates this — its ETB on a board of twenty Elves deals 20 to every opponent instantly, taking three players from 30 life to 10 in one spell.</p>
+            <p><strong>Combat Route:</strong> Kindred Summons at end of an opponent's turn to bring thirty Elves into play, then swing with everything. Elvish Warmaster activates his pump, Canopy Tactician buffs attackers, Timberwatch Elf pumps Lathril or your largest creature. Ezuri's Overrun gives every Elf +3/+3 and trample. A board of thirty 4/4 tramplers is 120 power — one attack kills three opponents simultaneously.</p>
+            <p><strong>Finale Route:</strong> Finale of Devastation for X=10 finds any creature from your library or graveyard, puts it into play, then gives every creature you control +X/+X and haste. At X=10, your thirty 1/1 Elves become 11/11s with haste and attack immediately. No blockers survive. This is the cleanest one-card kill from a developed board.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong>The only rule:</strong> Never tap all your Elves into Lathril's drain ability if you cannot protect against a response. Leave at least ten Elves untapped to re-activate if an opponent removes a blocker and swings for lethal, or hold Heroic Intervention up before committing to the drain sequence. The drain ability does not have flash — time the activation when you know the stack is clear.
+    </div>
+
+    <div class="box">
+        <strong>After a board wipe:</strong> Do not panic. Cast Patriarch's Bidding naming Elf. Your entire graveyard returns to the battlefield. If the graveyard has been exiled, rebuild with Elvish Harbinger to find Priest of Titania, then use the first five mana to generate twenty, then deploy Kindred Summons. The mana engine recovers faster than any other strategy in the game. Being wiped is a setback of one turn, not a loss.
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <strong>Lathril, Blade of the Elves</strong> &nbsp;·&nbsp; Commander Deck Primer<br>
+    Golgari Elf Tribal &nbsp;·&nbsp; B/G &nbsp;·&nbsp; Drain Combo
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>

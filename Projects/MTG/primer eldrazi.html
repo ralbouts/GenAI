@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zhulodok, Void Gorger — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:        #07060c;
+            --bg2:       #0f0d18;
+            --bg3:       #13101f;
+            --gold:      #d47d1a;
+            --gold2:     #f0a040;
+            --text:      #e0ddd8;
+            --muted:     #888;
+            --border:    #251e38;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(160deg, #050008 0%, #0a0015 40%, #070709 100%);
+            border-bottom: 3px solid var(--gold);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(212,125,26,.15) 0%, rgba(80,20,120,.08) 40%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero::after {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(100,30,160,.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(212,125,26,.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(212,125,26,.55), 0 0 80px rgba(120,40,200,.3);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub {
+            color: var(--muted);
+            letter-spacing: 3px;
+            font-size: .95em;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 50px rgba(212,125,26,.4), 0 0 100px rgba(80,20,120,.3);
+            position: relative;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--gold); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--gold2); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-size:1.8em; color:var(--gold); letter-spacing:2px;
+            margin-bottom:18px;
+            display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--gold),transparent); }
+        h3 { color:var(--gold2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* ── STAT BOXES ── */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n  { font-size:2.4em; color:var(--gold); font-weight:bold; }
+        .stat .lbl{ font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* ── CARD GRID ── */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* ── CARD ROW (image + text) ── */
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--gold2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        /* ── CALLOUT BOXES ── */
+        .box { background:var(--bg2); border-left:4px solid var(--gold); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#4a90d9; }
+        .box.warn { border-left-color:#ef4444; }
+        .box.combo { border-left-color:#9b59b6; }
+
+        /* ── STEPS ── */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--gold); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--gold2); margin-bottom:4px; }
+
+        /* ── COMBO LIST ── */
+        .combo-list { list-style:none; padding:0; margin:0; }
+        .combo-list li {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:12px 16px; margin-bottom:10px;
+            display:flex; gap:12px; align-items:flex-start;
+        }
+        .combo-list li::before {
+            content:'◈';
+            color:var(--gold); font-size:1.1em; flex-shrink:0; margin-top:1px;
+        }
+        .combo-list strong { color:var(--gold2); }
+
+        /* ── TUTOR LIST ── */
+        .tutor-list { list-style:none; padding:0; }
+        .tutor-list li {
+            border-left:3px solid var(--gold);
+            padding:10px 16px; margin-bottom:8px;
+            background:var(--bg2); border-radius:0 6px 6px 0;
+            font-size:.93em;
+        }
+        .tutor-list li strong { color:var(--gold2); }
+
+        /* ── LAND TABLE ── */
+        .land-group { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; margin:18px 0; }
+        .land-card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .land-card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); }
+        .land-card img { width:100%; border-radius:7px; display:block; }
+        .land-card span { display:block; margin-top:6px; font-size:.75em; color:var(--muted); }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--bg3); border-top:3px solid var(--gold);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--gold); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--gold);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-c">C</span>
+    </div>
+    <h1>ZHULODOK, VOID GORGER</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; COLORLESS ELDRAZI</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 09-07-2026</div>
+    <div style="color:var(--gold);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">BIG MANA STOMPY &nbsp;·&nbsp; TIMMY</div>
+    <img src="images/Zhulodok Void Gorger.jpg" alt="Zhulodok, Void Gorger">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#titans">The Titans</a></li>
+        <li><a href="#mana">Mana Package</a></li>
+        <li><a href="#draw">Card Selection</a></li>
+        <li><a href="#protection">Protection</a></li>
+        <li><a href="#removal">Removal</a></li>
+        <li><a href="#support">Support Cards</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 1: OVERVIEW -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+
+    <p>
+        From the depths of the Blind Eternities they come — ancient, alien, incomprehensible. This deck channels the raw destructive power of the Eldrazi titans and their brood, fueled entirely by colorless mana. No colors. No restrictions. Just the unstoppable force of the void consuming everything in its path.
+    </p>
+    <p>
+        Zhulodok, Void Gorger is one of the most explosively powerful commanders in the colorless space. By granting every colorless spell you cast <em>from your hand</em> with mana value 7 or greater <strong style="color:var(--gold2)">cascade twice</strong>, a single large spell can cascade into two additional spells — turning one cast into three threats on the board. And with Echoes of Eternity on the battlefield, those numbers double again: every colorless spell is copied and every trigger fires twice. The Eldrazi feed on this synergy: cast a titan, cascade into another massive creature, cascade again into a game-ending spell or mana engine. Opponents are left watching their permanents get annihilated and their libraries devoured — all from a single turn.
+    </p>
+    <p>
+        The game plan is simple but devastating: build a massive mana engine using Urza's Tron, the Eldrazi lands, and an armory of mana rocks, then deploy Zhulodok and start cascading into horrors from beyond reality. Annihilator triggers force opponents to sacrifice their boards while you rebuild for nothing.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">0</div><div class="lbl">COLORS</div></div>
+        <div class="stat"><div class="n">25</div><div class="lbl">ELDRAZI CREATURES</div></div>
+        <div class="stat"><div class="n">35</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">7</div><div class="lbl">CMC COMMANDER</div></div>
+        <div class="stat"><div class="n">6</div><div class="lbl">POWER LEVEL (1-10)</div></div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Deck Identity:</strong> Colorless ramp into massive Eldrazi threats. Win through annihilator combat damage, board-wiping with All Is Dust, locking opponents out with Void Winnower, stealing entire boards with Emrakul, the World Anew, and forcing total submission with Emrakul, the Promised End's mind control trigger. Every big spell you cast cascades into more threats. The void is inexorable.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 2: THE COMMANDER -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Zhulodok Void Gorger.jpg" alt="Zhulodok, Void Gorger">
+        <div>
+            <h4>Zhulodok, Void Gorger</h4>
+            <p><strong style="color:var(--gold)">7 mana · 7/4 · Legendary Eldrazi · Devoid</strong></p>
+            <p style="margin-top:10px;">
+                Zhulodok is a 7-mana 7/4 legendary Eldrazi with one of the most powerful abilities in Commander: <em>"Colorless spells you cast from your hand with mana value 7 or greater have cascade, cascade."</em> Every time you cast a titan, a massive artifact, or any colorless spell costing 7 or more from your hand, you cast it once and it cascades — twice. That's one card becoming three spells in a single turn.
+            </p>
+            <p>
+                The cascades are mandatory and trigger separately. Each cascade reveals cards from the top of your library until it hits a nonland card with lesser mana value, then lets you cast it for free. With a library full of Eldrazi and high-value artifacts, those cascades almost always hit something impactful.
+            </p>
+            <p>
+                Two rules notes worth engraving in memory: <strong style="color:var(--gold2)">only spells cast from your hand cascade.</strong> Spells cast by the cascades themselves come from exile, so they do not chain into further cascades. And casting Zhulodok from the command zone doesn't trigger his own ability either — it isn't a cast from hand, and commander tax doesn't change a spell's mana value in any case.
+            </p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong style="color:#4a90d9">Conduit of Ruin Synergy:</strong> Always try to cast Conduit of Ruin before your first big spell. Conduit searches your library for any creature with mana value 7 or greater and puts it on top of your library — guaranteeing that the first cascade hits exactly the titan you want. Conduit also reduces the cost of the first creature spell you cast each turn by 2, making your titans cheaper to deploy.
+    </div>
+
+    <h3>Commander Cascade Math</h3>
+    <p>Here is how the double cascade multiplier works in practice:</p>
+    <div class="stats">
+        <div class="stat">
+            <div class="n">1</div>
+            <div class="lbl">SPELL CAST</div>
+        </div>
+        <div class="stat">
+            <div class="n">+2</div>
+            <div class="lbl">CASCADE HITS</div>
+        </div>
+        <div class="stat">
+            <div class="n">3</div>
+            <div class="lbl">TOTAL SPELLS</div>
+        </div>
+        <div class="stat">
+            <div class="n">×2</div>
+            <div class="lbl">WITH ECHOES OF ETERNITY</div>
+        </div>
+    </div>
+
+    <div class="box combo">
+        <strong style="color:#c39bd3">Echoes of Eternity Multiplier:</strong> Cascade is a triggered ability of the colorless spell you cast — so Echoes of Eternity makes each cascade trigger an additional time. With Zhulodok and Echoes both in play, one 7+ mana value cast from hand becomes <strong style="color:var(--gold2)">four cascades</strong>, plus Echoes copies the spell itself. One card in hand becomes six spells' worth of value.
+    </div>
+
+    <div class="box warn">
+        <strong style="color:#ef4444">Cascade Deckbuilding Constraint:</strong> Because cascade reveals cards until it hits a card with <em>lesser</em> mana value, the deck is deliberately light on cheap spells. Cascade targets cluster around 5-10 CMC so cascades from big titans always hit something relevant. When you draw cheap utility (Expedition Map, Manifold Key, Eldrazi Mimic), cast it early — every cheap spell out of the library improves your average cascade hit.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 3: THE TITANS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="titans">
+    <h2>The Titans</h2>
+
+    <p>
+        The heart of the deck. These are the primordial Eldrazi that have shaped and destroyed entire planes of existence. Each one is a game-ending threat in its own right — when you chain two or three of them in a single turn via Zhulodok's double cascade, the game is effectively over. Every titan demands an immediate answer from opponents, and most have abilities that trigger on cast — meaning even if they're countered, you've already gotten value.
+    </p>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Emrakul the Promised End.jpg" alt="Emrakul, the Promised End">
+            <span>Emrakul, the Promised End</span>
+        </div>
+        <div class="card">
+            <img src="images/Emrakul the World Anew.jpg" alt="Emrakul, the World Anew">
+            <span>Emrakul, the World Anew</span>
+        </div>
+        <div class="card">
+            <img src="images/Ulamog the Ceaseless Hunger.jpg" alt="Ulamog, the Ceaseless Hunger">
+            <span>Ulamog, the Ceaseless Hunger</span>
+        </div>
+        <div class="card">
+            <img src="images/Ulamog the Infinite Gyre.jpg" alt="Ulamog, the Infinite Gyre">
+            <span>Ulamog, the Infinite Gyre</span>
+        </div>
+        <div class="card">
+            <img src="images/Ulamog the Defiler.jpg" alt="Ulamog, the Defiler">
+            <span>Ulamog, the Defiler</span>
+        </div>
+        <div class="card">
+            <img src="images/Kozilek Butcher of Truth.jpg" alt="Kozilek, Butcher of Truth">
+            <span>Kozilek, Butcher of Truth</span>
+        </div>
+        <div class="card">
+            <img src="images/Kozilek the Great Distortion.jpg" alt="Kozilek, the Great Distortion">
+            <span>Kozilek, the Great Distortion</span>
+        </div>
+        <div class="card">
+            <img src="images/Kozilek the Broken Reality.jpg" alt="Kozilek, the Broken Reality">
+            <span>Kozilek, the Broken Reality</span>
+        </div>
+        <div class="card">
+            <img src="images/It That Betrays.jpg" alt="It That Betrays">
+            <span>It That Betrays</span>
+        </div>
+        <div class="card">
+            <img src="images/Flayer of Loyalties.jpg" alt="Flayer of Loyalties">
+            <span>Flayer of Loyalties</span>
+        </div>
+        <div class="card">
+            <img src="images/Void Winnower.jpg" alt="Void Winnower">
+            <span>Void Winnower</span>
+        </div>
+        <div class="card">
+            <img src="images/Sire of Seven Deaths.jpg" alt="Sire of Seven Deaths">
+            <span>Sire of Seven Deaths</span>
+        </div>
+        <div class="card">
+            <img src="images/Pathrazer of Ulamog.jpg" alt="Pathrazer of Ulamog">
+            <span>Pathrazer of Ulamog</span>
+        </div>
+        <div class="card">
+            <img src="images/Artisan of Kozilek.jpg" alt="Artisan of Kozilek">
+            <span>Artisan of Kozilek</span>
+        </div>
+    </div>
+
+    <!-- Individual Titan Rows -->
+    <div class="row">
+        <img src="images/Emrakul the Promised End.jpg" alt="Emrakul, the Promised End">
+        <div>
+            <h4>Emrakul, the Promised End — 13 mana · 13/13</h4>
+            <p>
+                The most feared creature in Magic's history. Flying, trample, and protection from instants make her nearly impossible to kill or block profitably. But her true terror is the cast trigger: <strong style="color:var(--gold2)">when you cast Emrakul, you take control of an opponent's next turn</strong> — you control their untap, upkeep, draw, all their spells, all their attacks. You force them to waste their removal, attack their allies, and destroy themselves. She costs 1 less for each card type in all graveyards, routinely coming down for 9-11 mana. With Echoes of Eternity out, the cast trigger fires twice — you control that player's next <em>two</em> turns.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Emrakul the World Anew.jpg" alt="Emrakul, the World Anew">
+        <div>
+            <h4>Emrakul, the World Anew — 12 mana · 12/12</h4>
+            <p>
+                The newest Emrakul and a board-theft nightmare: <strong style="color:var(--gold2)">when you cast her, gain control of ALL creatures target player controls.</strong> Not one creature — every single one. Flying plus protection from spells and from permanents that were cast this turn make her absurdly hard to answer the turn she arrives. The stolen creatures are only sacrificed if Emrakul herself leaves the battlefield, so protect her and keep the whole army. Aim the cast trigger at the player with the scariest board and watch the table's politics implode.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ulamog the Ceaseless Hunger.jpg" alt="Ulamog, the Ceaseless Hunger">
+        <div>
+            <h4>Ulamog, the Ceaseless Hunger — 10 mana · 10/10</h4>
+            <p>
+                Indestructible and a cast trigger that exiles two target permanents — no questions asked, cast triggers can't be countered — before he even hits the battlefield. This is the premiere answer to indestructible threats, enchantments, planeswalkers, and problem lands. When Ulamog attacks, the defending player exiles the top twenty cards of their library. Indestructible means he laughs at virtually all removal.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ulamog the Infinite Gyre.jpg" alt="Ulamog, the Infinite Gyre">
+        <div>
+            <h4>Ulamog, the Infinite Gyre — 11 mana · 10/10</h4>
+            <p>
+                The original Ulamog. Indestructible with a cast trigger that destroys any permanent outright. His defining feature is <strong style="color:var(--gold2)">Annihilator 4</strong> — whenever he attacks, the defending player sacrifices four permanents before blockers are even declared. Combined with his 10/10 body, a single attack can strip an opponent's entire board. When he's put into the graveyard, you shuffle your graveyard back into your library — resetting your deck mid-game.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ulamog the Defiler.jpg" alt="Ulamog, the Defiler">
+        <div>
+            <h4>Ulamog, the Defiler — 10 mana</h4>
+            <p>
+                The third Ulamog eats libraries whole: <strong style="color:var(--gold2)">when you cast him, target opponent exiles the top HALF of their library, rounded up.</strong> He enters with +1/+1 counters equal to the greatest mana value among cards they own in exile — routinely a 10/10 or bigger — and has Ward: sacrifice two permanents, making targeted removal brutally expensive. Cast him twice (or copy the cast with Echoes of Eternity) and an opponent's library is simply gone. A legitimate mill kill in a deck that mostly wins with combat.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Kozilek Butcher of Truth.jpg" alt="Kozilek, Butcher of Truth">
+        <div>
+            <h4>Kozilek, Butcher of Truth — 10 mana · 12/12</h4>
+            <p>
+                Kozilek is the draw engine of the titans. When you cast him, you <strong style="color:var(--gold2)">draw four cards immediately</strong> — refilling your hand and setting up your next cascade chain. With Annihilator 4, each attack forces opponents to sacrifice four permanents while his 12/12 body swings for lethal. Like Ulamog the Gyre, Kozilek shuffles your graveyard back when he dies. With Echoes of Eternity or Roaming Throne doubling the cast trigger, that's eight cards drawn.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Kozilek the Great Distortion.jpg" alt="Kozilek, the Great Distortion">
+        <div>
+            <h4>Kozilek, the Great Distortion — 10 mana · 12/12</h4>
+            <p>
+                The second Kozilek offers a different game plan. When cast, if you have fewer than seven cards in hand, you draw until you have seven — devastating card advantage in the late game. His signature ability lets you discard a card with mana value X to counter a spell with mana value X — turning your hand of titans into a pseudo-counterspell suite. Menace means he always requires two blockers. A defensive Kozilek with a full hand can lock opponents out of resolving key spells.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Kozilek the Broken Reality.jpg" alt="Kozilek, the Broken Reality">
+        <div>
+            <h4>Kozilek, the Broken Reality — 9 mana</h4>
+            <p>
+                The newest Kozilek turns opponents' hands into card advantage for you: when you cast him, up to two target players each manifest two cards from their hands face down, and <strong style="color:var(--gold2)">you draw a card for each card manifested this way</strong> — up to four cards. Opponents lose access to their best spells (now stuck as face-down 2/2s that can be blocked or wiped), while you refuel. His lifelink on a huge body also buys real breathing room against aggressive tables.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/It That Betrays.jpg" alt="It That Betrays">
+        <div>
+            <h4>It That Betrays — 12 mana · 11/11</h4>
+            <p>
+                No other card in the deck has better synergy with your own annihilator triggers. It That Betrays reads: "Whenever an opponent sacrifices a nontoken permanent, put that permanent onto the battlefield under your control." Annihilator forces opponents to sacrifice permanents — and with It That Betrays in play, every nontoken permanent they sacrifice comes to your side of the board instead. Pair with any other annihilator creature for a devastating board swing.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Flayer of Loyalties.jpg" alt="Flayer of Loyalties">
+        <div>
+            <h4>Flayer of Loyalties — 9 mana · 9/9</h4>
+            <p>
+                When cast, <strong style="color:var(--gold2)">gain control of target creature, untap it, and put nine +1/+1 counters on it</strong> — it gains annihilator 1 and haste until end of turn. Steal an opponent's best creature, turn it into a 9+ power annihilator threat, and swing it back at its owner. Flayer itself is a 9/9 with annihilator 1. A cast trigger this violent, doubled by Echoes of Eternity, can steal two creatures at once.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Void Winnower.jpg" alt="Void Winnower">
+        <div>
+            <h4>Void Winnower — 9 mana · 11/9</h4>
+            <p>
+                The ultimate stax piece for colorless decks. Opponents <strong style="color:var(--gold2)">cannot cast spells with even mana values</strong>, and their creatures with even power <strong style="color:var(--gold2)">cannot block.</strong> This cuts opponents' spell density roughly in half and creates a near-unassailable attack step. Since this deck is colorless and mostly odd-costed at the top end, Void Winnower's restrictions barely touch your strategy. Yes, your opponent can't even.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sire of Seven Deaths.jpg" alt="Sire of Seven Deaths">
+        <div>
+            <h4>Sire of Seven Deaths — 7 mana · 7/7</h4>
+            <p>
+                Seven mana, seven power, seven toughness, and seven abilities: <strong style="color:var(--gold2)">first strike, vigilance, menace, trample, reach, lifelink, and Ward — pay 7 life.</strong> It's the perfect curve-topper at exactly 7 CMC — the cheapest spell in the deck that still triggers Zhulodok's cascade — and the ward makes targeted removal a brutal proposition. An ideal early titan to start pressuring life totals while the bigger horrors are still warming up.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 4: MANA PACKAGE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="mana">
+    <h2>Mana Package</h2>
+
+    <p>
+        The single most important aspect of this deck is mana production. To reliably cast 10-12 mana titans and trigger Zhulodok's cascade ability, you need enormous amounts of colorless mana quickly and consistently. The mana package is built in interlocking layers: specialized Eldrazi lands, the legendary Urza's Tron package, the Cloudpost loci, and a dense suite of mana rocks.
+    </p>
+
+    <h3>Eldrazi-Specific Lands</h3>
+    <p>These lands are purpose-built for Eldrazi strategies and provide unique utility beyond just mana production.</p>
+
+    <div class="land-group">
+        <div class="land-card">
+            <img src="images/Eldrazi Temple.jpg" alt="Eldrazi Temple">
+            <span>Eldrazi Temple</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Eye of Ugin.jpg" alt="Eye of Ugin">
+            <span>Eye of Ugin</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Sanctum of Ugin.jpg" alt="Sanctum of Ugin">
+            <span>Sanctum of Ugin</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Ugin%27s Labyrinth.jpg" alt="Ugin's Labyrinth">
+            <span>Ugin's Labyrinth</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Shrine of the Forsaken Gods.jpg" alt="Shrine of the Forsaken Gods">
+            <span>Shrine of the Forsaken Gods</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Cavern of Souls.jpg" alt="Cavern of Souls">
+            <span>Cavern of Souls</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Eldrazi Temple.jpg" alt="Eldrazi Temple">
+        <div>
+            <h4>Eldrazi Temple</h4>
+            <p>Taps for 1 colorless normally, or 2 colorless when spent on Eldrazi spells or Eldrazi abilities. An incredible free discount on every Eldrazi you cast. In a deck where nearly every creature is an Eldrazi, this is effectively a land that taps for 2 every single turn.</p>
+        </div>
+    </div>
+    <div class="row">
+        <img src="images/Eye of Ugin.jpg" alt="Eye of Ugin">
+        <div>
+            <h4>Eye of Ugin</h4>
+            <p>Reduces the cost of colorless Eldrazi spells by 2 mana — stacking with Eldrazi Temple for enormous cost reductions. Also functions as a late-game tutor, letting you search for any colorless creature for 7 mana. Protect this land at all costs. It is the top search target for Expedition Map and Urza's Cave.</p>
+        </div>
+    </div>
+    <div class="row">
+        <img src="images/Ugin%27s Labyrinth.jpg" alt="Ugin's Labyrinth">
+        <div>
+            <h4>Ugin's Labyrinth</h4>
+            <p>When this land enters, exile a colorless card with mana value 7 or greater from your hand — then it <strong style="color:var(--gold2)">taps for 2 colorless every turn.</strong> A titan-heavy hand always has something to imprint, and the exiled card isn't lost: pay a tap to return it to your hand when you're ready to cast it. A "Sol Ring land" in this deck, and one of the best reasons to mulligan into at least one big spell.</p>
+        </div>
+    </div>
+    <div class="row">
+        <img src="images/Sanctum of Ugin.jpg" alt="Sanctum of Ugin">
+        <div>
+            <h4>Sanctum of Ugin</h4>
+            <p>Whenever you cast a colorless spell with mana value 7 or greater, you may sacrifice Sanctum to search your library for a colorless creature and put it into your hand. Every titan you cast can tutor another titan, keeping your hand full of threats. Remember it triggers on <em>cast</em> — the cascaded spells count too.</p>
+        </div>
+    </div>
+    <div class="row">
+        <img src="images/Cavern of Souls.jpg" alt="Cavern of Souls">
+        <div>
+            <h4>Cavern of Souls</h4>
+            <p>Name Eldrazi: your Eldrazi spells can be cast with Cavern's mana and <strong style="color:var(--gold2)">can't be countered.</strong> The single best answer to blue players in this deck — a Zhulodok or titan cast through Cavern resolves, period. Note the deck also plays Reality Smasher and Kozilek, the Great Distortion for further counterspell insurance.</p>
+        </div>
+    </div>
+    <div class="row">
+        <img src="images/Shrine of the Forsaken Gods.jpg" alt="Shrine of the Forsaken Gods">
+        <div>
+            <h4>Shrine of the Forsaken Gods</h4>
+            <p>Taps for 1 colorless normally; once you control seven or more lands — a reasonable midgame condition here — it taps for 2 toward colorless spells. Consistent ramp that scales into the late game.</p>
+        </div>
+    </div>
+
+    <h3>Urza's Tron</h3>
+    <p>
+        The legendary Urza's Tron lands are the cornerstone of the deck's explosive mana. When all three pieces — Urza's Mine, Urza's Power Plant, and Urza's Tower — are in play simultaneously, they produce <strong style="color:var(--gold2)">7 mana from just three lands</strong>. Urza's Workshop functions as a fourth Tron land, tapping for 4 colorless when the set is assembled.
+    </p>
+
+    <div class="land-group">
+        <div class="land-card">
+            <img src="images/Urza%2527s Mine.jpg" alt="Urza's Mine">
+            <span>Urza's Mine</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Urza%2527s Power Plant.jpg" alt="Urza's Power Plant">
+            <span>Urza's Power Plant</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Urza%2527s Tower.jpg" alt="Urza's Tower">
+            <span>Urza's Tower</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Urza%2527s Workshop.jpg" alt="Urza's Workshop">
+            <span>Urza's Workshop</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Expedition Map.jpg" alt="Expedition Map">
+            <span>Expedition Map</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Urza%27s Cave.jpg" alt="Urza's Cave">
+            <span>Urza's Cave</span>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong style="color:#4a90d9">Assembling Tron:</strong> Expedition Map is a 1-mana artifact that fetches any land — grab the missing Tron piece, or Eye of Ugin if Tron is already online. Urza's Cave is a land that does the same job: sacrifice it for 3 to search up any land onto the battlefield tapped. Between Map, Cave, and 35 lands, the set assembles reliably by the midgame.
+    </div>
+
+    <h3>Cloudpost Package</h3>
+    <p>
+        Cloudpost taps for 1 colorless for each Locus land you control — with its partner Glimmerpost in play, that's 2 mana from one land, and Glimmerpost gains you a life for each Locus when it enters. Mirrorpool rounds out the utility land suite: exile it to copy a spell you cast or a creature you control. Copying a titan's cast means copying its cast trigger too — a fine mana sink in the late game.
+    </p>
+
+    <div class="land-group">
+        <div class="land-card">
+            <img src="images/Cloudpost.jpg" alt="Cloudpost">
+            <span>Cloudpost</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Glimmerpost.jpg" alt="Glimmerpost">
+            <span>Glimmerpost</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Mirrorpool.jpg" alt="Mirrorpool">
+            <span>Mirrorpool</span>
+        </div>
+    </div>
+
+    <h3>Mana Rocks</h3>
+    <p>
+        A dense suite of mana rocks ensures you're never mana-starved early and can bridge into the titan zone consistently. These are the backbone of colorless ramp.
+    </p>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Sol Ring.jpg" alt="Sol Ring">
+            <span>Sol Ring</span>
+        </div>
+        <div class="card">
+            <img src="images/Basalt Monolith.jpg" alt="Basalt Monolith">
+            <span>Basalt Monolith</span>
+        </div>
+        <div class="card">
+            <img src="images/Darksteel Monolith.jpg" alt="Darksteel Monolith">
+            <span>Darksteel Monolith</span>
+        </div>
+        <div class="card">
+            <img src="images/Thran Dynamo.jpg" alt="Thran Dynamo">
+            <span>Thran Dynamo</span>
+        </div>
+        <div class="card">
+            <img src="images/Hedron Archive.jpg" alt="Hedron Archive">
+            <span>Hedron Archive</span>
+        </div>
+        <div class="card">
+            <img src="images/Dreamstone Hedron.jpg" alt="Dreamstone Hedron">
+            <span>Dreamstone Hedron</span>
+        </div>
+        <div class="card">
+            <img src="images/Mind Stone.jpg" alt="Mind Stone">
+            <span>Mind Stone</span>
+        </div>
+        <div class="card">
+            <img src="images/Thought Vessel.jpg" alt="Thought Vessel">
+            <span>Thought Vessel</span>
+        </div>
+        <div class="card">
+            <img src="images/Palladium Myr.jpg" alt="Palladium Myr">
+            <span>Palladium Myr</span>
+        </div>
+        <div class="card">
+            <img src="images/Kozilek%27s Channeler.jpg" alt="Kozilek's Channeler">
+            <span>Kozilek's Channeler</span>
+        </div>
+        <div class="card">
+            <img src="images/Forsaken Monument.jpg" alt="Forsaken Monument">
+            <span>Forsaken Monument</span>
+        </div>
+        <div class="card">
+            <img src="images/Urza%2527s Incubator.jpg" alt="Urza's Incubator">
+            <span>Urza's Incubator</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Forsaken Monument.jpg" alt="Forsaken Monument">
+        <div>
+            <h4>Forsaken Monument — The Keystone Rock</h4>
+            <p>
+                The single most powerful mana rock in this deck. Whenever you tap a permanent for colorless mana, it produces <strong style="color:var(--gold2)">one additional colorless mana</strong> — effectively doubling your production. Tron produces 14+ mana. Every Wastes taps for 2. It also gives all colorless creatures +2/+2, turning your 12/12 Kozilek into a 14/14, and gains you life whenever a colorless creature enters. With Forsaken Monument and Tron assembled, 20+ mana turns are routine.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Darksteel Monolith.jpg" alt="Darksteel Monolith">
+        <div>
+            <h4>Darksteel Monolith — A Free Titan Every Turn</h4>
+            <p>
+                An indestructible artifact with a staggering ability: <strong style="color:var(--gold2)">once each turn, you may pay {0} rather than pay the mana cost for a colorless spell you cast from your hand.</strong> Read that again — a free titan, every single turn. And because the spell is still cast from your hand, it triggers Zhulodok's double cascade in full. Darksteel Monolith into a free Emrakul with two cascades is this deck's most obscene line.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ultima Origin of Oblivion.jpg" alt="Ultima, Origin of Oblivion">
+        <div>
+            <h4>Ultima, Origin of Oblivion</h4>
+            <p>
+                A 5-mana 4/4 flying God with two quietly brutal abilities. First, <strong style="color:var(--gold2)">whenever you tap a land for colorless, add an additional colorless</strong> — a second Forsaken Monument effect on a body, doubling every Wastes, Tron land, and utility land. Second, whenever Ultima attacks, blight a target land: it loses all abilities and only taps for colorless. Aim it at Cabal Coffers, Gaea's Cradle, or a key dual — every attack permanently downgrades an opponent's mana while yours explodes.
+            </p>
+        </div>
+    </div>
+
+    <div class="box combo" style="border-left-color:#9b59b6;">
+        <strong style="color:#c39bd3">Infinite Mana Combo — Rings of Brighthearth + Basalt Monolith:</strong> Basalt Monolith taps for 3 mana and untaps for 3 mana. When you activate the untap ability, pay 2 to copy it with Rings of Brighthearth — the copy untaps the Monolith, you tap it again for 3, and the loop nets 1 mana each cycle. Repeat for unlimited colorless mana, then cast your entire hand. Manifold Key untapping Basalt Monolith also nets mana each cycle with Forsaken Monument's doubling in play.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 5: CARD SELECTION & DRAW -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Selection &amp; Draw</h2>
+
+    <p>
+        One of the inherent challenges of a colorless deck is card draw — blue has Rhystic Study, black has Night's Whisper, but colorless has to work harder. This deck compensates with top-deck manipulation, titan cast triggers, and utility lands that generate card advantage. The goal is a hand full of options and a relevant threat on top of the library for every cascade.
+    </p>
+
+    <div class="row">
+        <img src="images/Sensei%2527s Divining Top.jpg" alt="Sensei's Divining Top">
+        <div>
+            <h4>Sensei's Divining Top</h4>
+            <p>
+                The premier top-deck manipulation tool in the format. Tap to look at the top three cards of your library and rearrange them — setting up your cascade targets precisely so that when Zhulodok triggers, the best possible card is waiting. With Mystic Forge on the battlefield, Top becomes a draw engine: cast the top card, spin the Top, repeat.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Mystic Forge.jpg" alt="Mystic Forge">
+        <div>
+            <h4>Mystic Forge</h4>
+            <p>
+                Nearly a universal card advantage engine here: you may look at the top card of your library any time and cast artifact and colorless spells from the top. Since virtually every card in this deck is colorless, Mystic Forge is a continuous stream of extra casts. Pay 1 life to exile a dead top card, then keep going. Note: spells cast from the library are not cast from your hand, so they don't cascade — use Forge for rocks and utility, keep the titans in hand.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/The One Ring.jpg" alt="The One Ring">
+        <div>
+            <h4>The One Ring</h4>
+            <p>
+                Grants protection from everything until your next turn when it enters — a perfect shield on the turn you tap out for a big play. On each upkeep, add a burden counter and draw that many cards. The draw engine escalates every turn, and since this deck ends games with combat quickly once it's online, the life loss rarely matters. The single best draw card available to colorless.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Conduit of Ruin.jpg" alt="Conduit of Ruin">
+        <div>
+            <h4>Conduit of Ruin — Tutor + Cost Reduction</h4>
+            <p>
+                When it enters, search your library for a creature with mana value 7 or greater and put it on top of your library — setting up your next cascade or draw exactly. The first creature spell you cast each turn also costs 2 less, stacking with Eye of Ugin, Eldrazi Temple, and It That Heralds the End. A 5/5 for 6 that sculpts your entire top-deck strategy.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Herald%27s Horn.jpg" alt="Herald's Horn">
+        <div>
+            <h4>Herald's Horn</h4>
+            <p>
+                Name Eldrazi: your Eldrazi creature spells cost 1 less, and at the beginning of your upkeep you look at the top card of your library — if it's an Eldrazi, put it into your hand. In a deck with 25 Eldrazi creatures, that's a free extra card every few turns stapled to a discount on your entire threat base.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Kozilek%27s Command.jpg" alt="Kozilek's Command">
+        <div>
+            <h4>Kozilek's Command</h4>
+            <p>
+                The colorless Swiss Army knife — an instant with X in its cost, choose two: make X Eldrazi Spawn tokens (mana fodder and chump blockers), scry X then draw a card, exile a creature with mana value X or less, or exile up to X cards from graveyards. Removal, graveyard hate, draw, and ramp in one card. It's an Eldrazi Kindred instant, so Cavern of Souls even makes it uncounterable.
+            </p>
+        </div>
+    </div>
+
+    <h3>Land-Based Card Draw</h3>
+    <p>These utility lands provide card advantage without taking up nonland slots, giving the deck incredible efficiency.</p>
+
+    <div class="land-group">
+        <div class="land-card">
+            <img src="images/War Room.jpg" alt="War Room">
+            <span>War Room</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Bonders%27 Enclave.jpg" alt="Bonders' Enclave">
+            <span>Bonders' Enclave</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Sea Gate Wreckage.jpg" alt="Sea Gate Wreckage">
+            <span>Sea Gate Wreckage</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Geier Reach Sanitarium.jpg" alt="Geier Reach Sanitarium">
+            <span>Geier Reach Sanitarium</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Reliquary Tower.jpg" alt="Reliquary Tower">
+            <span>Reliquary Tower</span>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">The draw lands in practice:</strong> War Room draws for just 3 and no life cost with a colorless commander. Bonders' Enclave draws whenever you control a creature with power 4 or greater — trivial here. Sea Gate Wreckage refuels an empty hand after you've dumped your titans onto the table. Geier Reach Sanitarium loots everyone, but you're the one with Reliquary Tower and titans to spare. And Reliquary Tower itself is essential: Kozilek's draw-four and draw-to-seven triggers routinely push you past hand size.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 6: PROTECTION & RESILIENCE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="protection">
+    <h2>Protection &amp; Resilience</h2>
+
+    <p>
+        Eldrazi titans are massive investments of mana, and losing them to removal is devastating. This deck runs a lean but effective protection suite to ensure your threats survive long enough to attack at least once — plus several cards that make your spells simply resolve, counters be damned.
+    </p>
+
+    <div class="row">
+        <img src="images/Lightning Greaves.jpg" alt="Lightning Greaves">
+        <div>
+            <h4>Lightning Greaves</h4>
+            <p>
+                The gold standard of creature protection in Commander. Free equip cost means you attach it immediately after a titan resolves, granting <strong style="color:var(--gold2)">shroud and haste</strong> for zero extra mana. Haste means annihilator triggers fire the same turn. Remember shroud stops your own targeting too — attach Commander's Plate or use Tyrite Sanctum first, then move the Greaves.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Commander%27s Plate.jpg" alt="Commander's Plate">
+        <div>
+            <h4>Commander's Plate</h4>
+            <p>
+                Grants protection from every color outside your commander's color identity — which for colorless Zhulodok means <strong style="color:var(--gold2)">protection from ALL colors.</strong> Since almost all removal in Magic is colored, the equipped creature is immune to nearly every removal spell, block, and targeted effect in the game. On Zhulodok, it also adds +3/+3 by raw math (plate gives +1/+1 per missing color... it reads +1/+1 for each color it grants protection from beyond your identity — on a colorless commander, that's +5/+5, making Zhulodok a 12/9).
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Not of This World.jpg" alt="Not of This World">
+        <div>
+            <h4>Not of This World — Free Counterspell</h4>
+            <p>
+                Counters any spell or ability that targets a permanent you control — and it's <strong style="color:var(--gold2)">completely free</strong> when it protects a creature with power 7 or greater. Once any titan is in play, every removal spell aimed at your board can eat a zero-mana counter. Hold up nothing, represent everything.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Reality Smasher.jpg" alt="Reality Smasher">
+        <div>
+            <h4>Reality Smasher</h4>
+            <p>
+                A 5-mana 5/5 with trample and haste that punishes interaction: whenever it becomes the target of an opponent's spell, that spell is <strong style="color:var(--gold2)">countered unless they discard a card.</strong> A threat that demands a two-for-one to answer, hits immediately, and pressures planeswalkers the turn it lands. One of the best rate cards the Eldrazi ever got.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Erratic Portal.jpg" alt="Erratic Portal">
+        <div>
+            <h4>Erratic Portal</h4>
+            <p>
+                Pay 1 and tap: return target creature to its owner's hand unless its controller pays 1. Defensively, it rescues your titan from targeted removal or a board wipe. Offensively, it's a value engine: <strong style="color:var(--gold2)">bounce your own titan at end of turn and cast it again</strong> for a fresh round of cast triggers and cascades. Against opponents, it picks off tokens and taxes utility creatures all game long.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Haven of the Spirit Dragon.jpg" alt="Haven of the Spirit Dragon">
+        <div>
+            <h4>Haven of the Spirit Dragon</h4>
+            <p>
+                Taps for colorless with no strings attached, and its real job in this deck: pay 2, tap, and sacrifice it to <strong style="color:var(--gold2)">return an Ugin planeswalker card from your graveyard to your hand.</strong> The deck runs all three Ugins, and they die constantly — every one of them wipes boards and draws the table's aggression. Haven re-buys the whole engine from a land slot. (The Dragon clause is dead text here, but Ugin doesn't mind.)
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Homeward Path.jpg" alt="Homeward Path">
+        <div>
+            <h4>Homeward Path</h4>
+            <p>
+                Tap: each player gains control of all creatures they own. The mirror-breaker against theft effects — opposing Emrakuls, reanimated titans from your graveyard, or anything stolen with a Control Magic effect comes straight home. In a deck whose creatures are the best theft targets at the table, this land is cheap insurance.
+            </p>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Tyrite Sanctum:</strong> This land can put a +1/+1 counter on a legendary creature, and can later be sacrificed to make that creature a God — gaining <strong style="color:var(--gold2)">indestructible permanently.</strong> Use it on Zhulodok to protect your cascade engine, or on a legendary titan before the wrath resolves. An indestructible Zhulodok is the cornerstone of an unbreakable late game.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 7: REMOVAL & INTERACTION -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="removal">
+    <h2>Removal &amp; Interaction</h2>
+
+    <p>
+        Colorless removal has to punch above its weight class. The focus here is on unconditional exile effects, mass removal that doesn't touch your own board, and versatile answers that can hit any card type. The suite is designed to be asymmetric — devastating for opponents, meaningless for you.
+    </p>
+
+    <div class="row">
+        <img src="images/All Is Dust.jpg" alt="All Is Dust">
+        <div>
+            <h4>All Is Dust — The Asymmetric Wrath</h4>
+            <p>
+                Each player sacrifices all colored permanents they control. Since this deck runs zero colored permanents, <strong style="color:var(--gold2)">All Is Dust does absolutely nothing to your board</strong> while devastating everyone else. As a bonus it's a sacrifice effect, so indestructible and hexproof don't help them. At 7 mana it triggers Zhulodok's double cascade — a board wipe that cascades into two threats is backbreaking.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ugin the Spirit Dragon.jpg" alt="Ugin, the Spirit Dragon">
+        <div>
+            <h4>Ugin, the Spirit Dragon</h4>
+            <p>
+                An 8-mana planeswalker with an incredible range. His -X exiles each nonland permanent with mana value X or less that has one or more colors — completely asymmetric in a colorless deck. At -3 or -5 he clears the board of everything relevant while your Eldrazi stand untouched. His +2 deals 3 damage to any target, and his -10 ultimate gains 7 life, draws 7, and puts up to 7 permanents from hand onto the battlefield.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ugin the Ineffable.jpg" alt="Ugin, the Ineffable">
+        <div>
+            <h4>Ugin, the Ineffable</h4>
+            <p>
+                Colorless spells cost 2 less while he's in play — stacking with Eldrazi Temple and Eye of Ugin for massive discounts. His -3 destroys any permanent that's one or more colors, and his +1 exiles the top card face down behind a 2/2 Spirit token, returning the card to hand when the token dies. A removal engine and a ramp piece in one card.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ugin Eye of the Storms.jpg" alt="Ugin, Eye of the Storms">
+        <div>
+            <h4>Ugin, Eye of the Storms — Removal on Every Cast</h4>
+            <p>
+                The newest Ugin turns your entire deck into removal: when you cast him, exile a colored permanent — and then <strong style="color:var(--gold2)">whenever you cast ANY colorless spell, exile another colored permanent.</strong> In a 100% colorless deck, every single spell you cast for the rest of the game destroys something. His +2 gains 3 life and draws a card; his 0 adds three colorless mana toward your next titan. If he survives a table rotation, opponents simply stop having permanents.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Scour from Existence.jpg" alt="Scour from Existence">
+        <div>
+            <h4>Scour from Existence</h4>
+            <p>
+                Seven mana to exile any permanent, no restrictions — one of the very few unconditional removal spells in colorless. It hits indestructible creatures, Gods, problem lands, anything. And at exactly 7 mana, it cascades twice with Zhulodok out: removal plus two free spells is a fine rate for seven mana.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Desecrate Reality.jpg" alt="Desecrate Reality">
+        <div>
+            <h4>Desecrate Reality</h4>
+            <p>
+                A 7-mana instant: for each opponent, exile up to one target permanent that player controls with an even mana value (zero counts). That's up to three permanents exiled at instant speed — and with the adamant bonus (three colorless mana, trivial here), you also <strong style="color:var(--gold2)">return an odd-mana-value permanent from your graveyard to the battlefield.</strong> A three-for-one that reanimates, and another 7-drop that triggers the double cascade.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Calamity of the Titans.jpg" alt="Calamity of the Titans">
+        <div>
+            <h4>Calamity of the Titans</h4>
+            <p>
+                Reveal a colorless creature card from your hand as an additional cost, then <strong style="color:var(--gold2)">exile each creature and planeswalker with mana value less than the revealed card's.</strong> Reveal a 10-drop titan and this exiles virtually every creature and planeswalker on the table — except your own Eldrazi, which cost too much to be caught. A one-sided, exile-based board wipe for 6 mana.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Rise of the Eldrazi.jpg" alt="Rise of the Eldrazi">
+        <div>
+            <h4>Rise of the Eldrazi</h4>
+            <p>
+                Twelve mana, and worth every point: this spell <strong style="color:var(--gold2)">can't be countered — destroy target permanent, target player draws four cards, and take an extra turn.</strong> Cast it from hand with Zhulodok out and it cascades twice on the way to giving you a whole extra turn to deploy and attack with whatever the cascades delivered. The single most explosive spell in the deck.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Blast Zone.jpg" alt="Blast Zone">
+        <div>
+            <h4>Blast Zone</h4>
+            <p>
+                A land that wipes the board: it enters with a charge counter, you can add more with X-X-tap, and sacrificing it destroys each nonland permanent with mana value equal to the counters. Set it to 1 or 2 to sweep tokens and early aggro boards — your cheapest permanents (Sol Ring aside) mostly dodge the common settings, and your titans are never in range.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Nevinyrral%27s Disk.jpg" alt="Nevinyrral's Disk">
+        <div>
+            <h4>Nevinyrral's Disk</h4>
+            <p>
+                One mana and a tap: destroy all artifacts, creatures, and enchantments. A classic reset button when the board gets out of hand — note it does hit your own rocks and creatures, so it's the emergency option, best deployed when you're behind or when Darksteel Monolith (indestructible) and your recently-shuffled titans mean you rebuild faster than anyone else.
+            </p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong style="color:#ef4444">Strip Mine:</strong> The only land destruction in the deck — keep it loaded for the right moment. Save it for an opponent's Cabal Coffers, Gaea's Cradle, or a Maze of Ith that's blanking your titan attacks. Using it on a basic land is almost always wrong.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 8: NOTABLE SUPPORT CARDS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="support">
+    <h2>Notable Support Cards</h2>
+
+    <p>
+        Beyond the titans and mana engines, the deck is filled with synergistic support pieces that amplify the Eldrazi strategy. Two of them — Echoes of Eternity and Roaming Throne — are trigger doublers that turn every titan into two titans' worth of value.
+    </p>
+
+    <div class="row">
+        <img src="images/Echoes of Eternity.jpg" alt="Echoes of Eternity">
+        <div>
+            <h4>Echoes of Eternity — The Crown Jewel</h4>
+            <p>
+                The most powerful card in the 99. Two abilities, both absurd here: triggered abilities of your colorless spells and permanents <strong style="color:var(--gold2)">trigger an additional time</strong>, and <strong style="color:var(--gold2)">whenever you cast a colorless spell, copy it.</strong> In a fully colorless deck that second line is every spell you cast, forever. Cast Ulamog, the Ceaseless Hunger: the spell is copied (a token Ulamog), and each cast trigger doubles — four permanents exiled, two 10/10s. Zhulodok's cascades double to four. Kozilek draws eight. There is no fair game state that survives this enchantment for a full table rotation.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Roaming Throne.jpg" alt="Roaming Throne">
+        <div>
+            <h4>Roaming Throne — The Second Doubler</h4>
+            <p>
+                Name Eldrazi: this Ward 2 Golem is an Eldrazi itself, and <strong style="color:var(--gold2)">triggered abilities of your other Eldrazi creatures trigger an additional time.</strong> Cast triggers, annihilator triggers, attack triggers — all doubled. Annihilator 4 becomes eight sacrificed permanents. With both Throne and Echoes out, a Kozilek, Butcher of Truth cast draws you twelve cards. Cheap, resilient, and it slots into the curve at 4 where the deck has little else to do.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Glaring Fleshraker.jpg" alt="Glaring Fleshraker">
+        <div>
+            <h4>Glaring Fleshraker</h4>
+            <p>
+                The cascade payoff nobody sees coming: whenever you cast a colorless spell, make a 0/1 Eldrazi Spawn (sacrifice: add colorless), and whenever another colorless creature enters, Fleshraker <strong style="color:var(--gold2)">deals 1 damage to each opponent.</strong> A cascade turn with three spells makes three Spawn and pings the table repeatedly. The Spawn ramp into your next titan while the chip damage adds up shockingly fast across a long game.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/It That Heralds the End.jpg" alt="It That Heralds the End">
+        <div>
+            <h4>It That Heralds the End</h4>
+            <p>
+                A 2-mana drone that makes your <strong style="color:var(--gold2)">colorless spells with mana value 7 or greater cost 1 less</strong> and gives other colorless creatures +1/+1. The discount applies to exactly the spells Zhulodok cares about, and unlike lands, it discounts cascade math not at all — your spells keep their printed mana value for the 7+ threshold while costing less to actually cast. The perfect turn-2 play.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Devourer of Destiny.jpg" alt="Devourer of Destiny">
+        <div>
+            <h4>Devourer of Destiny</h4>
+            <p>
+                Reveal it from your opening hand to <strong style="color:var(--gold2)">sculpt your first four draws</strong> — look at the top four, keep one on top, exile the rest (they can be cast later while you control this creature as it enters or attacks... in practice: massive smoothing). As a 7-mana 7/7 flier it's also a real titan-lite that triggers cascade. Consistency in a deck that badly wants specific opening pieces.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Thought-Knot Seer.jpg" alt="Thought-Knot Seer">
+        <div>
+            <h4>Thought-Knot Seer</h4>
+            <p>
+                A 4-mana 4/4 that exiles the best nonland card from an opponent's hand on entry. Strip the board wipe or counterspell that threatens your titan turn, then present a relevant body. With Erratic Portal you can bounce and re-cast it to keep opponents' hands honest all game. The downside draw only happens when it leaves — often after the game is already decided.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Spawnbed Protector.jpg" alt="Spawnbed Protector">
+        <div>
+            <h4>Spawnbed Protector</h4>
+            <p>
+                A 7-mana 6/8 engine: at the beginning of your end step, <strong style="color:var(--gold2)">return an Eldrazi creature card from your graveyard to your hand</strong> and create two Eldrazi Scion tokens. Recursion for titans lost to wraths or Kozilek discards, plus a steady stream of sacrificial mana bodies. At exactly 7 CMC, it cascades on cast and is a fine early cascade hit itself.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Oblivion Sower.jpg" alt="Oblivion Sower">
+        <div>
+            <h4>Oblivion Sower</h4>
+            <p>
+                When you cast it, target opponent exiles the top four cards of their library, then you put any number of land cards they own from exile onto the battlefield under your control. Ramp stapled to mill — and it collects lands exiled earlier by Ulamog, the Defiler or Ulamog, the Ceaseless Hunger's attacks. Stealing three or four lands mid-game is a swing few opponents recover from.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Endbringer.jpg" alt="Endbringer">
+        <div>
+            <h4>Endbringer</h4>
+            <p>
+                Untaps during <em>each</em> player's untap step, so its abilities are live on every turn: tap to ping any target for 1, tap plus one colorless to stop a creature from attacking or blocking, or tap plus two colorless to draw a card. A pseudo-Howling Mine that only feeds you, a blocker deterrent, and a planeswalker sniper in one Eldrazi.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Eldrazi Mimic.jpg" alt="Eldrazi Mimic">
+        <div>
+            <h4>Eldrazi Mimic</h4>
+            <p>
+                A 2-mana 2/1 that becomes a copy of each colorless creature's base power and toughness as they enter. Cast Ulamog and your Mimic is suddenly a 10/10 attacker with no summoning sickness. On a big cascade turn it repeatedly upgrades — always to the newest arrival's stats — and represents lethal damage from a card opponents wrote off on turn 2.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Skittering Cicada.jpg" alt="Skittering Cicada">
+        <div>
+            <h4>Skittering Cicada — Flash for the Void</h4>
+            <p>
+                A flash 2/2 Insect that lets you <strong style="color:var(--gold2)">cast colorless spells as though they had flash</strong> — titans at instant speed, on end steps, in response to attacks. It also grows by +X/+X and gains trample whenever you cast a colorless spell, where X is that spell's mana value: cast a 10-drop and the Cicada is suddenly a 12/12 trampler until end of turn. Deploy your threats when the whole table has tapped out.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Liberator Urza%2527s Battlethopter.jpg" alt="Liberator, Urza's Battlethopter">
+        <div>
+            <h4>Liberator, Urza's Battlethopter</h4>
+            <p>
+                The second flash enabler: colorless and artifact spells you cast have flash. Between Liberator and Skittering Cicada, the deck can operate almost entirely at instant speed. Liberator also grows a +1/+1 counter whenever you spend more mana on a spell than its power — which in this deck is constantly.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Unwinding Clock.jpg" alt="Unwinding Clock">
+        <div>
+            <h4>Unwinding Clock</h4>
+            <p>
+                Untap all artifacts you control during each other player's untap step. Your Thran Dynamo, monoliths, and Hedron Archives refill on every turn — which combined with the flash enablers means you can <strong style="color:var(--gold2)">cast a titan on each opponent's turn</strong>, not just your own. Four times the mana per table rotation, and Erratic Portal plus Nevinyrral's Disk stay permanently loaded.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sculpting Steel.jpg" alt="Sculpting Steel">
+        <div>
+            <h4>Sculpting Steel</h4>
+            <p>
+                Enters as a copy of any artifact on the battlefield — yours or an opponent's. Usually it's a second Forsaken Monument, a second Thran Dynamo, or a copy of the scariest artifact across the table (their One Ring works nicely). Flexible value that scales with the best artifact in the game.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Manifold Key.jpg" alt="Manifold Key">
+        <div>
+            <h4>Manifold Key</h4>
+            <p>
+                One mana: untap another target artifact (double-dip a monolith or Dynamo the turn you need one more mana), or three mana: make a creature unblockable. The second mode wins games — an unblockable Emrakul or commander-damage Zhulodok ends players outright. Cheap, flexible, and a fine early cast to thin the cascade pool.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Tomb of the Spirit Dragon.jpg" alt="Tomb of the Spirit Dragon">
+        <div>
+            <h4>Tomb of the Spirit Dragon</h4>
+            <p>
+                Tap plus one colorless: gain 1 life for each colorless creature you control. With a board of Eldrazi and Spawn tokens, a single activation can gain 10+ life. The deck's main life stabilization against aggro, buying the turns the titan engine needs.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Arcane Lighthouse.jpg" alt="Arcane Lighthouse">
+        <div>
+            <h4>Arcane Lighthouse</h4>
+            <p>
+                Tap plus 1: opponents' creatures lose hexproof and shroud until end of turn. Strips protection so your Scour from Existence, Flayer of Loyalties theft, and Ulamog exile triggers can hit whatever actually needs to die.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Rogue%2527s Passage.jpg" alt="Rogue's Passage">
+        <div>
+            <h4>Rogue's Passage</h4>
+            <p>
+                Pay 4: target creature is unblockable this turn. Emrakul, the Promised End through an empty lane ends games. Zhulodok himself deals 21 commander damage in three unblocked swings — or two with Commander's Plate attached.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 9: GAME PLAN -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <p>
+        The plan is unchanged in spirit — ramp hard, land Zhulodok, cascade into the end of the world — but the finished deck executes it with far more redundancy: two trigger doublers, two flash enablers, a free-spell engine, and titan recursion. Here is the road map from first land drop to winning the game.
+    </p>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Turns 1-3: Build the Mana Engine</h4>
+            <p>
+                Reveal Devourer of Destiny from your opening hand to sculpt your first draws. Play Ugin's Labyrinth early and imprint a spare titan — it's a two-mana land all game. Deploy every rock you draw: Sol Ring, Mind Stone, Thought Vessel, then Palladium Myr and Kozilek's Channeler. Use Expedition Map or Urza's Cave to assemble Tron or fetch Eye of Ugin. It That Heralds the End on turn 2 discounts every threat you'll cast for the rest of the game. Casting your cheap utility now also thins the library so later cascades hit haymakers.
+            </p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Turns 3-5: Set Up &amp; Deploy Zhulodok</h4>
+            <p>
+                Stack your cost reducers — Eldrazi Temple, Eye of Ugin, It That Heralds the End, Urza's Incubator, Herald's Horn — and cast Conduit of Ruin if you have it, putting the perfect titan on top of your library. Then cast Zhulodok, through Cavern of Souls naming Eldrazi if a counterspell is likely. Protect him immediately: Lightning Greaves, Commander's Plate, or a Tyrite Sanctum activation. Remember Zhulodok doesn't cascade himself — his job is to make everything after him obscene.
+            </p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Turns 5-7: The Double Cascade Turn</h4>
+            <p>
+                Cast any colorless spell with mana value 7 or greater <strong style="color:var(--gold2)">from your hand</strong> — a titan, All Is Dust, Rise of the Eldrazi — and it cascades twice. The first cascade hits the card Conduit or Sensei's Top put on top. Sanctum of Ugin triggers on every qualifying cast, sacrificing to fetch the next titan to hand. If Echoes of Eternity or Roaming Throne is down, every trigger doubles: the cast triggers, the cascades, everything. Darksteel Monolith makes one of these casts completely free every turn. Note the cascaded spells themselves are cast from exile, not hand — they don't re-cascade, so plan the chain from your hand outward.
+            </p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Turns 6-8: Apply Annihilator Pressure</h4>
+            <p>
+                Begin attacking. Annihilator changes all combat math: a single Ulamog, the Infinite Gyre attack forces four sacrifices before blockers — eight with Roaming Throne out — and It That Betrays converts every sacrificed nontoken permanent into your permanent. Void Winnower halves what opponents can even cast in response. Hold Not of This World and Kozilek, the Great Distortion's discard-counter for their removal, and use Erratic Portal to rescue a titan or re-buy a cast trigger at end of turn. With Liberator, Skittering Cicada, and Unwinding Clock online, keep casting titans on everyone else's turns too.
+            </p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">5</div>
+        <div>
+            <h4>Turns 8+: Close the Game</h4>
+            <p>
+                Pick your ending. Emrakul, the Promised End takes the most dangerous player's turn and spends it destroying their own position — with Echoes of Eternity out, you take their next <em>two</em> turns. Emrakul, the World Anew simply takes every creature the best board has. Ulamog, the Defiler exiles half a library per cast — doubled or copied, the library is gone. Rise of the Eldrazi destroys a permanent, refills your hand, and hands you an extra turn to swing with everything. And if the board ever stalls, All Is Dust or Calamity of the Titans resets the table — except for your side of it. Manifold Key or Rogue's Passage pushes the final titan through.
+            </p>
+        </div>
+    </div>
+
+    <h3>Tutoring Priority List</h3>
+    <p>When you have access to a tutor effect, fetch targets in this priority order based on what you need:</p>
+
+    <ul class="tutor-list">
+        <li><strong>Conduit of Ruin</strong> (via Eye of Ugin / Sanctum of Ugin) — sets up every subsequent cascade and discounts your next creature. Fetch it first if your hand lacks direction.</li>
+        <li><strong>Expedition Map / Urza's Cave</strong> — fetch Eye of Ugin if your hand is full of Eldrazi, the missing Tron piece if you need raw mana, or Cavern of Souls into open counterspell mana.</li>
+        <li><strong>Inventors' Fair</strong> — the artifact tutor land: fetch Forsaken Monument with Tron online, The One Ring when you need gas, or Darksteel Monolith to start casting titans for free.</li>
+        <li><strong>Sanctum of Ugin</strong> — on each big cast, chain into the right titan: Ulamog, the Ceaseless Hunger for problem permanents, Kozilek, Butcher of Truth for cards, Void Winnower against spell-heavy tables.</li>
+        <li><strong>Eye of Ugin (7 mana activation)</strong> — late game, this is a repeatable Demonic Tutor for any colorless creature. Emrakul, the Promised End to seize the winning player's turn is the classic fetch.</li>
+    </ul>
+
+    <h3>Key Synergy Combos</h3>
+
+    <ul class="combo-list">
+        <li><strong>Basalt Monolith + Rings of Brighthearth</strong> — copy the untap ability for 2; the copy untaps the Monolith free, netting 1 mana per loop. Infinite colorless mana: cast your entire hand, activate Eye of Ugin repeatedly, drain the table with Glaring Fleshraker casts.</li>
+        <li><strong>Echoes of Eternity + any colorless spell</strong> — the spell is copied (permanent spells become token copies) and its triggered abilities trigger twice. One Ulamog cast = two Ulamogs and four permanents exiled.</li>
+        <li><strong>Echoes of Eternity + Zhulodok</strong> — cascade is a triggered ability of your colorless spell, so both cascades double: one 7+ cast from hand = four cascades plus the spell copy. Six spells from one card.</li>
+        <li><strong>Echoes of Eternity + Emrakul, the Promised End</strong> — the "take an extra turn" trigger doubles: you control that opponent's next two turns back to back.</li>
+        <li><strong>Roaming Throne (naming Eldrazi) + any titan</strong> — cast triggers, annihilator, and attack triggers all fire twice. Kozilek draws 8; Ulamog's annihilator 4 becomes 8 sacrifices.</li>
+        <li><strong>Darksteel Monolith + Zhulodok</strong> — one free colorless spell from hand each turn, and "from hand" means it still cascades twice. A free titan with two free spells attached, every single turn.</li>
+        <li><strong>Liberator / Skittering Cicada + Unwinding Clock</strong> — rocks untap on every player's turn and titans have flash: cast a threat on each opponent's end step and never present a tapped-out window.</li>
+        <li><strong>Erratic Portal + any cast-trigger titan</strong> — bounce your own titan at end of turn, recast it (from hand — it cascades again) next turn. Repeatable Ulamog exile triggers are a lock few tables survive.</li>
+        <li><strong>It That Betrays + Annihilator creatures</strong> — every nontoken permanent opponents sacrifice to annihilator arrives on your battlefield instead. Their board becomes your board, one attack at a time.</li>
+        <li><strong>Ugin, Eye of the Storms + literally everything</strong> — every colorless spell you cast exiles a colored permanent while he's in play. Your ramp spells become removal. Doubled by Echoes of Eternity.</li>
+        <li><strong>Calamity of the Titans + a titan in hand</strong> — reveal a 10-drop: exile essentially every creature and planeswalker on the table below 10 mana value. Your own board is untouched.</li>
+        <li><strong>Mystic Forge + Sensei's Divining Top</strong> — cast the Top from your library, tap it to draw and reset, repeat. A steady card-advantage engine that also curates your cascade hits.</li>
+        <li><strong>Sanctum of Ugin + any 7+ CMC cast</strong> — the cascaded spells count as casts too: a single Zhulodok chain can trigger Sanctum multiple times in one turn, fetching a fresh titan for each.</li>
+    </ul>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Final Note — The Void is Patient:</strong> This deck can be slow to develop but becomes exponentially more powerful with each passing turn. Do not panic if the early game is quiet. Every rock played, every Tron piece found, every cheap spell cast out of the cascade pool is progress. The titans have waited aeons — they can wait a few more turns. Once Zhulodok and ten mana are online simultaneously, the game rarely lasts more than two additional turns. The void consumes all, eventually.
+    </div>
+</section>
+
+</div><!-- /wrap -->
+
+<footer>
+    <strong>Zhulodok, Void Gorger</strong> — Colorless Eldrazi Commander Primer
+    <br><br>
+    <span>Card images via Scryfall API &nbsp;·&nbsp; Magic: The Gathering is property of Wizards of the Coast</span>
+    <br>
+    <span style="color:#4a3060;margin-top:8px;display:block;">◈ From the Blind Eternities, they come. ◈</span>
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>
