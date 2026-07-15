@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTG Commander — Add / Cut Lists</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0d0d;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* ── HEADER ──────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #111 0%, #181818 100%);
+      border-bottom: 2px solid #2a2a2a;
+      padding: 36px 40px 28px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    header p {
+      color: #777;
+      margin-top: 6px;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── NAV ─────────────────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #111;
+      border-bottom: 1px solid #222;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 24px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #888;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    nav a:hover { color: #fff; border-color: #333; }
+
+    /* ── MAIN ────────────────────────────────────────────────── */
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 48px 24px 0;
+    }
+
+    /* ── DECK SECTION ────────────────────────────────────────── */
+    .deck-section {
+      margin-bottom: 72px;
+    }
+
+    .deck-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid;
+    }
+
+    .deck-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .deck-info h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .deck-info .meta {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 4px;
+      opacity: 0.7;
+    }
+
+    .deck-stats {
+      margin-left: auto;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    /* ── TABLE ───────────────────────────────────────────────── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid #222;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead tr {
+      border-bottom: 2px solid #2a2a2a;
+    }
+
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #666;
+      background: #131313;
+    }
+
+    thead th.th-add   { color: #4ade80; }
+    thead th.th-cut   { color: #f87171; }
+
+    tbody tr {
+      border-bottom: 1px solid #1a1a1a;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #161616; }
+
+    td {
+      padding: 13px 16px;
+      vertical-align: top;
+    }
+
+    .td-num {
+      color: #444;
+      font-size: 0.78rem;
+      font-weight: 600;
+      width: 36px;
+      text-align: center;
+    }
+
+    .td-add {
+      font-weight: 600;
+      color: #86efac;
+      white-space: nowrap;
+    }
+
+    .td-cut {
+      font-weight: 600;
+      color: #fca5a5;
+      white-space: nowrap;
+    }
+
+    .td-cut.empty {
+      color: #333;
+    }
+
+    .td-reason {
+      color: #aaa;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .priority-high   { background: #3d1515; color: #f87171; border: 1px solid #5a2020; }
+    .priority-medium { background: #1e2a14; color: #86efac; border: 1px solid #2d4420; }
+    .priority-low    { background: #1a1a28; color: #93c5fd; border: 1px solid #252540; }
+
+    .arrow {
+      color: #444;
+      font-size: 0.8rem;
+      padding: 13px 4px;
+    }
+
+    /* ── DINOS THEME ─────────────────────────────────────────── */
+    #dinos .deck-banner  { border-color: #c8891e; }
+    #dinos .deck-icon    { background: #2a1e0a; color: #c8891e; }
+    #dinos .deck-info h2 { color: #e8a832; }
+    #dinos .deck-info .meta { color: #c8891e; }
+    #dinos .stat-pill    { background: #2a1e0a; color: #e8a832; border: 1px solid #5a3a10; }
+
+    /* ── KONRAD THEME ────────────────────────────────────────── */
+    #konrad .deck-banner  { border-color: #7c3aed; }
+    #konrad .deck-icon    { background: #1a0f2e; color: #9333ea; }
+    #konrad .deck-info h2 { color: #a855f7; }
+    #konrad .deck-info .meta { color: #7c3aed; }
+    #konrad .stat-pill    { background: #1a0f2e; color: #a855f7; border: 1px solid #4c1d95; }
+
+    /* ── YURLOK THEME ────────────────────────────────────────── */
+    #yurlok .deck-banner  { border-color: #15803d; }
+    #yurlok .deck-icon    { background: #0a1a0f; color: #16a34a; }
+    #yurlok .deck-info h2 { color: #4ade80; }
+    #yurlok .deck-info .meta { color: #15803d; }
+    #yurlok .stat-pill    { background: #0a1a0f; color: #4ade80; border: 1px solid #14532d; }
+
+    /* ── OMNATH THEME ────────────────────────────────────────── */
+    #omnath .deck-banner  { border-color: #0d9488; }
+    #omnath .deck-icon    { background: #041414; color: #0d9488; }
+    #omnath .deck-info h2 { color: #2dd4bf; }
+    #omnath .deck-info .meta { color: #0d9488; }
+    #omnath .stat-pill    { background: #041414; color: #2dd4bf; border: 1px solid #0f4f4a; }
+
+    /* ── DHALSIM THEME ───────────────────────────────────────── */
+    #dhalsim .deck-banner  { border-color: #c2670a; }
+    #dhalsim .deck-icon    { background: #1a0e04; color: #ea580c; }
+    #dhalsim .deck-info h2 { color: #fb923c; }
+    #dhalsim .deck-info .meta { color: #c2670a; }
+    #dhalsim .stat-pill    { background: #1a0e04; color: #fb923c; border: 1px solid #7c2d12; }
+
+    /* ── RUXA THEME ──────────────────────────────────────────── */
+    #ruxa .deck-banner  { border-color: #16a34a; }
+    #ruxa .deck-icon    { background: #0a1f0e; color: #16a34a; }
+    #ruxa .deck-info h2 { color: #4ade80; }
+    #ruxa .deck-info .meta { color: #16a34a; }
+    #ruxa .stat-pill    { background: #0a1f0e; color: #4ade80; border: 1px solid #166534; }
+
+    footer {
+      text-align: center;
+      color: #333;
+      font-size: 0.78rem;
+      margin-top: 60px;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>MTG Commander — Add / Cut Lists</h1>
+  <p>Optimization recommendations for each Commander deck</p>
+</header>
+
+<nav>
+  <a href="#dinos">🦕 Jurassic Park Dinos</a>
+  <a href="#konrad">💀 Syr Konrad</a>
+  <a href="#yurlok">🌿 Yurlok of Scorch Thrash</a>
+  <a href="#omnath">🌊 Omnath</a>
+  <a href="#dhalsim">🔥 Dhalsim</a>
+  <a href="#ruxa">🐻 Ruxa</a>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════════════════════════
+       JURASSIC PARK DINOS
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="deck-section" id="dinos">
+    <div class="deck-banner">
+      <div class="deck-icon">🦕</div>
+      <div class="deck-info">
+        <h2>Jurassic Park Dinos</h2>
+        <div class="meta">Pantlaza, Sun-Favored &nbsp;·&nbsp; Naya (R/G/W) &nbsp;·&nbsp; Midrange Combo · Johnny / Timmy</div>
+      </div>
+      <div class="deck-stats">
+        <span class="stat-pill">29 changes</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="td-num">#</th>
+            <th class="th-add">Add</th>
+            <th></th>
+            <th class="th-cut">Cut</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-num">1</td>
+            <td class="td-add">Forerunner of the Empire</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Core tutor that finds any Dinosaur. Also pings all Dinos when a Dino enters — unlocks enrage triggers on demand.</td>
+          </tr>
+          <tr>
+            <td class="td-num">2</td>
+            <td class="td-add">Blasphemous Act</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Best board wipe in creature-heavy metas. Often costs just 1 mana. The 13 damage also triggers all enrage abilities at once.</td>
+          </tr>
+          <tr>
+            <td class="td-num">3</td>
+            <td class="td-add">Garruk's Uprising</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Draws a card for every Dino ETB (all your creatures are power 4+). Also grants trample to the whole team permanently.</td>
+          </tr>
+          <tr>
+            <td class="td-num">4</td>
+            <td class="td-add">Greater Good</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Sacrifice any creature to draw cards equal to its power. Enormous card draw with 5/6/7 power Dinos. Refills hand after a board wipe.</td>
+          </tr>
+          <tr>
+            <td class="td-num">5</td>
+            <td class="td-add">Kodama's Reach</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Ramps and fixes all 3 colors. Puts one land in play (untapped) and one in hand — the gold standard for Naya ramp.</td>
+          </tr>
+          <tr>
+            <td class="td-num">6</td>
+            <td class="td-add">Nature's Lore</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; 2-mana ramp that fetches any Forest-type land untapped, including dual lands like Stomping Ground or Temple Garden.</td>
+          </tr>
+          <tr>
+            <td class="td-num">7</td>
+            <td class="td-add">Skyshroud Claim</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Fetches two Forest-type lands untapped. Explosive ramp on turn 4, fixes colors, and thins the deck significantly.</td>
+          </tr>
+          <tr>
+            <td class="td-num">8</td>
+            <td class="td-add">Heroic Intervention</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; 2-mana instant gives your whole board hexproof and indestructible. Saves your team from board wipes and targeted removal.</td>
+          </tr>
+          <tr>
+            <td class="td-num">9</td>
+            <td class="td-add">Lightning Greaves</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Free equip gives haste and shroud to Pantlaza the turn she enters. Immediately protects and enables the ETB trigger engine.</td>
+          </tr>
+          <tr>
+            <td class="td-num">10</td>
+            <td class="td-add">Semester's End</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Blinks your whole board in response to a board wipe. Everything comes back with +1/+1 counters. Excellent protection and value.</td>
+          </tr>
+          <tr>
+            <td class="td-num">11</td>
+            <td class="td-add">Beast Within</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Destroys any permanent — lands, planeswalkers, artifacts, enchantments. The most flexible green removal spell. The 3/3 token is a minor downside.</td>
+          </tr>
+          <tr>
+            <td class="td-num">12</td>
+            <td class="td-add">Fateful Absence</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; 2-mana instant exiles any creature or planeswalker. The Clue token for the opponent is usually a fair trade for efficient exile removal.</td>
+          </tr>
+          <tr>
+            <td class="td-num">13</td>
+            <td class="td-add">Bellowing Aegisaur</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Enrage: +1/+1 counter on each other creature. Combine with Forerunner of the Empire to permanently buff your entire board.</td>
+          </tr>
+          <tr>
+            <td class="td-num">14</td>
+            <td class="td-add">Trapjaw Tyrant</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Enrage: exile any creature until Trapjaw leaves. Triggered by Forerunner for repeated exile removal while your Dinos swing freely.</td>
+          </tr>
+          <tr>
+            <td class="td-num">15</td>
+            <td class="td-add">Thunderherd Migration</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; 2-mana ramp that fetches any basic land. Requires a Dinosaur to be in your hand — almost always active in this deck.</td>
+          </tr>
+          <tr>
+            <td class="td-num">16</td>
+            <td class="td-add">Swords to Plowshares</td>
+            <td class="arrow">→</td>
+            <td class="td-cut empty">—</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Best targeted removal in white. 1-mana instant that exiles any creature. The life gain for the opponent is irrelevant at Commander life totals.</td>
+          </tr>
+          <tr>
+            <td class="td-num">17</td>
+            <td class="td-add">Otepec Huntmaster</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Kinjalli's Sunwing</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Huntmaster gives haste to Dinos and reduces their cost by 1. Sunwing taps opponents' creatures on ETB — very low impact in multiplayer.</td>
+          </tr>
+          <tr>
+            <td class="td-num">18</td>
+            <td class="td-add">Flawless Maneuver</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Welcome to . . .</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Free protection when you control your commander. Welcome to... is a 5-mana adventure card — too slow for the value it provides.</td>
+          </tr>
+          <tr>
+            <td class="td-num">19</td>
+            <td class="td-add">Runic Armasaur</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Dino DNA</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Draws a card whenever an opponent activates a non-mana ability. In Commander, this draws 3–6 cards per turn cycle. Dino DNA is a situational 5-mana copy effect.</td>
+          </tr>
+          <tr>
+            <td class="td-num">20</td>
+            <td class="td-add">Get Lost</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Rampaging Brontodon</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Exiles any permanent for 2 mana. Brontodon pays life to give trample — redundant when your Dinos are already enormous and naturally trample.</td>
+          </tr>
+          <tr>
+            <td class="td-num">21</td>
+            <td class="td-add">Ondu Inversion</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Plains</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Modal DFC — enters as a land early game, becomes a sweeper for all noncreature permanents in the late game. Zero downside replacing a basic.</td>
+          </tr>
+          <tr>
+            <td class="td-num">22</td>
+            <td class="td-add">Shatterskull Smashing</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Mountain</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Modal DFC — land early, X-damage removal spell late. Deals 2X damage split among up to 2 targets. Replaces a basic with a card that's never a dead draw.</td>
+          </tr>
+          <tr>
+            <td class="td-num">23</td>
+            <td class="td-add">Drover of the Mighty</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Goring Ceratops</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Mana dork that taps for any color and becomes 3/3 with a Dino in hand. Goring Ceratops's double-strike bonus is win-more when you already dominate the board.</td>
+          </tr>
+          <tr>
+            <td class="td-num">24</td>
+            <td class="td-add">Carnage Tyrant</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Sunfrill Imitator</td>
+            <td class="td-reason"><span class="priority-badge priority-low">Low</span>&nbsp; Hexproof, uncounterable, trample — completely immune to countermagic and most spot removal. Replaces a lower-impact copy-Dino effect.</td>
+          </tr>
+          <tr>
+            <td class="td-num">25</td>
+            <td class="td-add">Roaming Throne</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Swooping Pteranodon</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Set to Dinosaur and every Pantlaza ETB trigger fires twice. A 7-power Dino entering discovers 7 twice — the chain becomes exponential. Swooping Pteranodon is a 4/1 that dies to any ping and dead-ends the chain at discover 4.</td>
+          </tr>
+          <tr>
+            <td class="td-num">26</td>
+            <td class="td-add">Ghalta, Stampede Tyrant</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Itzquinth, Firstborn of Gishath</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; ETB puts any number of creature cards from your hand directly onto the battlefield — each one triggers Pantlaza. Discovers 12, hitting every card in the deck. Itzquinth is a 3/3 that discovers 3 and near-dead-ends the chain with minimal impact.</td>
+          </tr>
+          <tr>
+            <td class="td-num">27</td>
+            <td class="td-add">Atla Palani, Nest Tender</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Descendants' Path</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Creates 0/1 Eggs that die instantly to Forerunner's 1-damage pings, cheating a creature from the library for free — one per Egg per Dino ETB. Each cheated Dino triggers Pantlaza again. Descendants' Path triggers only once per upkeep and relies on the right card being on top of the library.</td>
+          </tr>
+          <tr>
+            <td class="td-num">28</td>
+            <td class="td-add">Vaultborn Tyrant</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Bronzebeak Foragers</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Draws a card and gains 3 life whenever any creature with power 4+ enters — covers every Dino in the discover chain. Self-recurring as an artifact token on death. Bronzebeak Foragers is a reactive graveyard-recovery piece; Vaultborn always moves the game forward.</td>
+          </tr>
+          <tr>
+            <td class="td-num">29</td>
+            <td class="td-add">Bonehoard Dracosaur</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Wayta, Trainer Prodigy</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; 5/5 Flying First Strike Dinosaur. Each upkeep exiles 2 cards — land exiled creates a 3/1 Dino token (triggering Pantlaza!), nonland creates a Treasure. Discovers 5. Wayta is a 2/4 that discovers 2 and requires connecting combat damage before her fight effect triggers.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SYR KONRAD, THE GRIM
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="deck-section" id="konrad">
+    <div class="deck-banner">
+      <div class="deck-icon">💀</div>
+      <div class="deck-info">
+        <h2>Syr Konrad, the Grim</h2>
+        <div class="meta">Syr Konrad, the Grim &nbsp;·&nbsp; Mono-Black &nbsp;·&nbsp; Graveyard Combo · Johnny / Spike</div>
+      </div>
+      <div class="deck-stats">
+        <span class="stat-pill">7 changes</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="td-num">#</th>
+            <th class="th-add">Add</th>
+            <th></th>
+            <th class="th-cut">Cut</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-num">1</td>
+            <td class="td-add">Buried Alive</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Vicious Rumors</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Fills the graveyard with 3 creatures instantly — 3 Konrad triggers and sets up Gravecrawler + reanimation lines. Vicious Rumors deals 1 damage and mills 2; far too low impact for 1B.</td>
+          </tr>
+          <tr>
+            <td class="td-num">2</td>
+            <td class="td-add">Necropotence</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Archfiend of Depravity</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Best card draw in mono-black. Pay life to fill your hand. The deck generates enormous mana and has life gain to offset the cost. Archfiend of Depravity lets opponents choose what to keep and doesn't trigger Konrad.</td>
+          </tr>
+          <tr>
+            <td class="td-num">3</td>
+            <td class="td-add">Grave Pact</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Death Baron</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Forces all opponents to sacrifice a creature whenever one of yours dies. With your sacrifice outlets, this controls the entire board. Death Baron only pumps Zombies and Skeletons — the tribal subtheme is too thin to support it.</td>
+          </tr>
+          <tr>
+            <td class="td-num">4</td>
+            <td class="td-add">Rings of Brighthearth</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Profane Memento</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Completes the Basalt Monolith infinite mana combo already in the deck. Also copies Cabal Coffers activations for enormous mana. Profane Memento gains 1 life per creature in opponent's graveyard — no Konrad triggers, no real impact.</td>
+          </tr>
+          <tr>
+            <td class="td-num">5</td>
+            <td class="td-add">Stitcher's Supplier</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Zombie Master</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Mills 3 cards on ETB and another 3 on death — 6 total milled cards and 2 Konrad triggers for 1 mana. Zombie Master gives swampwalk and regeneration to Zombies; not enough Zombies in the deck to matter.</td>
+          </tr>
+          <tr>
+            <td class="td-num">6</td>
+            <td class="td-add">Phyrexian Arena</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Scheming Symmetry</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Draws an extra card every upkeep for 1 life — very efficient sustained draw at this deck's mana levels. Scheming Symmetry tutors for you but also lets an opponent tutor, which is dangerous in multiplayer unless you can immediately kill them.</td>
+          </tr>
+          <tr>
+            <td class="td-num">7</td>
+            <td class="td-add">Bolas's Citadel</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Sword of Body and Mind</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Play cards off the top of your library using life instead of mana. Chains into massive turns. Pairs with Necropotence to reload. Sword of Body and Mind has a high equip cost and only mills 10 — weak Konrad synergy for the investment.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       YURLOK OF SCORCH THRASH
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="deck-section" id="yurlok">
+    <div class="deck-banner">
+      <div class="deck-icon">🌿</div>
+      <div class="deck-info">
+        <h2>Yurlok of Scorch Thrash</h2>
+        <div class="meta">Yurlok of Scorch Thrash &nbsp;·&nbsp; Jund (B/R/G) &nbsp;·&nbsp; Group Slug Enchantress · Johnny</div>
+      </div>
+      <div class="deck-stats">
+        <span class="stat-pill">5 changes</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="td-num">#</th>
+            <th class="th-add">Add</th>
+            <th></th>
+            <th class="th-cut">Cut</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-num">1</td>
+            <td class="td-add">Argothian Enchantress <em style="color:#555;font-size:.8em">(from sideboard)</em></td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Stoneshaker Shaman</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Third enchantress draw trigger — draws a card whenever you cast an enchantment, has shroud. Should never have been in the sideboard. Stoneshaker Shaman is the weakest punishment piece: too conditional and forces spending before Yurlok is even active.</td>
+          </tr>
+          <tr>
+            <td class="td-num">2</td>
+            <td class="td-add">Bojuka Bog <em style="color:#555;font-size:.8em">(from sideboard)</em></td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Relic of Progenitus</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Free graveyard hate at zero opportunity cost — enters tapped but replaces itself as a land. Already in the sideboard, should be in the main deck. Relic of Progenitus is redundant graveyard hate that does nothing else.</td>
+          </tr>
+          <tr>
+            <td class="td-num">3</td>
+            <td class="td-add">Repercussion</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Structural Assault</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; 3-mana red enchantment: whenever a creature is dealt damage, its controller takes that much damage. Blasphemous Act + Repercussion deals 13 damage per creature to each controller. With Wound Reflection, that doubles to 26 per creature — one card combination can eliminate the entire table. Triggers Eidolon of Blossoms on ETB. Structural Assault only destroys artifacts and is too narrow.</td>
+          </tr>
+          <tr>
+            <td class="td-num">4</td>
+            <td class="td-add">Rain of Gore</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Tectonic Instability</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; 1B enchantment: whenever a spell or ability would cause a player to gain life, that player loses that much life instead. With Wound Reflection in play, any life gain becomes double life loss — a single 4-life-gain triggers 8 life lost total. Triggers Eidolon on ETB. Tectonic Instability is the weakest punishment card and hurts your own land plays equally.</td>
+          </tr>
+          <tr>
+            <td class="td-num">5</td>
+            <td class="td-add">Havoc Festival</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Exquisite Blood</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; 4BR enchantment: no one can gain life, and each player loses half their life (rounded up) at the start of their upkeep. Wound Reflection means opponents lose their half twice — you lose X life, each opponent loses 2X. Triggers Eidolon on ETB. Fits the chaos identity perfectly. Exquisite Blood is just life gain without Sanguine Bond — wrong identity for this deck.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       OMNATH, LOCUS OF CREATION
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="deck-section" id="omnath">
+    <div class="deck-banner">
+      <div class="deck-icon">🌊</div>
+      <div class="deck-info">
+        <h2>Omnath, Locus of Creation</h2>
+        <div class="meta">Omnath, Locus of Creation &nbsp;·&nbsp; WURG (4-color) &nbsp;·&nbsp; Landfall Combo · Spike / Johnny</div>
+      </div>
+      <div class="deck-stats">
+        <span class="stat-pill">5 changes</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="td-num">#</th>
+            <th class="th-add">Add</th>
+            <th></th>
+            <th class="th-cut">Cut</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-num">1</td>
+            <td class="td-add">Ruin Ghost</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Midnight Clock</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Ruin Ghost blinks a land you control every upkeep — a free landfall trigger every turn at zero ongoing mana cost. Blink Valakut for free damage, blink Simic Growth Chamber to replay a land. Midnight Clock needs 9 turns to go off and often does nothing in a fast pod.</td>
+          </tr>
+          <tr>
+            <td class="td-num">2</td>
+            <td class="td-add">Sterling Grove</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Zacama, Primal Calamity</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Sterling Grove gives all enchantments shroud, protecting Retreat to Coralhelm, Prismatic Omen, Exploration, and Felidar Retreat from targeted removal. Sacrifice it to tutor any enchantment directly to the top of your library. Zacama at 9 mana is a win-more finisher in a deck that already closes games with infinite combos.</td>
+          </tr>
+          <tr>
+            <td class="td-num">3</td>
+            <td class="td-add">Lumra, Bellow of the Woods</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Splendid Reclamation</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Direct upgrade. Both return all lands from your graveyard to the battlefield tapped — but Lumra mills 4 first (loading the graveyard further before the return fires), is a permanent body with vigilance and reach, and is an Elemental that synergizes with Omnath, Locus of the Roil. Power/toughness equals your land count, so it enters as a 15+/* by mid-game. Splendid Reclamation is a sorcery with no body and no additional effect.</td>
+          </tr>
+          <tr>
+            <td class="td-num">4</td>
+            <td class="td-add">Traveling Chocobo</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Moraug, Fury of Akoum</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Traveling Chocobo is a second Ancient Greenwarden: whenever a land entering causes a triggered ability to trigger, it triggers an additional time. Every Omnath trigger, every Lotus Cobra mana, every Valakut ping, every Aesi/Tatyova draw fires twice. With both Greenwarden and Chocobo in play, each land entering generates four triggers of everything. Moraug gives extra combat phases from landfall, but this deck wins through damage triggers and combo lines — not creature combat.</td>
+          </tr>
+          <tr>
+            <td class="td-num">5</td>
+            <td class="td-add">Twinflame Travelers</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Sylvan Awakening</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Doubles every triggered ability of Elementals you control — Omnath is an Elemental, so all three of his landfall triggers fire twice. With Ancient Greenwarden and Traveling Chocobo also in play, a single land drop creates four full Omnath trigger sequences (16 damage per land to each opponent). Sylvan Awakening is a one-shot hail mary that temporarily animates lands as creatures — it doesn't interact with Omnath's triggers or advance any of the three combo lines, and is only relevant when the main game plan has already failed.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       DHALSIM, PLIABLE PACIFIST
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="deck-section" id="dhalsim">
+    <div class="deck-banner">
+      <div class="deck-icon">🔥</div>
+      <div class="deck-info">
+        <h2>Dhalsim, Pliable Pacifist</h2>
+        <div class="meta">Dhalsim, Pliable Pacifist &nbsp;·&nbsp; Selesnya (G/W) &nbsp;·&nbsp; Toughness Matters · Timmy / Johnny</div>
+      </div>
+      <div class="deck-stats">
+        <span class="stat-pill">3 changes</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="td-num">#</th>
+            <th class="th-add">Add</th>
+            <th></th>
+            <th class="th-cut">Cut</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-num">1</td>
+            <td class="td-add">Cultivate <em style="color:#555;font-size:.8em">or Kodama's Reach</em></td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Intrepid Stablemaster</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; The deck runs only ~7 ramp pieces against a target of 10+. Cultivate / Kodama's Reach ramp and fix both colors for 3 mana. Intrepid Stablemaster taps for two mana only when casting Mounts or Vehicles — there are none in the deck. It is a 2/2 with reach and two dead abilities.</td>
+          </tr>
+          <tr>
+            <td class="td-num">2</td>
+            <td class="td-add">Arcane Signet</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Tower Worker</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Arcane Signet taps for either color every turn from turn 2 onward. Tower Worker is a 1/3 reach for 3 mana that only taps for three colorless if you also control Mine Worker and Power Plant Worker — neither of which is in the deck. The reach body alone is not worth a ramp slot.</td>
+          </tr>
+          <tr>
+            <td class="td-num">3</td>
+            <td class="td-add">The Walls of Ba Sing Se</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Solidarity</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Solidarity gives +0/+1 to all creatures until end of turn — a combat trick too small to be worth a card slot when the deck already has Bar the Door (+0/+4) and Tower Defense (+0/+5). The Walls of Ba Sing Se is an 8-mana 0/30 Legendary Artifact — Wall that permanently grants all other permanents indestructible. With Assault Formation in play, its {0} activated ability lets any Defender attack; The Walls becomes an unblockable 30-damage attacker through Sidar Kondo (power 0 satisfies his requirement). Board protection on arrival, one-swing kill once Assault Formation is active.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════ RUXA ══════════════════ -->
+  <div class="deck-section" id="ruxa">
+    <div class="deck-banner">
+      <div class="deck-icon">🐻</div>
+      <div class="deck-info">
+        <h2>Ruxa, Patient Professor</h2>
+        <div class="meta">Mono-Green · Vanilla Matters · Stompy Aggro</div>
+      </div>
+      <span class="stat-pill">14 swaps</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th class="th-add">Add</th>
+            <th></th>
+            <th class="th-cut">Cut</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-num">1</td>
+            <td class="td-add">Umbral Mantle</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Sandwurm Convergence</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Umbral Mantle on Selvala, Heart of the Wilds creates an infinite mana engine — Selvala taps for your biggest creature's power (often 10+), pay 3 to untap, repeat for infinite mana. Sandwurm Convergence costs 8 mana for a slow token factory that does nothing the turn it lands.</td>
+          </tr>
+          <tr>
+            <td class="td-num">2</td>
+            <td class="td-add">Finale of Devastation</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Howl of the Night Pack</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; With infinite mana from the Selvala combo, Finale wins the game immediately — fetch any creature and give all creatures +X/+X. Also functions as a tutor at any point in the game. Howl of the Night Pack makes 2/2 tokens that don't benefit from Ruxa's anthem and require you to already be winning.</td>
+          </tr>
+          <tr>
+            <td class="td-num">3</td>
+            <td class="td-add">Overwhelming Stampede</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Saproling Symbiosis</td>
+            <td class="td-reason"><span class="priority-badge priority-high">High</span>&nbsp; Overwhelming Stampede gives all creatures +X/+X and trample where X equals your biggest creature's power — with a 15-power Quakestrider on board that's +15/+15 to everything, lethal in one swing. Saproling Symbiosis makes 1/1 tokens that don't benefit from Ruxa or Muraganda Petroglyphs.</td>
+          </tr>
+          <tr>
+            <td class="td-num">4</td>
+            <td class="td-add">Pathbreaker Ibex</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Feed the Pack</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Pathbreaker Ibex gives all creatures +X/+X and trample every combat where X equals Ibex's power — a repeatable Overwhelming Stampede on a creature body that triggers every attack. Feed the Pack sacrifices your best vanilla creatures to make 1/1 wolves, working directly against the deck's strategy.</td>
+          </tr>
+          <tr>
+            <td class="td-num">5</td>
+            <td class="td-add">Reclamation Sage</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Lignify</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Reclamation Sage destroys any artifact or enchantment on ETB — a permanent answer on a creature body that Garruk's Packleader can draw off. Lignify is awkward in this deck because it turns the target into a 0/4 with no abilities, which then benefits from Ruxa's anthem — a removal spell that potentially helps opponents.</td>
+          </tr>
+          <tr>
+            <td class="td-num">6</td>
+            <td class="td-add">Concordant Crossroads</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Primal Bellow</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Concordant Crossroads gives all creatures haste — your 13/13 Gigantosaurus attacks the turn it enters. The deck's weakness is that individual removal spells can answer big creatures before they swing; haste removes that window entirely. Primal Bellow is only good late and requires many forests already in play.</td>
+          </tr>
+          <tr>
+            <td class="td-num">7</td>
+            <td class="td-add">Worldly Tutor</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Orazca Frillback</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Worldly Tutor finds Selvala, Muraganda Petroglyphs, Pathbreaker Ibex, or any win condition for 1 mana at instant speed. The deck has zero tutors currently — adding one dramatically improves consistency. Orazca Frillback is a 3/3 vanilla for 3, outclassed by every other vanilla in the deck by turn 4.</td>
+          </tr>
+          <tr>
+            <td class="td-num">8</td>
+            <td class="td-add">Beast Whisperer</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Kalonian Tusker</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Beast Whisperer draws a card every time you cast a creature spell — in a deck that slams 7–10 mana creatures every turn, this generates massive card advantage. Kalonian Tusker is a 3/3 vanilla for 3 with no stand-out stats; the weaker end of the vanilla roster.</td>
+          </tr>
+          <tr>
+            <td class="td-num">9</td>
+            <td class="td-add">Nevinyrral's Disk</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Swordwise Centaur</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Nevinyrral's Disk is a reset button — when the board gets out of hand, activate it to destroy all artifacts, enchantments, and creatures, then rebuild with your bigger hand and ramp. Swordwise Centaur is a 3/2 vanilla for 2, the worst power-to-cost ratio in the deck.</td>
+          </tr>
+          <tr>
+            <td class="td-num">10</td>
+            <td class="td-add">Oblivion Stone</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Alpine Grizzly</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Oblivion Stone is a better Nevinyrral's Disk — same effect but you can preemptively save key permanents (Muraganda Petroglyphs, Selvala) with fate counters before activating. Alpine Grizzly is a 4/2 for 3 — unimpressive stats for its cost.</td>
+          </tr>
+          <tr>
+            <td class="td-num">11</td>
+            <td class="td-add">Bane of Progress</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Terrain Elemental</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Bane of Progress destroys all artifacts and enchantments on ETB and grows with each one destroyed — it handles Propaganda, Rhystic Study, Smothering Tithe, and artifact ramp in one swing. Terrain Elemental is a 3/3 vanilla for 3 with no distinguishing upside.</td>
+          </tr>
+          <tr>
+            <td class="td-num">12</td>
+            <td class="td-add">Krosan Grip</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Hall of Triumph</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Krosan Grip destroys any artifact or enchantment at instant speed with split second — it can't be responded to, making it the best answer to combo pieces and indestructible artifacts. Hall of Triumph gives +1/+1 to one color, which is strictly worse than Ruxa and Muraganda Petroglyphs that already only buff vanilla creatures.</td>
+          </tr>
+          <tr>
+            <td class="td-num">13</td>
+            <td class="td-add">Force of Vigor</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Heraldic Banner</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Force of Vigor destroys up to two artifacts or enchantments for free by exiling another green card — incredible tempo swing with no mana cost. Heraldic Banner taps for mana and gives +1/+1 to one creature type; neither ability is relevant since the deck has abundant mana and better anthems.</td>
+          </tr>
+          <tr>
+            <td class="td-num">14</td>
+            <td class="td-add">Terastodon</td>
+            <td class="arrow">→</td>
+            <td class="td-cut">Ghost Quarter</td>
+            <td class="td-reason"><span class="priority-badge priority-medium">Medium</span>&nbsp; Terastodon destroys up to three noncreature permanents on ETB (each gives the controller a 3/3 elephant), acting as mass removal against problematic lands, artifacts, and enchantments. It's also a 9/9 vanilla that benefits from Ruxa's anthem. Ghost Quarter only strips one land and is too low-impact for Commander.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>MTG Commander Deck Optimization &nbsp;·&nbsp; 2026</p>
+</footer>
+
+</body>
+</html>

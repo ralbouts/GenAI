@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakbal of the Surging Soul — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:     #03100f;
+            --bg2:    #081a18;
+            --bg3:    #0b201e;
+            --c1:     #0e7490;
+            --c2:     #34d3b8;
+            --text:   #e0e0e0;
+            --muted:  #5f8a82;
+            --border: #12342e;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 50%, var(--bg) 100%);
+            border-bottom: 3px solid var(--c1);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:''; position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--c1) 18%, transparent) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--c2);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px color-mix(in srgb, var(--c2) 40%, transparent);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub { color:var(--muted); letter-spacing:3px; font-size:.95em; margin-bottom:30px; position:relative; }
+        .hero img  { width:min(280px,80vw); border-radius:14px; border:3px solid var(--c1); box-shadow:0 0 50px color-mix(in srgb,var(--c1) 50%,transparent); position:relative; }
+
+        /* NAV */
+        nav { background:var(--bg3); border-bottom:1px solid var(--border); padding:12px 20px; position:sticky; top:0; z-index:100; }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a  { color:var(--c1); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--c2); }
+
+        /* LAYOUT */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* HEADINGS */
+        h2 { font-size:1.8em; color:var(--c2); letter-spacing:2px; margin-bottom:18px; display:flex; align-items:center; gap:14px; }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--c1),transparent); }
+        h3 { color:var(--c2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* STAT BOXES */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat  { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n   { font-size:2.4em; color:var(--c2); font-weight:bold; }
+        .stat .lbl { font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* CARD GRID */
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; margin:18px 0; }
+        .card { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:8px; text-align:center; transition:transform .2s,border-color .2s; }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--c1); position:relative; z-index:50; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* CARD ROW */
+        .row { display:flex; gap:18px; align-items:flex-start; background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:14px; margin:16px 0; }
+        .row img { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4  { color:var(--c2); margin-bottom:6px; }
+        .row p   { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row{flex-direction:column} .row img{width:100%;max-width:220px} }
+
+        /* CALLOUT BOXES */
+        .box      { background:var(--bg2); border-left:4px solid var(--c1); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#3b82f6; }
+        .box.warn { border-left-color:#ef4444; }
+
+        /* STEPS */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num { width:48px; height:48px; border-radius:50%; background:var(--c1); color:#000; display:flex; align-items:center; justify-content:center; font-size:1.3em; font-weight:bold; flex-shrink:0; }
+        .step h4 { color:var(--c2); margin-bottom:4px; }
+
+        /* TODO PLACEHOLDERS */
+        .todo { background:color-mix(in srgb,#f59e0b 8%,var(--bg2)); border:1px dashed #f59e0b; border-radius:8px; padding:16px 20px; margin:18px 0; color:#f59e0b; font-style:italic; }
+
+        /* MANA PIPS */
+        .pip { width:22px;height:22px;border-radius:50%;font-size:.55rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif;letter-spacing:0;box-shadow:0 2px 8px rgba(0,0,0,.6); }
+        .pip-w { background:#f5e6a0;color:#7a5500;border:1.5px solid #c8a820; }
+        .pip-u { background:#1758c8;color:#c0deff;border:1.5px solid #2e80ff; }
+        .pip-b { background:#2a1a3e;color:#c0a8f0;border:1.5px solid #6030a0; }
+        .pip-r { background:#c02020;color:#ffc0c0;border:1.5px solid #e04040; }
+        .pip-g { background:#186830;color:#90f0b0;border:1.5px solid #26a84e; }
+        .pip-c { background:#464660;color:#d8d8f0;border:1.5px solid #7878a8; }
+
+        /* FOOTER */
+        footer { background:var(--bg3); border-top:3px solid var(--c1); padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em; }
+        footer strong { color:var(--c2); }
+
+        /* IMAGE HOVER ZOOM */
+        .card { overflow: visible; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* LIGHTBOX */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--c1);
+            box-shadow: 0 0 80px color-mix(in srgb, var(--c1) 45%, transparent);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--c1);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-g">G</span><span class="pip pip-u">U</span>
+    </div>
+    
+    <h1>HAKBAL OF THE SURGING SOUL</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; MERFOLK TRIBAL EXPLORE</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 09-07-2026</div>
+    <div style="color:var(--c1);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">TIMMY / JOHNNY</div>
+    <img src="images/Hakbal of the Surging Soul.jpg" alt="Hakbal of the Surging Soul">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#creatures">Creatures</a></li>
+        <li><a href="#enchantments">Enchantments</a></li>
+        <li><a href="#artifacts">Artifacts</a></li>
+        <li><a href="#instants">Instants</a></li>
+        <li><a href="#sorceries">Sorceries</a></li>
+        
+        <li><a href="#lands">Lands</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- OVERVIEW -->
+<section id="overview">
+    <h2>Overview</h2>
+
+    <p>
+        This is the <strong>unmodified "Explorers of the Deep" precon</strong> from Lost Caverns of Ixalan Commander (2023) — Simic (Green/Blue) Merfolk tribal built around the <strong>explore</strong> mechanic. Every Merfolk you control explores at the beginning of your combat step thanks to Hakbal: lands go to your hand, nonlands grow your team with +1/+1 counters or stock the graveyard. It's a value avalanche that gets a little wider and a little taller every single turn.
+    </p>
+    <p>
+        The deck has three overlapping payoff layers: <strong>tribal lords</strong> (Master of the Pearl Trident, Merfolk Sovereign, Mistbinder, Mist Dancer) that pump the team; <strong>counter payoffs</strong> (Herald of Secret Streams turning the counted team unblockable, Simic Ascendancy as an outright alternate win, Vorel and Merfolk Skydiver doubling and proliferating); and <strong>land payoffs</strong> (Tatyova drawing per land, Nicanzil turning explored lands into free ramp). Because explore feeds all three at once, the deck plays itself smoothly — a great precon to hand to anyone at the table.
+    </p>
+    <p>
+        Out of the box this is a fair, battlecruiser-paced deck: no tutors, one true board wipe stand-in (Curse of the Swine), and interaction that's mostly bounce. Its power ceiling is the explosive turn where Herald of Secret Streams makes twenty counters' worth of Merfolk unblockable, or Simic Ascendancy quietly ticks to twenty growth counters and wins on upkeep.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">2</div><div class="lbl">COLORS</div></div>
+        <div class="stat"><div class="n">36</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">5</div><div class="lbl">RAMP</div></div>
+        <div class="stat"><div class="n">14</div><div class="lbl">CARD DRAW</div></div>
+        <div class="stat"><div class="n">0</div><div class="lbl">BOARD WIPES</div></div>
+        <div class="stat"><div class="n">4</div><div class="lbl">REMOVAL</div></div>
+        <div class="stat"><div class="n">0</div><div class="lbl">TUTORS</div></div>
+        <div class="stat"><div class="n">4</div><div class="lbl">PROTECTION</div></div>
+        <div class="stat"><div class="n">1</div><div class="lbl">WIN CONDITIONS</div></div>
+    </div>
+</section>
+
+<!-- THE COMMANDER -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Hakbal of the Surging Soul.jpg" alt="Hakbal of the Surging Soul">
+        <div>
+            <h4>Hakbal of the Surging Soul &nbsp;·&nbsp; {2}{G}{U} &nbsp;·&nbsp; Legendary Creature — Merfolk Scout</h4>
+            <p><strong style="color:var(--c1)">4 mana · 3/3 · Legendary Merfolk Scout</strong></p>
+            <p style="margin-top:10px;">
+                <em>"At the beginning of combat on your turn, each Merfolk creature you control explores."</em> Every combat, your whole team flips the top of your library one at a time: a land goes to your hand (never miss a land drop again), a nonland either stays on top or fills the graveyard — and the exploring Merfolk gets a +1/+1 counter. Five Merfolk means five explores, every turn, without attacking or paying a thing.
+            </p>
+            <p>
+                Hakbal is a pure engine commander: he doesn't win the game himself, he makes every other card in the deck better. The counters feed Herald of Secret Streams, Simic Ascendancy, and Tributary Instructor; the land-to-hand mode feeds Tatyova and Nicanzil; the graveyard fills for Bygone Marvels and Deeproot Historian. Deploy him as soon as the board has a few Merfolk to trigger on, and the snowball starts rolling.
+            </p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong style="color:#4a90d9">Rules tips:</strong> The trigger happens at the <em>beginning of combat</em> — you get all the explores even if you never attack, and the counters arrive before blockers, making combat math a nightmare for opponents. Each Merfolk explores separately and you choose the order, so sequence them: explore with Nicanzil-adjacent creatures early to drop extra lands mid-chain. And with Topography Tracker out, every explore happens <strong style="color:var(--c1)">twice</strong> — Hakbal's team trigger effectively doubles.
+    </div>
+</section>
+
+<!-- CREATURES -->
+
+<section id="creatures">
+    <h2>Creatures (37)</h2>
+
+    <p>
+        <strong>Lords &amp; anthems:</strong> Master of the Pearl Trident, Merfolk Sovereign, Merfolk Mistbinder, and Mist Dancer (+1/+0 and flying to the team, with encore for a surprise alpha strike) keep the tribe growing sideways. Svyelun of Sea and Sky is the best of them — ward 1 for the whole team and indestructible herself while you control two other Merfolk.
+    </p>
+    <p>
+        <strong>Explore payoffs:</strong> Nicanzil, Current Conductor turns every explored land into a free land drop and every nonland into a counter; Merfolk Cave-Diver becomes bigger and unblockable each explore; Topography Tracker <em>doubles every explore</em>; Tributary Instructor draws a card whenever a countered creature dies, making wraths hurt far less.
+    </p>
+    <p>
+        <strong>Counter payoffs:</strong> Herald of Secret Streams is the headline win-enabler — creatures with +1/+1 counters can't be blocked, and by mid-game that's your whole board. Vorel doubles a creature's counters, Merfolk Skydiver proliferates, Sage of Fables and Zegana, Utopian Speaker keep the counters flowing, and Benthic Biomancer/Coralhelm Commander level up with the mana you don't spend.
+    </p>
+    <p>
+        <strong>Value engines:</strong> Kumena, Tyrant of Orazca is a deck in himself (unblockable, draw, or team-wide counters); Prime Speaker Zegana and Tishana refill your hand explosively; Tatyova and Cold-Eyed Selkie drip cards; Seafloor Oracle draws on every connect; Thassa, God of the Sea scrys and pushes damage through. Kiora's Follower, Surgespanner, and Thieving Skydiver round it out with utility, while Kopala and Singer of Swift Rivers (flash for all your Merfolk spells) protect the crew. Xolatoyac makes opposing lands Islands — turning your islandwalkers truly unblockable — and untaps everything of yours with a counter on it each end step.
+    </p>
+
+    <div class="grid">
+        
+        <div class="card">
+            <img src="images/Benthic Biomancer.jpg" alt="Benthic Biomancer" loading="lazy">
+            <span>Benthic Biomancer</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Cold-Eyed Selkie.jpg" alt="Cold-Eyed Selkie" loading="lazy">
+            <span>Cold-Eyed Selkie</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Coralhelm Commander.jpg" alt="Coralhelm Commander" loading="lazy">
+            <span>Coralhelm Commander</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Deeproot Elite.jpg" alt="Deeproot Elite" loading="lazy">
+            <span>Deeproot Elite</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Deeproot Historian.jpg" alt="Deeproot Historian" loading="lazy">
+            <span>Deeproot Historian</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Emperor Mihail II.jpg" alt="Emperor Mihail II" loading="lazy">
+            <span>Emperor Mihail II</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Evolution Sage.jpg" alt="Evolution Sage" loading="lazy">
+            <span>Evolution Sage</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Herald of Secret Streams.jpg" alt="Herald of Secret Streams" loading="lazy">
+            <span>Herald of Secret Streams</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Kiora's Follower.jpg" alt="Kiora's Follower" loading="lazy">
+            <span>Kiora's Follower</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Kopala, Warden of Waves.jpg" alt="Kopala, Warden of Waves" loading="lazy">
+            <span>Kopala, Warden of Waves</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Kumena, Tyrant of Orazca.jpg" alt="Kumena, Tyrant of Orazca" loading="lazy">
+            <span>Kumena, Tyrant of Orazca</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Master of the Pearl Trident.jpg" alt="Master of the Pearl Trident" loading="lazy">
+            <span>Master of the Pearl Trident</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Merfolk Cave-Diver.jpg" alt="Merfolk Cave-Diver" loading="lazy">
+            <span>Merfolk Cave-Diver</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Merfolk Mistbinder.jpg" alt="Merfolk Mistbinder" loading="lazy">
+            <span>Merfolk Mistbinder</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Merfolk Skydiver.jpg" alt="Merfolk Skydiver" loading="lazy">
+            <span>Merfolk Skydiver</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Merfolk Sovereign.jpg" alt="Merfolk Sovereign" loading="lazy">
+            <span>Merfolk Sovereign</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Merrow Reejerey.jpg" alt="Merrow Reejerey" loading="lazy">
+            <span>Merrow Reejerey</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Metallic Mimic.jpg" alt="Metallic Mimic" loading="lazy">
+            <span>Metallic Mimic</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Mist Dancer.jpg" alt="Mist Dancer" loading="lazy">
+            <span>Mist Dancer</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Nicanzil, Current Conductor.jpg" alt="Nicanzil, Current Conductor" loading="lazy">
+            <span>Nicanzil, Current Conductor</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Prime Speaker Zegana.jpg" alt="Prime Speaker Zegana" loading="lazy">
+            <span>Prime Speaker Zegana</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Realmwalker.jpg" alt="Realmwalker" loading="lazy">
+            <span>Realmwalker</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Sage of Fables.jpg" alt="Sage of Fables" loading="lazy">
+            <span>Sage of Fables</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Seafloor Oracle.jpg" alt="Seafloor Oracle" loading="lazy">
+            <span>Seafloor Oracle</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Singer of Swift Rivers.jpg" alt="Singer of Swift Rivers" loading="lazy">
+            <span>Singer of Swift Rivers</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Stonybrook Banneret.jpg" alt="Stonybrook Banneret" loading="lazy">
+            <span>Stonybrook Banneret</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Surgespanner.jpg" alt="Surgespanner" loading="lazy">
+            <span>Surgespanner</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Svyelun of Sea and Sky.jpg" alt="Svyelun of Sea and Sky" loading="lazy">
+            <span>Svyelun of Sea and Sky</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Tatyova, Benthic Druid.jpg" alt="Tatyova, Benthic Druid" loading="lazy">
+            <span>Tatyova, Benthic Druid</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Thassa, God of the Sea.jpg" alt="Thassa, God of the Sea" loading="lazy">
+            <span>Thassa, God of the Sea</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Thieving Skydiver.jpg" alt="Thieving Skydiver" loading="lazy">
+            <span>Thieving Skydiver</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Tishana, Voice of Thunder.jpg" alt="Tishana, Voice of Thunder" loading="lazy">
+            <span>Tishana, Voice of Thunder</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Topography Tracker.jpg" alt="Topography Tracker" loading="lazy">
+            <span>Topography Tracker</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Tributary Instructor.jpg" alt="Tributary Instructor" loading="lazy">
+            <span>Tributary Instructor</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Vorel of the Hull Clade.jpg" alt="Vorel of the Hull Clade" loading="lazy">
+            <span>Vorel of the Hull Clade</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Xolatoyac, the Smiling Flood.jpg" alt="Xolatoyac, the Smiling Flood" loading="lazy">
+            <span>Xolatoyac, the Smiling Flood</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Zegana, Utopian Speaker.jpg" alt="Zegana, Utopian Speaker" loading="lazy">
+            <span>Zegana, Utopian Speaker</span>
+        </div>
+        
+    </div>
+</section>
+
+
+<!-- ENCHANTMENTS -->
+
+<section id="enchantments">
+    <h2>Enchantments (6)</h2>
+
+    <p>
+        The enchantments are the deck's multipliers. <strong>Branching Evolution</strong> and <strong>Hardened Scales</strong> inflate every explore counter — under Branching Evolution, one Hakbal combat with five Merfolk adds ten counters. <strong>Simic Ascendancy</strong> converts all of that into an alternate win condition: every +1/+1 counter placed adds growth counters, and at twenty you simply win on upkeep — with Hakbal's team explores this races faster than people expect. <strong>Kindred Discovery</strong> (naming Merfolk) is the precon's best card-draw engine: a card for every Merfolk that enters or attacks. <strong>Deeproot Waters</strong> turns every Merfolk spell into two bodies, and <strong>Reflections of Littjara</strong> copies the spell outright — both make Kumena and Kindred Discovery downright unfair.
+    </p>
+
+    <div class="grid">
+        
+        <div class="card">
+            <img src="images/Branching Evolution.jpg" alt="Branching Evolution" loading="lazy">
+            <span>Branching Evolution</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Deeproot Waters.jpg" alt="Deeproot Waters" loading="lazy">
+            <span>Deeproot Waters</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Hardened Scales.jpg" alt="Hardened Scales" loading="lazy">
+            <span>Hardened Scales</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Kindred Discovery.jpg" alt="Kindred Discovery" loading="lazy">
+            <span>Kindred Discovery</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Reflections of Littjara.jpg" alt="Reflections of Littjara" loading="lazy">
+            <span>Reflections of Littjara</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Simic Ascendancy.jpg" alt="Simic Ascendancy" loading="lazy">
+            <span>Simic Ascendancy</span>
+        </div>
+        
+    </div>
+</section>
+
+
+<!-- ARTIFACTS -->
+
+<section id="artifacts">
+    <h2>Artifacts (5)</h2>
+
+    <p>
+        A lean, standard package: Sol Ring, Arcane Signet, Simic Signet, and Commander's Sphere accelerate toward the turn-3 Hakbal, and <strong>Swiftfoot Boots</strong> go on him the moment he lands — the whole deck leans on his combat trigger, so hexproof plus haste (one extra explore round) is premium here.
+    </p>
+
+    <div class="grid">
+        
+        <div class="card">
+            <img src="images/Arcane Signet.jpg" alt="Arcane Signet" loading="lazy">
+            <span>Arcane Signet</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Commander's Sphere.jpg" alt="Commander's Sphere" loading="lazy">
+            <span>Commander's Sphere</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Simic Signet.jpg" alt="Simic Signet" loading="lazy">
+            <span>Simic Signet</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Sol Ring.jpg" alt="Sol Ring" loading="lazy">
+            <span>Sol Ring</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Swiftfoot Boots.jpg" alt="Swiftfoot Boots" loading="lazy">
+            <span>Swiftfoot Boots</span>
+        </div>
+        
+    </div>
+</section>
+
+
+<!-- INSTANTS -->
+
+<section id="instants">
+    <h2>Instants (9)</h2>
+
+    <p>
+        The interaction is mostly tempo and protection rather than hard removal. <strong>Wave Goodbye</strong> is secretly one-sided: it bounces every creature <em>without</em> a +1/+1 counter — by mid-game your entire explored team stays while opponents pick everything up. <strong>Aetherize</strong> punishes an alpha strike, <strong>Rapid Hybridization</strong> and <strong>Beast Within</strong> answer anything urgent, and <strong>Ruinous Intrusion</strong> exiles an artifact or enchantment with counters as a bonus. <strong>Inspiring Call</strong> is the wrath answer: indestructible plus a card for every countered creature. <strong>Ripples of Potential</strong> proliferates and then phases out the recipients — a one-mana board-wipe dodge that also advances Simic Ascendancy. Growth Spiral ramps at instant speed, and Quandrix Command and Commit // Memory cover the odd stack fight. With Singer of Swift Rivers out, your creature spells all have flash — hold everything up and deploy on end steps.
+    </p>
+
+    <div class="grid">
+        
+        <div class="card">
+            <img src="images/Aetherize.jpg" alt="Aetherize" loading="lazy">
+            <span>Aetherize</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Beast Within.jpg" alt="Beast Within" loading="lazy">
+            <span>Beast Within</span>
+        </div>
+
+        <div class="card">
+            <img src="images/Commit Memory.jpg" alt="Commit // Memory" loading="lazy">
+            <span>Commit // Memory</span>
+        </div>
+
+        <div class="card">
+            <img src="images/Growth Spiral.jpg" alt="Growth Spiral" loading="lazy">
+            <span>Growth Spiral</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Inspiring Call.jpg" alt="Inspiring Call" loading="lazy">
+            <span>Inspiring Call</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Quandrix Command.jpg" alt="Quandrix Command" loading="lazy">
+            <span>Quandrix Command</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Rapid Hybridization.jpg" alt="Rapid Hybridization" loading="lazy">
+            <span>Rapid Hybridization</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Ripples of Potential.jpg" alt="Ripples of Potential" loading="lazy">
+            <span>Ripples of Potential</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Ruinous Intrusion.jpg" alt="Ruinous Intrusion" loading="lazy">
+            <span>Ruinous Intrusion</span>
+        </div>
+        
+    </div>
+</section>
+
+
+<!-- SORCERIES -->
+
+<section id="sorceries">
+    <h2>Sorceries (6)</h2>
+
+    <p>
+        Kodama's Reach and Explore keep the land drops flowing (on top of what Hakbal's explores hand you). <strong>Curse of the Swine</strong> is the deck's closest thing to a board wipe — exile the X biggest threats and leave 2/2 Boars behind. <strong>Ravenform</strong> exiles an artifact or enchantment at sorcery speed, and <strong>Bygone Marvels</strong> rewards all that explore-milling: with eight or more permanents in your graveyard (descend 8), it copies itself twice and returns three permanents to hand. Late game it's routinely a three-for-one.
+    </p>
+
+    <div class="grid">
+        
+        <div class="card">
+            <img src="images/Bygone Marvels.jpg" alt="Bygone Marvels" loading="lazy">
+            <span>Bygone Marvels</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Curse of the Swine.jpg" alt="Curse of the Swine" loading="lazy">
+            <span>Curse of the Swine</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Explore.jpg" alt="Explore" loading="lazy">
+            <span>Explore</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Kodama's Reach.jpg" alt="Kodama's Reach" loading="lazy">
+            <span>Kodama's Reach</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Ravenform.jpg" alt="Ravenform" loading="lazy">
+            <span>Ravenform</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Wave Goodbye.jpg" alt="Wave Goodbye" loading="lazy">
+            <span>Wave Goodbye</span>
+        </div>
+        
+    </div>
+</section>
+
+
+<!-- PLANESWALKERS -->
+
+
+<!-- LANDS -->
+<section id="lands">
+    <h2>Lands (36)</h2>
+
+    <p>
+        Thirty-six lands, twenty of them basics — explore loves basics, since every land flip is a card in hand. The utility suite works hard: <strong>Alchemist's Refuge</strong> gives everything flash, <strong>Karn's Bastion</strong> proliferates every counter on your board (including Simic Ascendancy's growth counters — a genuine win-condition accelerator), <strong>Rogue's Passage</strong> sneaks Kumena or a fat explorer through, <strong>Llanowar Reborn</strong> seeds a counter, and <strong>Reliquary Tower</strong> holds the Tishana/Zegana hand refills. Path of Ancestry, Secluded Courtyard, and Unclaimed Territory are the tribal rainbow trio (Path scrying on nearly every cast). Temple of the False God is the first card to cut the day you start upgrading this deck.
+    </p>
+
+    <div class="grid">
+        
+        <div class="card">
+            <img src="images/Alchemist's Refuge.jpg" alt="Alchemist's Refuge" loading="lazy">
+            <span>Alchemist's Refuge</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Command Tower.jpg" alt="Command Tower" loading="lazy">
+            <span>Command Tower</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Forest.jpg" alt="Forest" loading="lazy">
+            <span>Forest ×7</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Hinterland Harbor.jpg" alt="Hinterland Harbor" loading="lazy">
+            <span>Hinterland Harbor</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Island.jpg" alt="Island" loading="lazy">
+            <span>Island ×13</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Karn's Bastion.jpg" alt="Karn's Bastion" loading="lazy">
+            <span>Karn's Bastion</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Llanowar Reborn.jpg" alt="Llanowar Reborn" loading="lazy">
+            <span>Llanowar Reborn</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Mosswort Bridge.jpg" alt="Mosswort Bridge" loading="lazy">
+            <span>Mosswort Bridge</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Myriad Landscape.jpg" alt="Myriad Landscape" loading="lazy">
+            <span>Myriad Landscape</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Path of Ancestry.jpg" alt="Path of Ancestry" loading="lazy">
+            <span>Path of Ancestry</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Reliquary Tower.jpg" alt="Reliquary Tower" loading="lazy">
+            <span>Reliquary Tower</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Rogue's Passage.jpg" alt="Rogue's Passage" loading="lazy">
+            <span>Rogue's Passage</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Secluded Courtyard.jpg" alt="Secluded Courtyard" loading="lazy">
+            <span>Secluded Courtyard</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Simic Growth Chamber.jpg" alt="Simic Growth Chamber" loading="lazy">
+            <span>Simic Growth Chamber</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Temple of Mystery.jpg" alt="Temple of Mystery" loading="lazy">
+            <span>Temple of Mystery</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Temple of the False God.jpg" alt="Temple of the False God" loading="lazy">
+            <span>Temple of the False God</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Unclaimed Territory.jpg" alt="Unclaimed Territory" loading="lazy">
+            <span>Unclaimed Territory</span>
+        </div>
+        
+        <div class="card">
+            <img src="images/Vineglimmer Snarl.jpg" alt="Vineglimmer Snarl" loading="lazy">
+            <span>Vineglimmer Snarl</span>
+        </div>
+        
+    </div>
+</section>
+
+<!-- GAME PLAN -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Early Game (Turns 1–3)</h4>
+            <p>Turns 1–3: land, rock, cheap Merfolk. Ideal curve is a signet or Stonybrook Banneret into two-drop lords (Master of the Pearl Trident, Deeproot Elite, Benthic Biomancer) so the board has bodies before Hakbal arrives. Nicanzil on turn 2 is the best start in the deck — every explore after that is potentially a free land. Don't burn Growth Spiral on ramp if you might need the instant-speed land drop later; it's fine either way.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Mid Game (Turns 4–6)</h4>
+            <p>Hakbal lands turn 3–4 (Swiftfoot Boots on him as soon as possible). From then on, every one of your combats starts with the whole team exploring: counters pile up, land drops never miss, and the graveyard stocks itself. Deploy multipliers in this order of priority: Topography Tracker (doubles every explore) &gt; Kindred Discovery (draw engine) &gt; Branching Evolution / Hardened Scales (counter inflation) &gt; Herald of Secret Streams (hold until the turn you attack big). Keep casting Merfolk every turn — Deeproot Waters and Kumena reward raw tribe density.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Late Game — Closing It Out</h4>
+            <p>Three ways to close: <strong>(1) Unblockable swarm</strong> — Herald of Secret Streams makes every countered creature unblockable; after a few Hakbal combats that's your whole board, and lords make the math lethal fast. <strong>(2) Simic Ascendancy</strong> — twenty growth counters wins on your upkeep; with team-wide explores, Branching Evolution, Karn's Bastion, and Merfolk Skydiver proliferating, it gets there quietly while opponents watch the combat step. <strong>(3) Kumena / commander damage</strong> — Kumena's tap-five-Merfolk mode puts +1/+1 counters on the team every turn and his unblockable mode closes 1v1s through Rogue's Passage-style stalls.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong style="color:#ef4444">The one rule:</strong> This deck loses to board wipes it didn't see coming — it goes wide with counters as its only currency. Once you have a winning board, keep Inspiring Call or Ripples of Potential mana open <em>before</em> extending further. And never forget Wave Goodbye reads "creatures without a +1/+1 counter" — in this deck it's usually a one-sided reset, so don't waste it as a panic button early.
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--c1)">Recovery:</strong> After a wipe, the graveyard is full from all that exploring — Bygone Marvels with descend 8 online returns <em>three</em> permanents to hand. Tributary Instructor will have converted your dead countered creatures into cards, Svyelun usually survives (indestructible), and Mist Dancer's encore turns your dead lord into three hasty attackers for a revenge swing. Recast Hakbal and the engine restarts within two turns.
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <strong>Hakbal of the Surging Soul</strong> &nbsp;·&nbsp; Commander Deck Primer<br>
+    MERFOLK TRIBAL EXPLORE &nbsp;·&nbsp; TIMMY / JOHNNY
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">✕</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function close() { lb.classList.remove('open'); }
+
+    lb.addEventListener('click', close);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+}());
+</script>
+
+</body>
+</html>

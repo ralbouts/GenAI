@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantlaza, Sun-Favored — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:        #060e06;
+            --bg2:       #0c160c;
+            --bg3:       #101a10;
+            --gold:      #c8891e;
+            --gold2:     #e8a832;
+            --text:      #ddd9d0;
+            --muted:     #7a8a7a;
+            --border:    #1e2e1e;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(160deg, #020a02 0%, #0a1a04 50%, #060e06 100%);
+            border-bottom: 3px solid var(--gold);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(200,137,30,.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(200,137,30,.45);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub {
+            color: var(--muted);
+            letter-spacing: 3px;
+            font-size: .95em;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 50px rgba(200,137,30,.35);
+            position: relative;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--gold); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--gold2); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-size:1.8em; color:var(--gold); letter-spacing:2px;
+            margin-bottom:18px;
+            display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--gold),transparent); }
+        h3 { color:var(--gold2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* ── STAT BOXES ── */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n  { font-size:2.4em; color:var(--gold); font-weight:bold; }
+        .stat .lbl{ font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* ── CARD GRID ── */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* ── CARD ROW (image + text) ── */
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--gold2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        /* ── CALLOUT BOXES ── */
+        .box { background:var(--bg2); border-left:4px solid var(--gold); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#4a90d9; }
+        .box.warn { border-left-color:#ef4444; }
+
+        /* ── STEPS ── */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--gold); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--gold2); margin-bottom:4px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--bg3); border-top:3px solid var(--gold);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--gold); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+    
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--gold);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-r">R</span>
+        <span class="pip pip-g">G</span>
+        <span class="pip pip-w">W</span>
+    </div>
+    <h1>PANTLAZA, SUN-FAVORED</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; NAYA DINOSAUR TRIBAL</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 09-07-2026</div>
+    <div style="color:var(--gold);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">MIDRANGE COMBO &nbsp;·&nbsp; JOHNNY / TIMMY</div>
+    <img src="images/Pantlaza Sun-Favored.jpg" alt="Pantlaza, Sun-Favored">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#threats">Key Threats</a></li>
+        <li><a href="#enrage">Enrage Package</a></li>
+        <li><a href="#combos">Infinite Combos</a></li>
+        <li><a href="#mana">Mana Package</a></li>
+        <li><a href="#draw">Card Draw</a></li>
+        <li><a href="#removal">Removal &amp; Protection</a></li>
+        <li><a href="#jurassic">Jurassic Park Cards</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════
+     OVERVIEW
+══════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+    <p>
+        This is a Naya (Red/Green/White) Dinosaur tribal Commander deck headlined by <strong>Pantlaza, Sun-Favored</strong>. The strategy is deceptively simple: ramp into big Dinosaurs, trigger Pantlaza's discover chain to cascade threats onto the battlefield for free, and close the game with enrage synergies and overwhelming combat. Think of it as a value engine disguised as a horde of prehistoric apex predators.
+    </p>
+    <p>
+        The deck weaves in five dedicated Jurassic Park universe cards — <em>Welcome to...</em>, <em>Don't Move</em>, <em>Owen Grady, Raptor Trainer</em>, <em>Hunting Velociraptor</em>, and <em>Dr. Ian Malcolm</em> (the Secret Lair flavor-name printing of Atla Palani, Nest Tender) — giving the deck genuine thematic flavor alongside its mechanical power. Every game tells the same story: life, uh, finds a way.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">3</div><div class="lbl">COLORS</div></div>
+        <div class="stat"><div class="n">~27</div><div class="lbl">DINOSAURS</div></div>
+        <div class="stat"><div class="n">33</div><div class="lbl">LANDS (+1 MDFC)</div></div>
+    </div>
+
+    <div class="box">
+        <strong>Threat Assessment:</strong> Pantlaza is the engine. Protect him and keep the Dino chain flowing. The deck can win through pure combat with Gishath, through enrage combos with Forerunner + Polyraptor + Blasphemous Act, or by overwhelming the table with Etali/Zacama value.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE COMMANDER
+══════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Pantlaza Sun-Favored.jpg" alt="Pantlaza, Sun-Favored">
+        <div>
+            <h4>Pantlaza, Sun-Favored &nbsp;·&nbsp; 4RGW &nbsp;·&nbsp; 5/4 Legendary Dinosaur</h4>
+            <p>
+                Whenever a Dinosaur you control enters the battlefield, that Dinosaur <strong>discovers X</strong> where X equals its power. Discover means exile cards from the top of your library until you find a nonland card with mana value X or less, then either cast it for free or put it in your hand.
+            </p>
+            <br>
+            <p>
+                The discover chain is the deck's entire engine. A 7-power Dino discovers 7 — likely hitting another big Dino — which enters the battlefield, triggers Pantlaza again, and discovers further down the chain. A single Pantlaza trigger on a large Dinosaur can put three, four, or even five creatures directly into play in one cascading turn.
+            </p>
+            <br>
+            <p>
+                Optimal setup involves casting <strong>Forerunner of the Empire</strong> first to tutor the right Dinosaur to the top of your library before Pantlaza enters. This lets you guarantee the first link in the chain hits exactly the card you want. From there, the chain sustains itself.
+            </p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong>Discover Chains:</strong> A 7-power Dino discovers 7, often hitting Gishath (7 CMC) or Etali (7 CMC) for free. That Dino enters, triggers Pantlaza again, discovers again. A single Pantlaza trigger can put 3–4 Dinos into play in one turn. The chain breaks only when you hit a spell you can't cast for free (too expensive) or a land card. Build your curve to keep the chain self-sustaining — each link should discover the next.
+    </div>
+
+    <div class="row">
+        <img src="images/Roaming Throne.jpg" alt="Roaming Throne">
+        <div>
+            <h4>Roaming Throne &nbsp;·&nbsp; {4} &nbsp;·&nbsp; 4/4 Artifact Creature — Golem, Ward {2}</h4>
+            <p>
+                As Roaming Throne enters, choose a creature type. Triggered abilities of creatures you control of the chosen type trigger an additional time.
+            </p>
+            <br>
+            <p>
+                Set it to Dinosaur and <strong>every single Pantlaza trigger doubles</strong>. A 7-power Dino entering now triggers discover 7 <em>twice</em>. Each of those discovered Dinos triggers Pantlaza twice again. What was a 4-link chain becomes an 8-link chain. With Ghalta in hand dumping Gishath, Etali, and Zacama onto the battlefield, every one of those ETBs fires Pantlaza twice — the number of free Dinos entering in a single turn can reach ten or more.
+            </p>
+            <br>
+            <p>
+                Colorless cost means it fits effortlessly in the mana base. Ward {2} protects it from cheap removal. It's not a Dinosaur itself so it doesn't trigger Pantlaza on entry, but once it's on the battlefield it transforms every subsequent Dino ETB into a double-trigger event.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     KEY THREATS
+══════════════════════════════════════ -->
+<section id="threats">
+    <h2>The Dinosaurs — Key Threats</h2>
+    <p>The deck's Dinosaur suite is built around a top-end of game-ending threats that also serve as Pantlaza discover targets. Every 7-power creature discovers 7 — the sweet spot where Gishath, Etali, and Wakening Sun's Avatar all live.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Gishath Sun%2527s Avatar.jpg" alt=""><span>Gishath, Sun's Avatar</span></div>
+        <div class="card"><img src="images/Etali Primal Storm.jpg" alt=""><span>Etali, Primal Storm</span></div>
+        <div class="card"><img src="images/Zacama Primal Calamity.jpg" alt=""><span>Zacama, Primal Calamity</span></div>
+        <div class="card"><img src="images/Zetalpa Primal Dawn.jpg" alt=""><span>Zetalpa, Primal Dawn</span></div>
+        <div class="card"><img src="images/Wakening Sun%2527s Avatar.jpg" alt=""><span>Wakening Sun's Avatar</span></div>
+        <div class="card"><img src="images/Carnage Tyrant.jpg" alt=""><span>Carnage Tyrant</span></div>
+        <div class="card"><img src="images/Regisaur Alpha.jpg" alt=""><span>Regisaur Alpha</span></div>
+        <div class="card"><img src="images/Quartzwood Crasher.jpg" alt=""><span>Quartzwood Crasher</span></div>
+        <div class="card"><img src="images/Ghalta Stampede Tyrant.jpg" alt=""><span>Ghalta, Stampede Tyrant</span></div>
+        <div class="card"><img src="images/Bonehoard Dracosaur.jpg" alt=""><span>Bonehoard Dracosaur</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Gishath Sun%2527s Avatar.jpg" alt="">
+        <div>
+            <h4>Gishath, Sun's Avatar &nbsp;·&nbsp; RRRGGGWWW &nbsp;·&nbsp; 7/6 Trample Haste Vigilance</h4>
+            <p>Whenever Gishath deals combat damage to a player, reveal that many cards from the top of your library and put all Dinosaurs you find into play for free. With haste, Gishath attacks the turn it enters. One hit to an unguarded player commonly dumps three to five Dinosaurs onto the battlefield — all of which trigger Pantlaza's discover ability. A secondary win condition in its own right, and a premier 7-CMC discover target.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Etali Primal Storm.jpg" alt="">
+        <div>
+            <h4>Etali, Primal Storm &nbsp;·&nbsp; 5RR &nbsp;·&nbsp; 7/7</h4>
+            <p>Whenever Etali attacks, exile the top card of each player's library and cast them for free. Haste from Regisaur Alpha or Otepec Huntmaster makes this immediately devastating — attacking the turn it enters against three opponents is effectively three free spells in a single swing. A 7-power creature that also discovers 7 via Pantlaza, often landing Gishath, Zacama, or another titan for free.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Zacama Primal Calamity.jpg" alt="">
+        <div>
+            <h4>Zacama, Primal Calamity &nbsp;·&nbsp; 6RGW &nbsp;·&nbsp; 9/9 Vigilance Trample Reach</h4>
+            <p>When Zacama enters the battlefield, untap all lands you control — immediately refunding most of its mana cost. Three activated abilities for 3 mana each: destroy target artifact, destroy target enchantment, deal 3 damage to target creature. With a deep land base, Zacama enters and then functions as a repeatable removal engine every turn. Discovers 9 via Pantlaza, which hits every card in the deck.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Wakening Sun%2527s Avatar.jpg" alt="">
+        <div>
+            <h4>Wakening Sun's Avatar &nbsp;·&nbsp; 6WW &nbsp;·&nbsp; 7/7</h4>
+            <p>When cast from your hand, destroy all non-Dinosaur creatures. A one-sided board wipe on a 7/7 body — your entire Dinosaur board survives while every opponent's creatures are wiped. Frequently a three-for-one or better. Discovers 7 via Pantlaza. Note the trigger only fires when <em>cast</em> from hand, not when cheated into play via discover, so hold it for maximum board wipe impact.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Carnage Tyrant.jpg" alt="">
+        <div>
+            <h4>Carnage Tyrant &nbsp;·&nbsp; 4GG &nbsp;·&nbsp; 7/6 Hexproof Trample, Can't Be Countered</h4>
+            <p>The unkillable finisher. Hexproof stops all targeted removal dead. Can't be countered stops blue interaction. If Carnage Tyrant resolves, opponents need a board wipe specifically to answer it. Trample means chump blocks are irrelevant. Discovers 7 via Pantlaza. When you're facing a blue-heavy table or a removal-focused opponent, this is the creature you tutor for.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Zetalpa Primal Dawn.jpg" alt="">
+        <div>
+            <h4>Zetalpa, Primal Dawn &nbsp;·&nbsp; 6WW &nbsp;·&nbsp; 4/8</h4>
+            <p>Flying, double strike, vigilance, trample, indestructible. The ultimate evasive finisher — Zetalpa attacks through the air with double strike and literally cannot be destroyed. Blocks don't kill it. Removal doesn't kill it. It deals 8 damage in the air every combat step, vigilance means it's also back to block immediately. A Dinosaur that once it's in play often ends the game within two or three attacks.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Ghalta Stampede Tyrant.jpg" alt="">
+        <div>
+            <h4>Ghalta, Stampede Tyrant &nbsp;·&nbsp; 5GGG &nbsp;·&nbsp; 12/12 Trample, Legendary Elder Dinosaur</h4>
+            <p>When Ghalta enters the battlefield, put any number of creature cards from your hand onto the battlefield. This is the deck's most explosive single ETB: if your hand contains Gishath, Etali, and Zacama, all three enter for free simultaneously — and each one triggers Pantlaza's discover ability. With Roaming Throne in play, every one of those ETBs fires Pantlaza <em>twice</em>. A single Ghalta entering can put six or more Dinos into play in the same trigger window.</p>
+            <br>
+            <p>Ghalta is also a 12/12 trample that discovers 12 via Pantlaza — hitting every card in the deck. Marauding Raptor reduces the cost from 5GGG to 5GG, making it castable on turn 6 with normal ramp. The dream line: hold Gishath, Etali, or Zacama in hand, cast Ghalta, dump them all for free, attack with Gishath the same turn via Otepec haste.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Bonehoard Dracosaur.jpg" alt="">
+        <div>
+            <h4>Bonehoard Dracosaur &nbsp;·&nbsp; 3RR &nbsp;·&nbsp; 5/5 Flying First Strike — Dinosaur Dragon</h4>
+            <p>At the beginning of your upkeep, exile the top two cards of your library. You may play them this turn. If you exiled a land card, create a 3/1 red Dinosaur token. If you exiled a nonland card, create a Treasure token. The Dino token ETBs and triggers Pantlaza's discover ability — passive upkeep triggers feed directly into the chain engine. With Flying and First Strike, Dracosaur is a consistent attacker that opponents struggle to block profitably, and Marauding Raptor pings it on ETB to enrage it for free if you add an enrage trigger.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     ENRAGE PACKAGE
+══════════════════════════════════════ -->
+<section id="enrage">
+    <h2>The Enrage Package</h2>
+    <p>
+        Enrage triggers whenever the creature takes damage. This deck runs 6 enrage payoffs and multiple ways to trigger them — many of which trigger <em>all</em> enrage creatures simultaneously. Stacking enrage creatures on the battlefield and then detonating a mass-damage spell is one of the deck's most powerful sequences, generating card draw, land ramp, counters, and token creation all in the same instant.
+    </p>
+
+    <h3>Enrage Payoffs</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Polyraptor.jpg" alt=""><span>Polyraptor</span></div>
+        <div class="card"><img src="images/Ripjaw Raptor.jpg" alt=""><span>Ripjaw Raptor</span></div>
+        <div class="card"><img src="images/Ranging Raptors.jpg" alt=""><span>Ranging Raptors</span></div>
+        <div class="card"><img src="images/Ravenous Tyrannosaurus.jpg" alt=""><span>Ravenous Tyrannosaurus</span></div>
+        <div class="card"><img src="images/Bellowing Aegisaur.jpg" alt=""><span>Bellowing Aegisaur</span></div>
+        <div class="card"><img src="images/Trapjaw Tyrant.jpg" alt=""><span>Trapjaw Tyrant</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Forerunner of the Empire.jpg" alt="">
+        <div>
+            <h4>Forerunner of the Empire &nbsp;·&nbsp; 3W &nbsp;·&nbsp; 3/3</h4>
+            <p>When Forerunner enters, search your library for a Dinosaur and put it on top. Whenever a Dinosaur enters the battlefield, Forerunner deals 1 damage to each creature. This card is simultaneously the deck's best tutor AND its primary enrage engine. The game-ending combo: Forerunner enters, tutor Polyraptor to top → Polyraptor ETBs → Forerunner pings all creatures for 1 → Polyraptor enrages, creates a Polyraptor copy → copy ETBs → Forerunner pings again → repeat. With no other creatures on board, this generates infinite Polyraptor tokens.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Blasphemous Act.jpg" alt="">
+        <div>
+            <h4>Blasphemous Act &nbsp;·&nbsp; Usually 1R &nbsp;·&nbsp; 13 Damage to Each Creature</h4>
+            <p>Your best board wipe and your most powerful enrage trigger. Blasphemous Act deals 13 damage to every creature simultaneously, which triggers all enrage abilities at once: Ripjaw Raptor draws a card, Ranging Raptors fetches a land, Bellowing Aegisaur puts counters on your whole team, Trapjaw Tyrant exiles a creature. Cast this when opponents have rebuilt threatening boards and your Dinos have gained indestructible from Heroic Intervention — you trigger all enrage while surviving every opponent's creatures die.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Marauding Raptor.jpg" alt="">
+        <div>
+            <h4>Marauding Raptor &nbsp;·&nbsp; 1R &nbsp;·&nbsp; 2/3</h4>
+            <p>Dinosaur spells cost 2 less to cast. When any Dinosaur enters the battlefield, Marauding Raptor deals 2 damage to it. The cost reduction is excellent, shaving 2 mana off every Dino you cast. The 2-damage ping activates every enrage creature the moment it enters the battlefield — Ripjaw Raptor draws a card the instant it ETBs, Ranging Raptors immediately finds a land, Bellowing Aegisaur grows another creature. Marauding Raptor turns your entire Dino-casting sequence into a rolling enrage trigger chain.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Polyraptor.jpg" alt="">
+        <div>
+            <h4>Polyraptor &nbsp;·&nbsp; 6GG &nbsp;·&nbsp; 5/5</h4>
+            <p>Enrage: create a token that's a copy of Polyraptor. With Forerunner of the Empire, each ping creates a new copy, which triggers Forerunner again — generating infinite tokens that end the game immediately. Without Forerunner, even a single 1-damage ping from Marauding Raptor doubles your Polyraptor count. A second Polyraptor in play means one ping creates two new copies, which create four more, which create eight. The growth is exponential once you have multiple copies.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong>Forerunner + Polyraptor Warning:</strong> This combo is game-ending but needs a damage outlet to start. Marauding Raptor (deals 2 on ETB) or Blasphemous Act (13 to each creature) are the primary triggers. Don't cast Polyraptor without a way to trigger enrage or it's just a 5/5 with no immediate effect. Always have your damage source ready before Polyraptor enters.
+    </div>
+
+    <div class="row">
+        <img src="images/Atla Palani Nest Tender.jpg" alt="">
+        <div>
+            <h4>Atla Palani, Nest Tender &nbsp;·&nbsp; 1RGW &nbsp;·&nbsp; 2/3 Legendary Human Shaman &nbsp;<span style="font-size:.75em;color:var(--muted)">played as the Secret Lair "Dr. Ian Malcolm" printing</span></h4>
+            <p>{2}, {T}: Create a 0/1 green Egg creature token with defender. Whenever an Egg you control dies, reveal cards from the top of your library until you reveal a creature card. Put that creature onto the battlefield.</p>
+            <br>
+            <p>Atla Palani synergizes directly with Forerunner of the Empire. Eggs are 0/1 — they die to Forerunner's 1-damage ping the instant a Dinosaur enters the battlefield. This means every Dino ETB in the discover chain also destroys an Egg and cheats a free creature from the library onto the battlefield. That cheated creature is almost certainly another Dino, which triggers Pantlaza again — continuing the chain <em>and</em> destroying the next Egg simultaneously.</p>
+            <br>
+            <p>Make several Eggs in advance across the turns before your big Pantlaza turn. Once the chain fires, each link in the discover chain also consumes an Egg and adds a bonus creature from the library. Marauding Raptor's 2-damage ping also kills Eggs on ETB, giving you two separate damage sources that clean out your Egg supply. With Roaming Throne in play, the Atla triggers from Forerunner's doubled pings fire even more frequently.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     INFINITE COMBOS
+══════════════════════════════════════ -->
+<section id="combos">
+    <h2>Infinite Combos</h2>
+
+    <p>Commander Spellbook confirms <strong>2 fully assembled infinite combos</strong> in this deck. Both revolve around <strong>Polyraptor</strong>'s enrage ability — the token it creates when damaged is itself a Polyraptor, which can be enraged again. The deck's own enrage triggers serve as the damage source, making these combos assemble naturally from pieces that are already in the deck for individual value.</p>
+
+    <div class="row">
+        <img src="images/Forerunner of the Empire.jpg" alt="Forerunner of the Empire">
+        <div>
+            <h4>Polyraptor + Forerunner of the Empire &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · produces infinite tokens</span></h4>
+            <p>Give Forerunner of the Empire indestructible (via Heroic Intervention or Zetalpa) before the loop begins. When Polyraptor enters the battlefield, Forerunner pings all creatures for 1 damage. Polyraptor's enrage triggers — create a Polyraptor copy. That copy enters, Forerunner pings again, creating another copy. Repeat indefinitely, generating infinite Polyraptor tokens with infinite ETB triggers, infinite enrage triggers, and infinite death triggers on any creature with less than 1 toughness. Win by attacking for infinite damage or using any sacrifice outlet with the token flood. Without indestructible on Forerunner, the loop ends when Forerunner eventually dies — but you still walk away with an enormous board. This combo is the deck's primary alternate win condition alongside the discover chain.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Marauding Raptor.jpg" alt="Marauding Raptor">
+        <div>
+            <h4>Polyraptor + Marauding Raptor &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · mandatory — draws the game without protection</span></h4>
+            <p>When Polyraptor enters the battlefield, Marauding Raptor deals 2 damage to it — triggering Polyraptor's enrage, creating a copy. That copy enters, Marauding Raptor deals 2 damage to it — another copy. The loop is mandatory and cannot be stopped once started. <strong>Without protection for one of the Polyraptors</strong> (e.g. Heroic Intervention giving indestructible to at least one), this produces infinite tokens with Marauding Raptor dealing infinite damage — the mandatory infinite loop is declared a draw by the rules unless you can demonstrate a game-ending board state will be reached. To use this intentionally: give the original Polyraptor indestructible so it survives Marauding Raptor's pings, while the copies die — the surviving original keeps triggering new copies. The copies die to Raptor pings dealing 2 to a 5/5, which requires additional toughness reduction or damage sources. In practice: cast Heroic Intervention in response to the first ETB to give your board indestructible, then let the loop produce infinite tokens freely.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong>Always have protection ready before casting Polyraptor</strong> when Marauding Raptor or Forerunner is in play. Without Heroic Intervention or another indestructible source, the Polyraptor + Marauding Raptor loop is mandatory and draws the game. Keep at least one protection spell in hand whenever either is on the battlefield.
+    </div>
+
+    <div class="box tip">
+        <strong>Pantlaza amplifies the combo:</strong> With Pantlaza in play, each Polyraptor token entering the battlefield triggers discover equal to Polyraptor's power (5). Infinite tokens means infinite discover triggers — with a damage outlet or sacrifice outlet already on board, you can cast every spell in your deck for free off the discover cascade before ending the loop. This is the most explosive version of the combo.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     MANA PACKAGE
+══════════════════════════════════════ -->
+<section id="mana">
+    <h2>Mana Package</h2>
+    <p>Naya demands strong ramp to consistently hit 6–9 mana. The deck runs 14 ramp sources spanning land fetchers, cost reducers, and mana creatures — all working toward the goal of casting Pantlaza on curve and still having mana to protect him.</p>
+
+    <h3>Land Ramp Spells</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Cultivate.jpg" alt=""><span>Cultivate</span></div>
+        <div class="card"><img src="images/Kodama%2527s Reach.jpg" alt=""><span>Kodama's Reach</span></div>
+        <div class="card"><img src="images/Farseek.jpg" alt=""><span>Farseek</span></div>
+        <div class="card"><img src="images/Nature%2527s Lore.jpg" alt=""><span>Nature's Lore</span></div>
+        <div class="card"><img src="images/Three Visits.jpg" alt=""><span>Three Visits</span></div>
+        <div class="card"><img src="images/Skyshroud Claim.jpg" alt=""><span>Skyshroud Claim</span></div>
+        <div class="card"><img src="images/Thunderherd Migration.jpg" alt=""><span>Thunderherd Migration</span></div>
+        <div class="card"><img src="images/Topiary Stomper.jpg" alt=""><span>Topiary Stomper</span></div>
+        <div class="card"><img src="images/Ranging Raptors.jpg" alt=""><span>Ranging Raptors</span></div>
+    </div>
+
+    <p>
+        <strong>Skyshroud Claim</strong> is the best ramp spell in the deck: find two Forest-typed duals and put them into play <em>untapped</em>. With Stomping Ground, Canopy Vista, Temple Garden, Cinder Glade, Scattered Groves, and Jetmir's Garden all qualifying as Forest-typed duals, Skyshroud Claim usually puts two untapped duals into play for 4 mana — effectively netting 2 mana immediately while setting up your full color suite. Nature's Lore, Three Visits, and Farseek pull from the same typed-dual pool.
+    </p>
+
+    <h3>The Manabase</h3>
+    <p>
+        The land base was rebuilt in July 2026 around one principle: <strong>enter untapped</strong>. Only about five lands can still come down tapped — everything else produces mana immediately.
+    </p>
+    <p>
+        <strong>Five fetchlands</strong> — Prismatic Vista, Windswept Heath, Wooded Foothills, Arid Mesa, and Misty Rainforest — crack for the same typed duals the ramp spells find (the three shocks, Canopy Vista, Cinder Glade, Scattered Groves, Jetmir's Garden) or a basic. Misty Rainforest is off-color on paper, but "Forest" is the most common type in the deck, so it nearly always has a target.
+        <strong>Three battlebond lands</strong> — Bountiful Promenade, Spire Garden, and Spectator Seating — always enter untapped in multiplayer, and <strong>Exotic Orchard</strong> taps for whatever opponents can produce, which in a normal pod covers Naya easily.
+    </p>
+    <p>
+        The utility package earns its slots: <strong>War Room</strong> draws a card for 3 mana and 3 life (one per color in Pantlaza's identity) — repeatable card advantage on a land, <strong>Boseiju, Who Endures</strong> is uncounterable artifact/enchantment/land removal hiding in the land count, <strong>Kessig Wolf Run</strong> turns any leftover mana into trample damage, <strong>Mosswort Bridge</strong> almost always turns on with this creature suite, and <strong>Rogue's Passage</strong> sneaks Gishath through for the library-dump trigger. <strong>Secluded Courtyard</strong>, <strong>Unclaimed Territory</strong>, and <strong>Path of Ancestry</strong> are rainbow lands for the tribe, with Path scrying on nearly every cast.
+    </p>
+    <p>
+        <strong>Thunderherd Migration</strong> is Cultivate-tier land ramp that costs only 1 mana if you control a Dinosaur — which is nearly always. Two mana to fetch any basic and put it into play is exceptional efficiency for a tribal ramp spell that fits the theme perfectly.
+    </p>
+
+    <h3>Mana Rocks &amp; Utility Ramp</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Sol Ring.jpg" alt=""><span>Sol Ring</span></div>
+        <div class="card"><img src="images/Arcane Signet.jpg" alt=""><span>Arcane Signet</span></div>
+        <div class="card"><img src="images/Drover of the Mighty.jpg" alt=""><span>Drover of the Mighty</span></div>
+        <div class="card"><img src="images/Otepec Huntmaster.jpg" alt=""><span>Otepec Huntmaster</span></div>
+        <div class="card"><img src="images/Wayward Swordtooth.jpg" alt=""><span>Wayward Swordtooth</span></div>
+    </div>
+
+    <p>
+        <strong>Otepec Huntmaster</strong> is one of the deck's most impactful two-drops. The 1R 1/2 taps for R to help cast Dinosaur spells and grants them haste. The haste effect is game-changing — Etali and Gishath attacking the turn they enter is the primary dream line, and Otepec enables it consistently.
+    </p>
+    <p>
+        <strong>Drover of the Mighty</strong> becomes a 3/3 while you control a Dinosaur and taps for any color of mana. It's effectively always a 3/3 mana dork once the game is rolling, doubling as both ramp and a relevant combat body.
+    </p>
+</section>
+
+<!-- ══════════════════════════════════════
+     CARD DRAW
+══════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Draw &amp; Selection</h2>
+    <p>Dinosaur decks can empty their hand quickly deploying giant threats. Multiple draw engines keep cards flowing, with several that generate explosive multi-card turns when the discover chain is firing.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/The Great Henge.jpg" alt=""><span>The Great Henge</span></div>
+        <div class="card"><img src="images/Garruk%2527s Uprising.jpg" alt=""><span>Garruk's Uprising</span></div>
+        <div class="card"><img src="images/Greater Good.jpg" alt=""><span>Greater Good</span></div>
+        <div class="card"><img src="images/Rishkar%2527s Expertise.jpg" alt=""><span>Rishkar's Expertise</span></div>
+        <div class="card"><img src="images/Return of the Wildspeaker.jpg" alt=""><span>Return of the Wildspeaker</span></div>
+        <div class="card"><img src="images/Runic Armasaur.jpg" alt=""><span>Runic Armasaur</span></div>
+        <div class="card"><img src="images/Ripjaw Raptor.jpg" alt=""><span>Ripjaw Raptor</span></div>
+        <div class="card"><img src="images/Vaultborn Tyrant.jpg" alt=""><span>Vaultborn Tyrant</span></div>
+        <div class="card"><img src="images/Invasion of Ikoria.jpg" alt=""><span>Invasion of Ikoria</span></div>
+    </div>
+
+    <p>
+        <strong>Garruk's Uprising</strong> draws a card when each creature with power 4 or greater enters the battlefield, and gives all your 4+ power creatures trample. Since nearly every Dinosaur in the deck has power 4 or greater, every Dino that enters draws a card. With Pantlaza triggering discover chains, a single chain turn can draw 4–6 cards while also putting multiple Dinos into play.
+    </p>
+    <p>
+        <strong>Greater Good</strong> lets you sacrifice a creature, draw cards equal to its power, and discard 3. A 7-power Dino draws 7 cards — net gain of 4 cards. More importantly, this is an instant-speed response to removal. If a player targets your best Dino with exile removal, sacrifice it to Greater Good first and draw its power worth of cards instead. The creature is gone either way, but you convert it into resources rather than losing it cleanly.
+    </p>
+    <p>
+        <strong>Runic Armasaur</strong> draws a card whenever an opponent activates an ability of a land or creature. At most tables this triggers 3–6 times per turn cycle for free — mana abilities, fetchlands, manlands, planeswalker abilities. A 2-mana 2/5 body that draws 4–8 cards per rotation is absurd value.
+    </p>
+    <p>
+        <strong>Rishkar's Expertise</strong> draws cards equal to the greatest power among your creatures, then lets you cast a free spell with CMC 5 or less from your hand. With a 9-power Zacama in play, draw 9 cards. Even with a 5-power Dinosaur, drawing 5 and casting a free spell is a full-turn refueling sequence.
+    </p>
+
+    <div class="row">
+        <img src="images/Vaultborn Tyrant.jpg" alt="">
+        <div>
+            <h4>Vaultborn Tyrant &nbsp;·&nbsp; 5GG &nbsp;·&nbsp; 6/6 Trample Dinosaur</h4>
+            <p>Whenever this creature or another creature you control with power 4 or greater enters the battlefield, you gain 3 life and draw a card. When this creature dies, if it's not a token, create a token that's a copy of it, except it's an artifact in addition to its other types.</p>
+            <br>
+            <p>
+                This is effectively a Garruk's Uprising on a 6/6 Trample body — and the deck already runs Garruk's Uprising. With both in play, every Dino ETB in the discover chain draws you <em>two cards</em> and gains 3 life. Since almost every Dinosaur in the deck has power 4 or greater, a five-link discover chain draws five cards from Garruk's Uprising and five more from Vaultborn Tyrant simultaneously, while padding your life total by 15. The death trigger creates an artifact copy token of Vaultborn Tyrant, which re-enters the battlefield and triggers Pantlaza's discover ability one more time.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     REMOVAL & PROTECTION
+══════════════════════════════════════ -->
+<section id="removal">
+    <h2>Removal &amp; Protection</h2>
+    <p>Naya has access to some of white's best spot removal and green's premier board protection spells. The deck leans on a mix of targeted removal, board wipes, and instant-speed protection to both answer threats and keep your own board alive.</p>
+
+    <h3>Removal Suite</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Swords to Plowshares.jpg" alt=""><span>Swords to Plowshares</span></div>
+        <div class="card"><img src="images/Fateful Absence.jpg" alt=""><span>Fateful Absence</span></div>
+        <div class="card"><img src="images/Beast Within.jpg" alt=""><span>Beast Within</span></div>
+        <div class="card"><img src="images/Get Lost.jpg" alt=""><span>Get Lost</span></div>
+        <div class="card"><img src="images/Generous Gift.jpg" alt=""><span>Generous Gift</span></div>
+        <div class="card"><img src="images/Blasphemous Act.jpg" alt=""><span>Blasphemous Act</span></div>
+        <div class="card"><img src="images/Wakening Sun%2527s Avatar.jpg" alt=""><span>Wakening Sun's Avatar</span></div>
+        <div class="card"><img src="images/Ondu Inversion.jpg" alt=""><span>Ondu Inversion</span></div>
+        <div class="card"><img src="images/Thrashing Brontodon.jpg" alt=""><span>Thrashing Brontodon</span></div>
+        <div class="card"><img src="images/Fiery Confluence.jpg" alt=""><span>Fiery Confluence</span></div>
+        <div class="card"><img src="images/Savage Order.jpg" alt=""><span>Savage Order</span></div>
+        <div class="card"><img src="images/Trapjaw Tyrant.jpg" alt=""><span>Trapjaw Tyrant</span></div>
+    </div>
+
+    <p>
+        <strong>Swords to Plowshares / Fateful Absence / Get Lost:</strong> White's premier targeted removal. Between these three you can exile creatures, eliminate planeswalkers, and answer any permanent type with clean and efficient interaction. Swords is the best single-target removal spell in Commander. Run all three and never feel bad about it.
+    </p>
+    <p>
+        <strong>Wakening Sun's Avatar</strong> is a one-sided board wipe when cast from your hand: destroy all non-Dinosaur creatures. Your entire Dinosaur board survives while opponents lose everything. Frequently a three-for-one or better in the late game when opponents have rebuilt meaningful boards. Hold it for exactly the right moment.
+    </p>
+    <p>
+        <strong>Ondu Inversion</strong> is a modal double-faced card with zero opportunity cost. It enters play as a land early in the game when you just need mana. In the late game or emergencies, it flips to destroy all nonland permanents — a full reset button that also hits artifacts, enchantments, and planeswalkers that most board wipes miss.
+    </p>
+    <p>
+        <strong>Fiery Confluence</strong> is a modal instant: choose three modes (with repetition allowed) from: deal 2 damage to each creature, deal 2 damage to each player, or deal 1 damage to each artifact. The "2 damage to each creature" mode is also a powerful enrage trigger, pinging every enrage creature you control simultaneously while removing small utility creatures from opponents.
+    </p>
+
+    <h3>Protection Suite</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Heroic Intervention.jpg" alt=""><span>Heroic Intervention</span></div>
+        <div class="card"><img src="images/Semester%2527s End.jpg" alt=""><span>Semester's End</span></div>
+        <div class="card"><img src="images/Akroma%27s Will.jpg" alt=""><span>Akroma's Will</span></div>
+        <div class="card"><img src="images/Lightning Greaves.jpg" alt=""><span>Lightning Greaves</span></div>
+        <div class="card"><img src="images/Temple Altisaur.jpg" alt=""><span>Temple Altisaur</span></div>
+        <div class="card"><img src="images/Don%27t Move.jpg" alt=""><span>Don't Move</span></div>
+        <div class="card"><img src="images/Rhythm of the Wild.jpg" alt=""><span>Rhythm of the Wild</span></div>
+        <div class="card"><img src="images/Carnage Tyrant.jpg" alt=""><span>Carnage Tyrant</span></div>
+    </div>
+
+    <p>
+        <strong>Heroic Intervention</strong> is the single most important protection spell in the deck. Instant speed. Indestructible AND hexproof for your entire board until end of turn. Cast in response to a board wipe and your team survives completely. Cast in response to targeted removal on Pantlaza and the chain keeps going. This is a non-negotiable include and should always be held up when possible.
+    </p>
+    <p>
+        <strong>Semester's End</strong> exiles all your creatures and planeswalkers at instant speed, then returns them to the battlefield under your control at the beginning of the next end step with a +1/+1 counter on each. The counter is a bonus — the primary use is responding to a board wipe by blinking your entire board out of harm's way. Crucially, all your Dinosaurs re-enter the battlefield when they return, triggering Pantlaza's discover ability on every single one. A Semester's End following a board wipe gives you an immediate discover chain with your entire board's worth of Dinos.
+    </p>
+    <p>
+        <strong>Don't Move</strong> (Jurassic Park card): gives all Dinosaurs you control hexproof until end of turn, then each of your Dinosaurs fights a creature an opponent controls. Protection plus removal in a single themed card — hexproof stops your Dinos from being targeted before the fights resolve, making this a clean combat trick that also answers multiple opposing creatures at once.
+    </p>
+</section>
+
+<!-- ══════════════════════════════════════
+     JURASSIC PARK CARDS
+══════════════════════════════════════ -->
+<section id="jurassic">
+    <h2>Jurassic Park Theme Cards</h2>
+    <p>Four dedicated cards from the Jurassic World and Jurassic Park universes give this deck its distinctive flavor. These aren't just thematic window dressing — each is mechanically relevant and pulls its weight in competitive play.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Welcome to.jpg" alt=""><span>Welcome to . . .</span></div>
+        <div class="card"><img src="images/Don%27t Move.jpg" alt=""><span>Don't Move</span></div>
+        <div class="card"><img src="images/Owen Grady Raptor Trainer.jpg" alt=""><span>Owen Grady, Raptor Trainer</span></div>
+        <div class="card"><img src="images/Hunting Velociraptor.jpg" alt=""><span>Hunting Velociraptor</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Welcome to.jpg" alt="">
+        <div>
+            <h4>Welcome to . . .</h4>
+            <p>The iconic Jurassic Park gate. A 5-mana choose-your-adventure card that offers meaningful choices depending on the game state. This is the card that completes the Jurassic Park fantasy — playing it across the table is an experience. Mechanically relevant as a flexible spell that adapts to what you need, and thematically it's the centerpiece of the whole theme. "Welcome... to Jurassic Park."</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Don%27t Move.jpg" alt="">
+        <div>
+            <h4>Don't Move</h4>
+            <p>Gives all Dinosaurs you control hexproof until end of turn, then each of your Dinosaurs fights a creature an opponent controls. The hexproof protects your Dinos before the fights resolve — opponents can't respond with removal to kill your fighters before the fights happen. In practice this removes multiple blockers or threats while your Dinos survive the fights. Thematically perfect: the T-Rex finds you if you don't move, and your Dinos survive to fight.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Owen Grady Raptor Trainer.jpg" alt="">
+        <div>
+            <h4>Owen Grady, Raptor Trainer</h4>
+            <p>Owen trains your smaller Dinos and synergizes with the Velociraptor package. His presence lets you get value from the faster, cheaper Dinos alongside your larger threats. With Hunting Velociraptor on the field, Owen's training abilities become immediately relevant — the raptors do what Owen says. Flavor and mechanics aligned perfectly.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Hunting Velociraptor.jpg" alt="">
+        <div>
+            <h4>Hunting Velociraptor</h4>
+            <p>A fast, aggressive Dinosaur that completes the Jurassic World raptor squad alongside Owen Grady. Raptors in the deck play the role of early aggressive threats that come down before the big Dinos are online — they also trigger Pantlaza's discover ability when they enter, potentially chaining into larger threats earlier than expected. Iconic Jurassic Park creature in both art and function.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     GAME PLAN
+══════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Turns 1–3: Ramp Aggressively</h4>
+            <p>Sol Ring or Arcane Signet on turn 1. Farseek, Nature's Lore, or Thunderherd Migration on turn 2 to fix your three colors. Cultivate, Kodama's Reach, or Skyshroud Claim on turn 3. Goal: reach 7 mana by turn 4 to cast Pantlaza on curve. Drover of the Mighty and Otepec Huntmaster are ideal turn-2 plays — they produce mana immediately and Otepec's haste grant is critical for Etali and Gishath later. Don't skip ramp turns to play Dinos ahead of curve; the discover chain is worth waiting for.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Turns 3–4: Deploy Forerunner of the Empire</h4>
+            <p>Forerunner of the Empire is the most important card to play before Pantlaza. When it enters, search your library for any Dinosaur and put it on top — use this to set up the first link in your discover chain. Tutor Marauding Raptor if you want cost reduction and automatic enrage pings on every subsequent ETB. Tutor Ripjaw Raptor if you need card draw. Tutor Regisaur Alpha if you want haste for your first big attacker. From this point on, every Dino that enters also pings all creatures for 1 — the enrage engine is live.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Turns 4–5: Cast Pantlaza, Start the Chain</h4>
+            <p>Pantlaza costs 4RGW and enters as a 5/4 — his own ETB triggers discover 5, immediately digging for a Dino with CMC 5 or less. Equip Lightning Greaves the moment he enters: free equip, he gets shroud and haste, and opponents can't target him before you untap. The discover 5 will usually hit Marauding Raptor (3), Regisaur Alpha (5), or Ripjaw Raptor (4), each of which enters and triggers Pantlaza again. The chain is self-sustaining as long as you keep hitting Dinos.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>The Discover Chain: Let It Run</h4>
+            <p>Each Dino that enters discovers equal to its power. The chain sustains when the discovered card is another Dino — it enters, triggers Pantlaza, discovers again. A 7-power Dino discovers 7, hitting Gishath (7 CMC) or Etali (7 CMC) for free. Gishath attacks immediately with haste via Regisaur Alpha, dealing combat damage and dumping more Dinos from your library directly onto the battlefield — each one triggering Pantlaza again. If Garruk's Uprising is in play, every link in the chain also draws you a card. The chain breaks only when you hit a land or a spell you can't afford to cast. Keep the Dino density in your deck high to sustain chains deep into the game.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">5</div>
+        <div>
+            <h4>Close the Game</h4>
+            <p>The deck has three distinct closing lines. <strong>Combat:</strong> Gishath attacking an open player dumps 3–5 Dinos from your library into play in one swing, each triggering Pantlaza. Etali plus haste casts three free spells from opponents' libraries. Zetalpa flies over with double strike and indestructible. <strong>Enrage combo:</strong> Forerunner + Polyraptor with any 1-damage source — Marauding Raptor on ETB, Blasphemous Act, or Fiery Confluence — generates infinite tokens for a one-swing kill. <strong>Value overwhelm:</strong> Zacama enters, untaps all your lands, and repeatedly destroys artifacts, enchantments, and creatures turn after turn until the table runs out of answers. Sneak Attack lets you put any titan from hand directly into play with haste for just {R} when you want to bypass casting costs entirely.</p>
+        </div>
+    </div>
+
+    <h3>Forerunner of the Empire — Priority Targets</h3>
+    <p style="margin-bottom:12px;">Forerunner is the deck's only dedicated tutor — it finds any Dinosaur and puts it on top of your library. Invasion of Ikoria can find any non-Human creature (including non-Dino creatures like Runic Armasaur or Drover of the Mighty) if you need something outside the Dino package. Everything else you draw naturally or chain into via discover.</p>
+    <ol style="padding-left:22px;margin:12px 0;line-height:2.2">
+        <li><strong>Marauding Raptor</strong> — your default first tutor target; reduces all Dino costs by 2 and auto-pings every Dino on ETB to trigger enrage immediately</li>
+        <li><strong>Polyraptor</strong> — when Forerunner is already in play and you have a damage source; tutoring Polyraptor with Forerunner live is the infinite combo</li>
+        <li><strong>Regisaur Alpha</strong> — when Etali or Gishath is in hand and you need them to attack the turn they enter</li>
+        <li><strong>Ripjaw Raptor</strong> — when your hand is empty and you need to draw into more action</li>
+        <li><strong>Ranging Raptors</strong> — when you're stuck on mana or missing a color; every ping fetches a land</li>
+        <li><strong>Carnage Tyrant</strong> — when facing heavy blue/removal tables; hexproof and uncounterable protects it from everything</li>
+        <li><strong>Wakening Sun's Avatar</strong> — when opponents have rebuilt wide boards after a wipe; cast from hand to clear all non-Dinos</li>
+    </ol>
+
+    <h3>Key Combos</h3>
+    <div class="box">
+        <ul style="padding-left:20px;line-height:2.1">
+            <li><strong>Forerunner of the Empire + Polyraptor + any damage source</strong> — infinite Polyraptor tokens; game-ending</li>
+            <li><strong>Blasphemous Act + Heroic Intervention</strong> — 13 damage triggers all enrage abilities while your Dinos survive completely</li>
+            <li><strong>Pantlaza + Garruk's Uprising</strong> — every Dino in the discover chain draws a card on ETB; a 5-Dino chain draws 5 cards</li>
+            <li><strong>Semester's End in response to a board wipe</strong> — blink your entire board to safety, then every Dino re-enters at end of turn triggering Pantlaza discovers on all of them</li>
+            <li><strong>Gishath combat damage + Pantlaza in play</strong> — free Dinos from library equal to damage dealt, each one triggering discover; one Gishath hit can put 10+ Dinos into play</li>
+            <li><strong>Marauding Raptor + Bellowing Aegisaur</strong> — every Dino ETB pings for 2 via Raptor, Aegisaur enrages and puts a +1/+1 counter on every other creature; your board grows with each cast</li>
+            <li><strong>Etali + Otepec Huntmaster</strong> — haste Etali attacks the turn it enters, casting three opponents' top cards for free</li>
+            <li><strong>Greater Good + any titan</strong> — sacrifice a Dino in response to removal, draw cards equal to its power; a dying Gishath draws 7</li>
+            <li><strong>Roaming Throne (set to Dinosaur) + Pantlaza</strong> — every Dino ETB triggers Pantlaza twice; a 5-link chain becomes a 10-link chain; with Ghalta dumping the hand the entire board can fill in one turn</li>
+            <li><strong>Atla Palani + Forerunner of the Empire + Eggs</strong> — Forerunner's 1-damage ping kills Eggs (0/1 tokens) the instant a Dino enters; each dead Egg cheats a creature from the library onto the battlefield, chaining directly into more Pantlaza discover triggers</li>
+            <li><strong>Ghalta, Stampede Tyrant + hand full of titans</strong> — ETB dumps Gishath, Etali, Zacama from hand onto the battlefield for free; each triggers Pantlaza; with Roaming Throne each of those triggers fires twice</li>
+            <li><strong>Vaultborn Tyrant + Garruk's Uprising</strong> — both in play means every 4+ power creature ETB draws two cards and gains 3 life; a full discover chain draws 10+ cards in a single turn</li>
+        </ul>
+    </div>
+</section>
+
+</div><!-- /wrap -->
+
+<footer>
+    <strong>Pantlaza, Sun-Favored</strong> — Naya Dinosaur Commander Primer
+    <br><br>
+    <span>Card images via Scryfall API &nbsp;·&nbsp; Magic: The Gathering is property of Wizards of the Coast &nbsp;·&nbsp; Jurassic World and Jurassic Park are trademarks of Universal City Studios LLC</span>
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>

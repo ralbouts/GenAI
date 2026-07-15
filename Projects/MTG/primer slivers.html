@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sliver Gravemother — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:        #0d0d0f;
+            --bg2:       #141420;
+            --bg3:       #1a1a2e;
+            --gold:      #c9a227;
+            --gold2:     #e8c547;
+            --text:      #e0ddd8;
+            --muted:     #888;
+            --border:    #2a2a40;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(160deg, #0d0010 0%, #001010 50%, #0d0d0f 100%);
+            border-bottom: 3px solid var(--gold);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(201,162,39,.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(201,162,39,.45);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub {
+            color: var(--muted);
+            letter-spacing: 3px;
+            font-size: .95em;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 50px rgba(201,162,39,.35);
+            position: relative;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--gold); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--gold2); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-size:1.8em; color:var(--gold); letter-spacing:2px;
+            margin-bottom:18px;
+            display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--gold),transparent); }
+        h3 { color:var(--gold2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* ── STAT BOXES ── */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n  { font-size:2.4em; color:var(--gold); font-weight:bold; }
+        .stat .lbl{ font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* ── CARD GRID ── */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* ── CARD ROW (image + text) ── */
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--gold2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        /* ── CALLOUT BOXES ── */
+        .box { background:var(--bg2); border-left:4px solid var(--gold); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#4a90d9; }
+        .box.warn { border-left-color:#ef4444; }
+
+        /* ── STEPS ── */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--gold); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--gold2); margin-bottom:4px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--bg3); border-top:3px solid var(--gold);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--gold); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+    
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--gold);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-w">W</span>
+        <span class="pip pip-u">U</span>
+        <span class="pip pip-b">B</span>
+        <span class="pip pip-r">R</span>
+        <span class="pip pip-g">G</span>
+    </div>
+    <h1>SLIVER GRAVEMOTHER</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; 5-COLOR SLIVERS</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 03-07-2026</div>
+    <div style="color:var(--gold);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">AGGRO TRIBAL &nbsp;·&nbsp; TIMMY / JOHNNY</div>
+    <img src="images/Sliver Gravemother.jpg" alt="Sliver Gravemother">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#legends">Sliver Legends</a></li>
+        <li><a href="#mana">Mana Package</a></li>
+        <li><a href="#protection">Protection</a></li>
+        <li><a href="#evasion">Evasion &amp; Combat</a></li>
+        <li><a href="#draw">Card Draw</a></li>
+        <li><a href="#removal">Removal</a></li>
+        <li><a href="#recursion">Recursion</a></li>
+        <li><a href="#support">Support Cards</a></li>
+        <li><a href="#combos">Infinite Combos</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════
+     OVERVIEW
+══════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+    <p>
+        This is a 5-color Sliver tribal Commander deck headlined by <strong>Sliver Gravemother</strong>. The strategy is as old as Slivers themselves — flood the board with creatures that each make every other creature better — but the Gravemother adds a powerful new angle: <em>graveyard recursion</em>. Every Sliver that dies can come back as an encore copy for one last, devastating attack.
+    </p>
+    <p>
+        Having access to all five colors means running the full historical catalogue of powerful Slivers alongside every legendary Sliver ever printed. The deck plays like a mid-range tribal deck that accelerates into an aggressive finisher, with enough resilience to recover from board wipes and enough inevitability to close out long games.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">5</div><div class="lbl">COLORS</div></div>
+        <div class="stat"><div class="n">~34</div><div class="lbl">SLIVERS</div></div>
+        <div class="stat"><div class="n">37</div><div class="lbl">LANDS</div></div>
+    </div>
+
+    <div class="box">
+        <strong>Threat Assessment:</strong> At any table, Sliver decks are identified as dangerous early. Mulligan for a hand with mana fixing. Play your protection Slivers (Crystalline, Diffusion) before the haymakers (Sliver Legion) to buy time and avoid drawing disproportionate removal.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE COMMANDER
+══════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Sliver Gravemother.jpg" alt="Sliver Gravemother">
+        <div>
+            <h4>Sliver Gravemother &nbsp;·&nbsp; WUBRG &nbsp;·&nbsp; 7/7 Legendary Sliver</h4>
+            <p>
+                Sliver Gravemother grants all Slivers <strong>encore</strong>: exile a Sliver from your graveyard, pay its mana cost, and create a token copy of it attacking each opponent until end of turn. Those tokens are also Slivers, meaning they inherit every keyword and buff your board provides at that moment.
+            </p>
+            <br>
+            <p>
+                In practice, the encore ability turns every combat into a value engine. Slivers that traded in combat or fell to removal don't stay dead — they become a wave of attackers that trigger every combat-damage ability (Synapse, Thorncaster, Leeching, Virulent) one more time against every opponent simultaneously.
+            </p>
+            <br>
+            <p>
+                Gravemother herself is a respectable 7/7 for WUBRG. She doesn't need to attack to generate value, but she does hit hard if she gets through.
+            </p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong>Key Combo — Sundial of the Infinite:</strong> Encore tokens are sacrificed "at the beginning of the next end step." Activate Sundial of the Infinite in response to that sacrifice trigger to end the turn and skip it. The tokens survive indefinitely.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SLIVER LEGENDS
+══════════════════════════════════════ -->
+<section id="legends">
+    <h2>The Sliver Legends</h2>
+    <p>Five legendary Slivers, each a potential win condition. Getting the right one down at the right moment often decides the game.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Sliver Hivelord.jpg" alt=""><span>Sliver Hivelord</span></div>
+        <div class="card"><img src="images/Sliver Legion.jpg" alt=""><span>Sliver Legion</span></div>
+        <div class="card"><img src="images/Sliver Overlord.jpg" alt=""><span>Sliver Overlord</span></div>
+        <div class="card"><img src="images/Sliver Queen.jpg" alt=""><span>Sliver Queen</span></div>
+        <div class="card"><img src="images/The First Sliver.jpg" alt=""><span>The First Sliver</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sliver Hivelord.jpg" alt="">
+        <div><h4>Sliver Hivelord</h4><p>Gives all Slivers <strong>indestructible</strong>. The single most important legend to protect. Once this is in play, Wrath of God and most board wipes simply don't work. Tutor for this first when you smell a sweeper coming.</p></div>
+    </div>
+    <div class="row">
+        <img src="images/Sliver Legion.jpg" alt="">
+        <div><h4>Sliver Legion</h4><p>Each Sliver gets +1/+1 for every other Sliver you control. With 10 Slivers out, each has +9/+9. Combined with double strike from Bonescythe or Shared Animosity, this is frequently a one-swing kill against the whole table.</p></div>
+    </div>
+    <div class="row">
+        <img src="images/Sliver Overlord.jpg" alt="">
+        <div><h4>Sliver Overlord</h4><p>Two activated abilities: tutor any Sliver to hand for 3, or steal any Sliver for 3. The tutor is the engine — it converts mana into any answer you need. The steal is a political tool and a hard counter against anyone else running Slivers.</p></div>
+    </div>
+    <div class="row">
+        <img src="images/Sliver Queen.jpg" alt="">
+        <div><h4>Sliver Queen</h4><p>Creates a 1/1 Sliver token for 2 mana. A mana sink that scales infinitely. With Gemhide or Manaweft Sliver, your token army taps for mana to fund more tokens — a soft combo loop. Each token also benefits from all your board buffs.</p></div>
+    </div>
+    <div class="row">
+        <img src="images/The First Sliver.jpg" alt="">
+        <div><h4>The First Sliver</h4><p>Gives all Slivers <strong>cascade</strong>. Casting any Sliver chains into another for free. With cost reducers like Urza's Incubator in play, a single Sliver spell can cascade into multiple additional Slivers, burying opponents in card advantage in a single turn.</p></div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     MANA PACKAGE
+══════════════════════════════════════ -->
+<section id="mana">
+    <h2>Mana Package</h2>
+    <p>Five-color Commander demands robust fixing. This deck attacks the problem from three angles: Sliver-based mana, artifact rocks, and land ramp.</p>
+
+    <h3>Mana Slivers</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Gemhide Sliver.jpg" alt=""><span>Gemhide Sliver</span></div>
+        <div class="card"><img src="images/Manaweft Sliver.jpg" alt=""><span>Manaweft Sliver</span></div>
+        <div class="card"><img src="images/Basal Sliver.jpg" alt=""><span>Basal Sliver</span></div>
+    </div>
+    <p>
+        <strong>Gemhide</strong> and <strong>Manaweft</strong> are functional reprints — both let every Sliver tap for any color. With either in play, your board becomes a mana engine. A wide board with these makes casting Sliver Gravemother from the command zone trivial. <strong>Basal Sliver</strong> sacrifices Slivers for 2 colorless burst mana — useful to power out a legend ahead of curve.
+    </p>
+
+    <h3>Ramp Spells</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Cultivate.jpg" alt=""><span>Cultivate</span></div>
+        <div class="card"><img src="images/Farseek.jpg" alt=""><span>Farseek</span></div>
+        <div class="card"><img src="images/Three Visits.jpg" alt=""><span>Three Visits</span></div>
+        <div class="card"><img src="images/Elven Chorus.jpg" alt=""><span>Elven Chorus</span></div>
+    </div>
+    <p>Standard Commander ramp suite. <strong>Farseek</strong> fetches any non-basic dual — with the Triome package, it finds any color combination you need. <strong>Elven Chorus</strong> lets creatures tap to put land cards onto the battlefield — your mana Slivers become dual-purpose land accelerants.</p>
+
+    <h3>Mana Rocks &amp; Tribal Reducers</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Sol Ring.jpg" alt=""><span>Sol Ring</span></div>
+        <div class="card"><img src="images/Arcane Signet.jpg" alt=""><span>Arcane Signet</span></div>
+        <div class="card"><img src="images/Fellwar Stone.jpg" alt=""><span>Fellwar Stone</span></div>
+        <div class="card"><img src="images/Pillar of Origins.jpg" alt=""><span>Pillar of Origins</span></div>
+        <div class="card"><img src="images/Herald%2527s Horn.jpg" alt=""><span>Herald's Horn</span></div>
+        <div class="card"><img src="images/Urza%2527s Incubator.jpg" alt=""><span>Urza's Incubator</span></div>
+    </div>
+    <p><strong>Pillar of Origins</strong> produces any color specifically for Slivers. <strong>Herald's Horn</strong> reduces Sliver costs by 1 and mills the top card each turn to draw Slivers. <strong>Urza's Incubator</strong> reduces Sliver costs by 2 — one of the best cards in any tribal deck.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     PROTECTION
+══════════════════════════════════════ -->
+<section id="protection">
+    <h2>Protection Package</h2>
+    <p>Slivers are a known threat. Opponents will target them immediately. These cards keep your board alive.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Crystalline Sliver.jpg" alt=""><span>Crystalline Sliver</span></div>
+        <div class="card"><img src="images/Diffusion Sliver.jpg" alt=""><span>Diffusion Sliver</span></div>
+        <div class="card"><img src="images/Hibernation Sliver.jpg" alt=""><span>Hibernation Sliver</span></div>
+        <div class="card"><img src="images/Crypt Sliver.jpg" alt=""><span>Crypt Sliver</span></div>
+        <div class="card"><img src="images/Quick Sliver.jpg" alt=""><span>Quick Sliver</span></div>
+    </div>
+
+    <div class="box warn">
+        <strong>Crystalline Sliver — Beware:</strong> Shroud for all Slivers means <em>you</em> can't target your own either. This blocks Sliver Overlord's control ability and prevents any targeting spells on your own board. Lead with Diffusion Sliver when possible; save Crystalline for tables that are removal-heavy.
+    </div>
+
+    <p><strong>Diffusion Sliver</strong> is usually the better protection piece — opponents pay 2 extra for each spell targeting your Slivers, which is often prohibitive, without the self-targeting penalty.</p>
+    <p><strong>Hibernation Sliver</strong> is an emergency escape: pay 2 life to bounce any Sliver back to hand. Use it to save key pieces from exile or targeted removal that gets through Diffusion.</p>
+    <p><strong>Crypt Sliver</strong> gives regeneration to the team — tap a Sliver to regenerate another. Soft protection against non-exile destroy effects.</p>
+    <p><strong>Quick Sliver</strong> gives flash to all Slivers. Develop your board at instant speed to dodge sorcery-speed interaction and hold up countermagic open.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     EVASION & COMBAT
+══════════════════════════════════════ -->
+<section id="evasion">
+    <h2>Evasion &amp; Combat</h2>
+    <p>A 30/30 can still be chump-blocked. This deck has multiple angles to push damage through.</p>
+
+    <h3>Evasion Slivers</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Galerider Sliver.jpg" alt=""><span>Galerider Sliver</span></div>
+        <div class="card"><img src="images/Cloudshredder Sliver.jpg" alt=""><span>Cloudshredder Sliver</span></div>
+        <div class="card"><img src="images/Shifting Sliver.jpg" alt=""><span>Shifting Sliver</span></div>
+        <div class="card"><img src="images/Blur Sliver.jpg" alt=""><span>Blur Sliver</span></div>
+        <div class="card"><img src="images/Taunting Sliver.jpg" alt=""><span>Taunting Sliver</span></div>
+    </div>
+    <p><strong>Galerider Sliver</strong> costs just 1 mana and gives the entire team flying — almost always the right turn-one play. <strong>Shifting Sliver</strong> makes all Slivers unable to be blocked except by other Slivers, which in most games means the whole team is unblockable. <strong>Cloudshredder</strong> adds haste on top of flying, letting new Slivers attack immediately.</p>
+
+    <h3>Combat Damage Amplifiers</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Bonescythe Sliver.jpg" alt=""><span>Bonescythe Sliver</span></div>
+        <div class="card"><img src="images/Sinew Sliver.jpg" alt=""><span>Sinew Sliver</span></div>
+        <div class="card"><img src="images/Chronicle of Victory.jpg" alt=""><span>Chronicle of Victory</span></div>
+        <div class="card"><img src="images/Sentinel Sliver.jpg" alt=""><span>Sentinel Sliver</span></div>
+        <div class="card"><img src="images/Thorncaster Sliver.jpg" alt=""><span>Thorncaster Sliver</span></div>
+        <div class="card"><img src="images/Leeching Sliver.jpg" alt=""><span>Leeching Sliver</span></div>
+        <div class="card"><img src="images/Syphon Sliver.jpg" alt=""><span>Syphon Sliver</span></div>
+        <div class="card"><img src="images/Virulent Sliver.jpg" alt=""><span>Virulent Sliver</span></div>
+        <div class="card"><img src="images/Toxin Sliver.jpg" alt=""><span>Toxin Sliver</span></div>
+        <div class="card"><img src="images/Venom Sliver.jpg" alt=""><span>Venom Sliver</span></div>
+        <div class="card"><img src="images/Spiteful Sliver.jpg" alt=""><span>Spiteful Sliver</span></div>
+        <div class="card"><img src="images/Shared Animosity.jpg" alt=""><span>Shared Animosity</span></div>
+    </div>
+
+    <p><strong>Bonescythe Sliver</strong> gives double strike — the single biggest power multiplier alongside Sliver Legion. With 10 Slivers out, each is at minimum a +10/+10 double striker.</p>
+    <p><strong>Thorncaster Sliver</strong> pings each opponent for 1 whenever a Sliver attacks. With 12 Slivers attacking three opponents, that's 36 damage before blocks.</p>
+    <p><strong>Virulent Sliver</strong> gives Poisonous 1 — each Sliver that connects gives a poison counter. With Shifting Sliver making the team unblockable, 10 Slivers connecting is a 10-counter kill with no combat damage needed.</p>
+    <p><strong>Shared Animosity</strong> gives each attacking creature +1/+0 for each other attacking creature of the same type. Functionally a second Sliver Legion for one turn during your attack.</p>
+    <p><strong>Toxin and Venom Slivers</strong> give deathtouch — when combined with first strike from Chronicle of Victory or double strike from Bonescythe, your team kills everything it touches before the other creature can deal damage back.</p>
+    <p><strong>Chronicle of Victory</strong> (naming Sliver) is the deck's combat overdrive: the whole hive gets +2/+2, first strike, and trample — including Gravemother's encore token copies. First strike plus deathtouch wins every block; trample plus deathtouch assigns just 1 damage per blocker and sends the rest at the player.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     CARD DRAW
+══════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Draw &amp; Hand Refill</h2>
+    <p>Flooding the board risks running dry. Multiple draw engines keep the hand stocked.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Kindred Discovery.jpg" alt=""><span>Kindred Discovery</span></div>
+        <div class="card"><img src="images/Synapse Sliver.jpg" alt=""><span>Synapse Sliver</span></div>
+        <div class="card"><img src="images/Opaline Sliver.jpg" alt=""><span>Opaline Sliver</span></div>
+        <div class="card"><img src="images/Distant Melody.jpg" alt=""><span>Distant Melody</span></div>
+        <div class="card"><img src="images/Regal Sliver.jpg" alt=""><span>Regal Sliver</span></div>
+        <div class="card"><img src="images/Chronicle of Victory.jpg" alt=""><span>Chronicle of Victory</span></div>
+        <div class="card"><img src="images/Vanquisher%2527s Banner.jpg" alt=""><span>Vanquisher's Banner</span></div>
+        <div class="card"><img src="images/Herald%2527s Horn.jpg" alt=""><span>Herald's Horn</span></div>
+        <div class="card"><img src="images/Homing Sliver.jpg" alt=""><span>Homing Sliver</span></div>
+    </div>
+
+    <p><strong>Kindred Discovery</strong> draws a card each time a Sliver enters the battlefield or attacks. This is obscene with Kindred Summons or Sliver Queen — expect to draw 10+ cards in a single turn. Name Sliver when this resolves.</p>
+    <p><strong>Synapse Sliver</strong> draws whenever a Sliver deals combat damage to a player. With Galerider Sliver, your whole flying team draws cards. This is persistent, repeatable draw over multiple turns.</p>
+    <p><strong>Distant Melody</strong> draws cards equal to the number of Slivers you control for just 4 mana. With a modest board of 8 Slivers, this draws 8. Cast after combat when your board is at its widest.</p>
+    <p><strong>Homing Sliver</strong> gives all Slivers "Cycling 3 — search your library for a Sliver." This is a repeatable toolbox tutor that lets you find your answer at instant speed during opponents' turns.</p>
+    <p><strong>Regal Sliver</strong> makes you the Monarch, drawing an extra card each turn. A flying Sliver army makes it very easy to defend the crown once you have it.</p>
+    <p><strong>Chronicle of Victory</strong> (naming Sliver) is Vanquisher's Banner's bigger sibling: a card for every Sliver spell you cast, stapled to a +2/+2 anthem with first strike and trample. All-generic {6}, so every land in the deck pays for it. Note the draw only triggers on <em>cast</em> — encore token copies don't draw, but they do get the anthem.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     REMOVAL
+══════════════════════════════════════ -->
+<section id="removal">
+    <h2>Removal &amp; Interaction</h2>
+
+    <div class="grid">
+        <div class="card"><img src="images/Necrotic Sliver.jpg" alt=""><span>Necrotic Sliver</span></div>
+        <div class="card"><img src="images/Harmonic Sliver.jpg" alt=""><span>Harmonic Sliver</span></div>
+        <div class="card"><img src="images/Constricting Sliver.jpg" alt=""><span>Constricting Sliver</span></div>
+        <div class="card"><img src="images/Harsh Mercy.jpg" alt=""><span>Harsh Mercy</span></div>
+        <div class="card"><img src="images/Raise the Palisade.jpg" alt=""><span>Raise the Palisade</span></div>
+    </div>
+
+    <p><strong>Necrotic Sliver</strong> is <em>Vindicate</em> on a stick: pay 3 and sacrifice any Sliver to destroy any permanent. Repeatable universal removal as long as you have Slivers and mana. Pairs with Sliver Queen tokens as the sacrifice fodder.</p>
+    <p><strong>Harmonic Sliver</strong> destroys an artifact or enchantment whenever <em>any</em> Sliver enters. Note: this trigger is mandatory — it can hit your own pieces. Play around it by entering Slivers when you have valid targets you want gone. With Maskwood Nexus, every creature that enters triggers this.</p>
+    <p><strong>Constricting Sliver</strong> exiles a creature when any Sliver ETBs. Each subsequent Sliver you cast can exile another creature — mass exile spread over several turns.</p>
+    <p><strong>Harsh Mercy</strong> destroys all creatures that don't share a type with another creature you control. Name "Sliver" to wipe the table while your board survives intact. Effectively a one-sided Wrath for this deck.</p>
+    <p><strong>Raise the Palisade</strong> returns all non-Sliver creatures to their owners' hands — clearing every opponent's board while leaving yours untouched. The 6-mana cost is steep but the effect is backbreaking.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     RECURSION
+══════════════════════════════════════ -->
+<section id="recursion">
+    <h2>Recursion Package</h2>
+    <p>Board wipes happen. This is how you come back.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Patriarch%2527s Bidding.jpg" alt=""><span>Patriarch's Bidding</span></div>
+        <div class="card"><img src="images/Dregscape Sliver.jpg" alt=""><span>Dregscape Sliver</span></div>
+        <div class="card"><img src="images/Return from Extinction.jpg" alt=""><span>Return from Extinction</span></div>
+    </div>
+
+    <p><strong>Patriarch's Bidding</strong> is the premier tribal recursion spell. Name Sliver, and every Sliver in every graveyard returns to the battlefield — including opponents' graveyards, but their Sliver count is almost certainly zero. After a board wipe, this refills the table with your entire dead army. It frequently wins the game on the spot.</p>
+    <p><strong>Dregscape Sliver</strong> gives all Slivers unearth equal to their mana cost. Exile a Sliver from your graveyard for one final turn — it ETBs with all its abilities, attacks, and triggers encore if Gravemother is out. The unearth copies die at end of turn but generate full value first.</p>
+    <p><strong>Return from Extinction</strong> returns two Slivers from your graveyard to hand for 2 mana. Excellent efficiency for recovering two key pieces after a targeted kill or partial wipe.</p>
+
+    <div class="box">
+        <strong>Gravemother as Recursion:</strong> Don't overlook that Sliver Gravemother's encore is itself a recursion tool. After a wipe, your graveyard becomes a second hand. Encore Sliver Legion for a massive one-turn swing, encore Kindred Discovery for a full refill, encore Sliver Hivelord for protection next turn.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SUPPORT CARDS
+══════════════════════════════════════ -->
+<section id="support">
+    <h2>Notable Support Cards</h2>
+
+    <div class="grid">
+        <div class="card"><img src="images/Maskwood Nexus.jpg" alt=""><span>Maskwood Nexus</span></div>
+        <div class="card"><img src="images/Titan of Littjara.jpg" alt=""><span>Titan of Littjara</span></div>
+        <div class="card"><img src="images/Kindred Summons.jpg" alt=""><span>Kindred Summons</span></div>
+        <div class="card"><img src="images/Convergence of Dominion.jpg" alt=""><span>Convergence of Dominion</span></div>
+        <div class="card"><img src="images/Sundial of the Infinite.jpg" alt=""><span>Sundial of the Infinite</span></div>
+        <div class="card"><img src="images/The World Tree.jpg" alt=""><span>The World Tree</span></div>
+        <div class="card"><img src="images/Brood Sliver.jpg" alt=""><span>Brood Sliver</span></div>
+        <div class="card"><img src="images/Hatchery Sliver.jpg" alt=""><span>Hatchery Sliver</span></div>
+        <div class="card"><img src="images/Lazotep Sliver.jpg" alt=""><span>Lazotep Sliver</span></div>
+    </div>
+
+    <p><strong>Maskwood Nexus</strong> makes all creatures every creature type, including Sliver. This turns Kindred Discovery into a general draw engine, makes Harsh Mercy clear everything, makes Kindred Summons double the board from nowhere, and makes Harmonic Sliver trigger off any creature entering. One of the highest-ceiling cards in the deck.</p>
+    <p><strong>Kindred Summons</strong> puts X Slivers from your library onto the battlefield, where X is the number you already control. With 6 Slivers out, cast this to instantly have 12. Can win the game outright when followed by Sliver Legion.</p>
+    <p><strong>Convergence of Dominion</strong> tutors a Sliver from your library and gives it a perpetual cost reduction. Fetch the situationally correct legend and put it into your hand pre-reduced for next turn.</p>
+    <p><strong>Sundial of the Infinite</strong> ends the current turn. Primary use: activate in response to the "sacrifice encore tokens" end-step trigger to keep your token army permanently (see <a href="#commander" style="color:var(--gold)">Commander</a> section).</p>
+    <p><strong>Brood Sliver</strong> creates a 1/1 Sliver token whenever a Sliver deals combat damage to a player. Synergizes strongly with Synapse Sliver — each combat damage trigger draws a card AND creates a token.</p>
+    <p><strong>Hatchery Sliver</strong> gives all Slivers replicate — pay the mana cost when casting a Sliver to copy it. Cast Sliver Queen and replicate it twice to put three copies into play at once.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     INFINITE COMBOS
+══════════════════════════════════════ -->
+<section id="combos">
+    <h2>Infinite Combos</h2>
+
+    <p>Commander Spellbook confirms <strong>2 fully assembled infinite combos</strong> in this deck. Both involve cards already in the deck for independent value — they assemble opportunistically rather than being tutored for as a primary line.</p>
+
+    <div class="row">
+        <img src="images/The World Tree.jpg" alt="The World Tree">
+        <div>
+            <h4>The World Tree + Maskwood Nexus &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · puts entire creature library onto battlefield</span></h4>
+            <p>Maskwood Nexus makes all creatures every creature type — including God. The World Tree has an activated ability: pay {G}{W}{U}{B}{R} and tap six lands, then you may search your library for any number of God cards and put them onto the battlefield. With Maskwood Nexus in play, <em>every creature card in your library</em> is a God. Activating The World Tree deploys your entire creature library onto the battlefield simultaneously — every Sliver, every legend, every support creature enters at once. With Pantlaza... wait, this is Slivers. With Kindred Discovery naming Sliver, every creature entering draws a card. With Sliver Legion on board, each of those creatures entering makes the team dramatically larger. This is the deck's highest-ceiling single activation: total library deployment in one tap.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sliver Queen.jpg" alt="Sliver Queen">
+        <div>
+            <h4>Sliver Queen + Basal Sliver &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · infinite tokens + ETB triggers</span></h4>
+            <p>Sliver Queen creates a 1/1 Sliver token for {2}. Basal Sliver lets you sacrifice any Sliver for {B}{B}. With two or more mana-producing Slivers (Gemhide, Manaweft, or any combination generating 2+ mana per Sliver tap), the loop is: sacrifice a Sliver to Basal for {B}{B}, use that mana plus other Slivers' mana to pay {2} for a new token from Sliver Queen. Net mana is neutral or positive depending on how many mana Slivers are in play. With Gemhide or Manaweft on board alongside Queen and Basal, you generate infinite 1/1 Sliver tokens with infinite ETB triggers and infinite death triggers. Each token entering triggers Kindred Discovery (draw a card), Brood Sliver (create another token on damage), Thorncaster Sliver (ping each opponent), and Constricting Sliver (exile a creature). This is the deck's primary infinite combo outside of combat.</p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong>Sliver Queen + Basal + Kindred Discovery:</strong> With Kindred Discovery naming Sliver in play, each token from the Queen draws a card. Combined with Gemhide or Manaweft tapping for mana, each token also funds the next. The loop draws your entire library while generating infinite tokens — find Sliver Legion, Shifting Sliver, or any other win condition, then attack for infinite damage with an unblockable flying double-strike army.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     GAME PLAN
+══════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Turns 1–2: Fix Mana, Establish Presence</h4>
+            <p>The ideal opener has a fetchland or dual land plus a 1-drop like Galerider Sliver. Prioritize casting Gemhide or Manaweft Sliver to solve your 5-color fixing problem. Sol Ring into Arcane Signet covers your rock package. Don't overextend into removal — play two or three Slivers and see how opponents react.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Turns 3–4: Build the Engine</h4>
+            <p>Play your protection pieces (Diffusion, Hibernation) before your power pieces. Homing Sliver gives you instant-speed access to any answer. By turn 4, aim for 4–6 Slivers and one of the tribal support artifacts (Herald's Horn, Urza's Incubator). Cast Kindred Discovery if available — the draw engine accelerates everything.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Turns 4–6: Land Your Legend</h4>
+            <p>This is when you drop a Sliver legend. <strong>Sliver Hivelord</strong> if the table is removal-heavy. <strong>Sliver Legion</strong> if you're ready to attack for lethal. <strong>Sliver Overlord</strong> to tutor into whichever legend you're missing. The First Sliver if you want to cascade into victory.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Turn 6+: Win Through Combat</h4>
+            <p>Attack with everything. Galerider flies over, Shifting makes the team unblockable. With Sliver Legion and Bonescythe, each Sliver deals double its absurd power in damage. Target the most threatening player first to reduce political pressure. Encore Slivers from the graveyard add damage to every player simultaneously.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="step-num">5</div>
+        <div>
+            <h4>Recovery After a Board Wipe</h4>
+            <p>Patriarch's Bidding is your panic button — hold it until after a wipe for maximum impact. Dregscape Sliver unearths your most impactful pieces for one last turn. Return from Extinction recovers two key pieces. Sliver Overlord tutors through the command zone even if the rest of the board is gone.</p>
+        </div>
+    </div>
+
+    <h3>Tutoring Priority (Sliver Overlord / Homing Sliver)</h3>
+    <ol style="padding-left:22px;margin:12px 0;line-height:2.2">
+        <li><strong>Sliver Hivelord</strong> — when opponents signal a board wipe</li>
+        <li><strong>Gemhide / Manaweft Sliver</strong> — when you lack mana fixing</li>
+        <li><strong>Diffusion / Crystalline Sliver</strong> — when targeted removal is hurting you</li>
+        <li><strong>Shifting Sliver</strong> — when a wide board is getting chump-blocked</li>
+        <li><strong>Sliver Legion</strong> — when you have 6+ Slivers and can attack for lethal</li>
+        <li><strong>Kindred Discovery</strong> — when you need to refuel</li>
+    </ol>
+
+    <h3>Key Synergy Combos</h3>
+    <div class="box">
+        <ul style="padding-left:20px;line-height:2.1">
+            <li><strong>Gravemother + Sundial of the Infinite</strong> — encore tokens become permanent</li>
+            <li><strong>Sliver Legion + Bonescythe + Galerider</strong> — flying double-strike army, usually lethal in one swing</li>
+            <li><strong>Gemhide/Manaweft + Sliver Queen</strong> — mana slivers tap to fund infinite token generation</li>
+            <li><strong>Kindred Summons + 6 Slivers</strong> — instantly double or more your board</li>
+            <li><strong>Patriarch's Bidding post-wipe</strong> — refill your entire board while opponents have nothing</li>
+            <li><strong>Maskwood Nexus + Kindred Discovery</strong> — draw a card for every creature that enters, regardless of type</li>
+            <li><strong>Shifting Sliver + Virulent Sliver</strong> — unblockable team deals poison counters, 10 Slivers through = game over</li>
+            <li><strong>Thorncaster + wide board</strong> — deal 15+ damage to each opponent before a single block</li>
+        </ul>
+    </div>
+</section>
+
+</div><!-- /wrap -->
+
+<footer>
+    <strong>Sliver Gravemother</strong> — 5-Color Sliver Commander Primer
+    <br><br>
+    <span>Card images via Scryfall API · Magic: The Gathering is property of Wizards of the Coast</span>
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>

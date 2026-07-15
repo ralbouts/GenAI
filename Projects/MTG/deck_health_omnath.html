@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omnath — Deck Health</title>
+<style>
+:root {
+  --bg:#020b0e; --bg2:#071318; --bg3:#0a1a1f;
+  --teal:#1ab8a0; --teal2:#2de0c5; --text:#d8e8e6;
+  --muted:#5a8a88; --border:#0e2428;
+  --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Georgia,serif;line-height:1.6}
+
+.hero{background:linear-gradient(160deg,#010608,#04141a,#020b0e);border-bottom:3px solid var(--teal);padding:50px 20px 36px;text-align:center}
+.hero h1{font-size:clamp(1.6rem,5vw,3rem);color:var(--teal);letter-spacing:3px;text-shadow:0 0 30px rgba(26,184,160,.4);margin-bottom:6px}
+.hero .sub{color:var(--muted);letter-spacing:2px;font-size:.9em}
+
+.wrap{max-width:1100px;margin:0 auto;padding:36px 24px}
+h2{font-size:1.3em;color:var(--teal);letter-spacing:2px;margin:36px 0 14px;display:flex;align-items:center;gap:12px}
+h2::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--teal),transparent)}
+p{margin-bottom:12px;color:var(--muted);font-size:.88em}
+
+/* stat grid */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-bottom:36px}
+.stat{background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:16px 10px;text-align:center}
+.stat-green{border-color:#166534}.stat-amber{border-color:#92400e}.stat-red{border-color:#7f1d1d}
+.stat-icon{font-size:1.1em;margin-bottom:2px}
+.stat-green .stat-icon,.stat-green .n{color:var(--green)}
+.stat-amber  .stat-icon,.stat-amber  .n{color:var(--amber)}
+.stat-red    .stat-icon,.stat-red    .n{color:var(--red)}
+.stat .n{font-size:2em;font-weight:bold;line-height:1.1}
+.stat .lbl{font-size:.7em;color:var(--muted);letter-spacing:1px;margin-top:3px}
+.stat .tgt{font-size:.62em;color:#3a5a58;margin-top:2px}
+
+/* category rows */
+.cat{background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.cat-green{border-left:4px solid var(--green)}
+.cat-amber {border-left:4px solid var(--amber)}
+.cat-red   {border-left:4px solid var(--red)}
+.cat-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--bg3)}
+.cat-name{font-weight:bold;color:var(--teal2);flex:1;font-size:.9em}
+.cnt{font-size:1.25em;font-weight:bold}
+.cnt-green{color:var(--green)}.cnt-amber{color:var(--amber)}.cnt-red{color:var(--red)}
+.tgt-lbl{font-size:.75em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 14px}
+.chip{display:flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:2px 9px 2px 3px;font-size:.76em;transition:border-color .15s}
+.chip:hover{border-color:var(--teal)}
+.chip img{width:26px;height:26px;object-fit:cover;object-position:top center;border-radius:50%;border:1px solid var(--border);flex-shrink:0}
+
+/* uncategorized */
+.unc{display:inline-block;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:3px 8px;font-size:.75em;margin:3px;color:var(--muted)}
+
+footer{text-align:center;padding:28px;color:var(--muted);font-size:.78em;border-top:1px solid var(--border);margin-top:36px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>OMNATH</h1>
+  <div class="sub">DECK HEALTH &nbsp;·&nbsp; Omnath, Locus of Creation &nbsp;·&nbsp; 2026-05-24</div>
+</div>
+<div class="wrap">
+  <h2>Category Overview</h2>
+  <div class="stats">
+        <div class="stat stat-green">
+            <div class="stat-icon">✓</div>
+            <div class="n">35</div>
+            <div class="lbl">Ramp</div>
+            <div class="tgt">target 10+</div>
+        </div>
+        <div class="stat stat-green">
+            <div class="stat-icon">✓</div>
+            <div class="n">14</div>
+            <div class="lbl">Card Draw</div>
+            <div class="tgt">target 10+</div>
+        </div>
+        <div class="stat stat-amber">
+            <div class="stat-icon">~</div>
+            <div class="n">5</div>
+            <div class="lbl">Removal</div>
+            <div class="tgt">target 8+</div>
+        </div>
+        <div class="stat stat-green">
+            <div class="stat-icon">✓</div>
+            <div class="n">4</div>
+            <div class="lbl">Board Wipes</div>
+            <div class="tgt">target 3+</div>
+        </div>
+        <div class="stat stat-green">
+            <div class="stat-icon">✓</div>
+            <div class="n">3</div>
+            <div class="lbl">Tutors</div>
+            <div class="tgt">target 3+</div>
+        </div>
+        <div class="stat stat-amber">
+            <div class="stat-icon">~</div>
+            <div class="n">1</div>
+            <div class="lbl">Protection</div>
+            <div class="tgt">target 3+</div>
+        </div>
+        <div class="stat stat-red">
+            <div class="stat-icon">✗</div>
+            <div class="n">1</div>
+            <div class="lbl">Win Cons</div>
+            <div class="tgt">target 3+</div>
+        </div></div>
+
+  <h2>Cards by Category</h2>
+  
+        <div class="cat cat-green">
+            <div class="cat-head">
+                <span class="cat-name">Ramp</span>
+                <span class="cnt cnt-green">35</span>
+                <span class="tgt-lbl">/ 10 target</span>
+            </div>
+            <div class="chips"><div class="chip"><img src="images/Aesi, Tyrant of Gyre Strait.jpg" onerror="this.style.display='none'" loading="lazy"><span>Aesi, Tyrant of Gyre Strait</span></div><div class="chip"><img src="images/Azusa, Lost but Seeking.jpg" onerror="this.style.display='none'" loading="lazy"><span>Azusa, Lost but Seeking</span></div><div class="chip"><img src="images/Bala Ged Recovery.jpg" onerror="this.style.display='none'" loading="lazy"><span>Bala Ged Recovery</span></div><div class="chip"><img src="images/Breeding Pool.jpg" onerror="this.style.display='none'" loading="lazy"><span>Breeding Pool</span></div><div class="chip"><img src="images/Bucklebury Ferry.jpg" onerror="this.style.display='none'" loading="lazy"><span>Bucklebury Ferry</span></div><div class="chip"><img src="images/Canopy Vista.jpg" onerror="this.style.display='none'" loading="lazy"><span>Canopy Vista</span></div><div class="chip"><img src="images/Cinder Glade.jpg" onerror="this.style.display='none'" loading="lazy"><span>Cinder Glade</span></div><div class="chip"><img src="images/Command Tower.jpg" onerror="this.style.display='none'" loading="lazy"><span>Command Tower</span></div><div class="chip"><img src="images/Dryad of the Ilysian Grove.jpg" onerror="this.style.display='none'" loading="lazy"><span>Dryad of the Ilysian Grove</span></div><div class="chip"><img src="images/Exploration.jpg" onerror="this.style.display='none'" loading="lazy"><span>Exploration</span></div><div class="chip"><img src="images/Fiery Islet.jpg" onerror="this.style.display='none'" loading="lazy"><span>Fiery Islet</span></div><div class="chip"><img src="images/Growth Spiral.jpg" onerror="this.style.display='none'" loading="lazy"><span>Growth Spiral</span></div><div class="chip"><img src="images/Hallowed Fountain.jpg" onerror="this.style.display='none'" loading="lazy"><span>Hallowed Fountain</span></div><div class="chip"><img src="images/Horizon Canopy.jpg" onerror="this.style.display='none'" loading="lazy"><span>Horizon Canopy</span></div><div class="chip"><img src="images/Hour of Promise.jpg" onerror="this.style.display='none'" loading="lazy"><span>Hour of Promise</span></div><div class="chip"><img src="images/Ketria Triome.jpg" onerror="this.style.display='none'" loading="lazy"><span>Ketria Triome</span></div><div class="chip"><img src="images/Krosan Verge.jpg" onerror="this.style.display='none'" loading="lazy"><span>Krosan Verge</span></div><div class="chip"><img src="images/Lotus Cobra.jpg" onerror="this.style.display='none'" loading="lazy"><span>Lotus Cobra</span></div><div class="chip"><img src="images/Mana Drain.jpg" onerror="this.style.display='none'" loading="lazy"><span>Mana Drain</span></div><div class="chip"><img src="images/Mina and Denn, Wildborn.jpg" onerror="this.style.display='none'" loading="lazy"><span>Mina and Denn, Wildborn</span></div><div class="chip"><img src="images/Ondu Inversion.jpg" onerror="this.style.display='none'" loading="lazy"><span>Ondu Inversion</span></div><div class="chip"><img src="images/Oracle of Mul Daya.jpg" onerror="this.style.display='none'" loading="lazy"><span>Oracle of Mul Daya</span></div><div class="chip"><img src="images/Prairie Stream.jpg" onerror="this.style.display='none'" loading="lazy"><span>Prairie Stream</span></div><div class="chip"><img src="images/Raugrin Triome.jpg" onerror="this.style.display='none'" loading="lazy"><span>Raugrin Triome</span></div><div class="chip"><img src="images/Sacred Foundry.jpg" onerror="this.style.display='none'" loading="lazy"><span>Sacred Foundry</span></div><div class="chip"><img src="images/Sakura-Tribe Scout.jpg" onerror="this.style.display='none'" loading="lazy"><span>Sakura-Tribe Scout</span></div><div class="chip"><img src="images/Sheltered Thicket.jpg" onerror="this.style.display='none'" loading="lazy"><span>Sheltered Thicket</span></div><div class="chip"><img src="images/Simic Growth Chamber.jpg" onerror="this.style.display='none'" loading="lazy"><span>Simic Growth Chamber</span></div><div class="chip"><img src="images/Stomping Ground.jpg" onerror="this.style.display='none'" loading="lazy"><span>Stomping Ground</span></div><div class="chip"><img src="images/Temple Garden.jpg" onerror="this.style.display='none'" loading="lazy"><span>Temple Garden</span></div><div class="chip"><img src="images/Thespian's Stage.jpg" onerror="this.style.display='none'" loading="lazy"><span>Thespian's Stage</span></div><div class="chip"><img src="images/Valakut, the Molten Pinnacle.jpg" onerror="this.style.display='none'" loading="lazy"><span>Valakut, the Molten Pinnacle</span></div><div class="chip"><img src="images/Waterlogged Grove.jpg" onerror="this.style.display='none'" loading="lazy"><span>Waterlogged Grove</span></div><div class="chip"><img src="images/Wayward Swordtooth.jpg" onerror="this.style.display='none'" loading="lazy"><span>Wayward Swordtooth</span></div><div class="chip"><img src="images/Yavimaya, Cradle of Growth.jpg" onerror="this.style.display='none'" loading="lazy"><span>Yavimaya, Cradle of Growth</span></div></div>
+        </div>
+        <div class="cat cat-green">
+            <div class="cat-head">
+                <span class="cat-name">Card Draw</span>
+                <span class="cnt cnt-green">14</span>
+                <span class="tgt-lbl">/ 10 target</span>
+            </div>
+            <div class="chips"><div class="chip"><img src="images/Aesi, Tyrant of Gyre Strait.jpg" onerror="this.style.display='none'" loading="lazy"><span>Aesi, Tyrant of Gyre Strait</span></div><div class="chip"><img src="images/Consecrated Sphinx.jpg" onerror="this.style.display='none'" loading="lazy"><span>Consecrated Sphinx</span></div><div class="chip"><img src="images/Fiery Islet.jpg" onerror="this.style.display='none'" loading="lazy"><span>Fiery Islet</span></div><div class="chip"><img src="images/Growth Spiral.jpg" onerror="this.style.display='none'" loading="lazy"><span>Growth Spiral</span></div><div class="chip"><img src="images/Horizon Canopy.jpg" onerror="this.style.display='none'" loading="lazy"><span>Horizon Canopy</span></div><div class="chip"><img src="images/Ketria Triome.jpg" onerror="this.style.display='none'" loading="lazy"><span>Ketria Triome</span></div><div class="chip"><img src="images/Omnath, Locus of the Roil.jpg" onerror="this.style.display='none'" loading="lazy"><span>Omnath, Locus of the Roil</span></div><div class="chip"><img src="images/Raugrin Triome.jpg" onerror="this.style.display='none'" loading="lazy"><span>Raugrin Triome</span></div><div class="chip"><img src="images/Rhystic Study.jpg" onerror="this.style.display='none'" loading="lazy"><span>Rhystic Study</span></div><div class="chip"><img src="images/Sheltered Thicket.jpg" onerror="this.style.display='none'" loading="lazy"><span>Sheltered Thicket</span></div><div class="chip"><img src="images/Tatyova, Benthic Druid.jpg" onerror="this.style.display='none'" loading="lazy"><span>Tatyova, Benthic Druid</span></div><div class="chip"><img src="images/Tireless Tracker.jpg" onerror="this.style.display='none'" loading="lazy"><span>Tireless Tracker</span></div><div class="chip"><img src="images/Trade Routes.jpg" onerror="this.style.display='none'" loading="lazy"><span>Trade Routes</span></div><div class="chip"><img src="images/Waterlogged Grove.jpg" onerror="this.style.display='none'" loading="lazy"><span>Waterlogged Grove</span></div></div>
+        </div>
+        <div class="cat cat-amber">
+            <div class="cat-head">
+                <span class="cat-name">Removal</span>
+                <span class="cnt cnt-amber">5</span>
+                <span class="tgt-lbl">/ 8 target</span>
+            </div>
+            <div class="chips"><div class="chip"><img src="images/Beast Within.jpg" onerror="this.style.display='none'" loading="lazy"><span>Beast Within</span></div><div class="chip"><img src="images/Generous Gift.jpg" onerror="this.style.display='none'" loading="lazy"><span>Generous Gift</span></div><div class="chip"><img src="images/Mana Drain.jpg" onerror="this.style.display='none'" loading="lazy"><span>Mana Drain</span></div><div class="chip"><img src="images/Swords to Plowshares.jpg" onerror="this.style.display='none'" loading="lazy"><span>Swords to Plowshares</span></div><div class="chip"><img src="images/Trove Warden.jpg" onerror="this.style.display='none'" loading="lazy"><span>Trove Warden</span></div></div>
+        </div>
+        <div class="cat cat-green">
+            <div class="cat-head">
+                <span class="cat-name">Board Wipes</span>
+                <span class="cnt cnt-green">4</span>
+                <span class="tgt-lbl">/ 3 target</span>
+            </div>
+            <div class="chips"><div class="chip"><img src="images/Heliod's Intervention.jpg" onerror="this.style.display='none'" loading="lazy"><span>Heliod's Intervention</span></div><div class="chip"><img src="images/Ondu Inversion.jpg" onerror="this.style.display='none'" loading="lazy"><span>Ondu Inversion</span></div><div class="chip"><img src="images/Tragic Arrogance.jpg" onerror="this.style.display='none'" loading="lazy"><span>Tragic Arrogance</span></div><div class="chip"><img src="images/Wrath of God.jpg" onerror="this.style.display='none'" loading="lazy"><span>Wrath of God</span></div></div>
+        </div>
+        <div class="cat cat-green">
+            <div class="cat-head">
+                <span class="cat-name">Tutors</span>
+                <span class="cnt cnt-green">3</span>
+                <span class="tgt-lbl">/ 3 target</span>
+            </div>
+            <div class="chips"><div class="chip"><img src="images/Eladamri's Call.jpg" onerror="this.style.display='none'" loading="lazy"><span>Eladamri's Call</span></div><div class="chip"><img src="images/Sterling Grove.jpg" onerror="this.style.display='none'" loading="lazy"><span>Sterling Grove</span></div><div class="chip"><img src="images/Wargate.jpg" onerror="this.style.display='none'" loading="lazy"><span>Wargate</span></div></div>
+        </div>
+        <div class="cat cat-amber">
+            <div class="cat-head">
+                <span class="cat-name">Protection</span>
+                <span class="cnt cnt-amber">1</span>
+                <span class="tgt-lbl">/ 3 target</span>
+            </div>
+            <div class="chips"><div class="chip"><img src="images/Heroic Intervention.jpg" onerror="this.style.display='none'" loading="lazy"><span>Heroic Intervention</span></div></div>
+        </div>
+        <div class="cat cat-red">
+            <div class="cat-head">
+                <span class="cat-name">Win Cons</span>
+                <span class="cnt cnt-red">1</span>
+                <span class="tgt-lbl">/ 3 target</span>
+            </div>
+            <div class="chips"><div class="chip"><img src="images/Purphoros, God of the Forge.jpg" onerror="this.style.display='none'" loading="lazy"><span>Purphoros, God of the Forge</span></div></div>
+        </div>
+
+  <h2>Uncategorized (46)</h2>
+  <p>Lands, combo enablers, and utility pieces that don't fit a functional bucket — not necessarily problems.</p>
+  <div><span class="unc">Ancient Greenwarden</span><span class="unc">Arid Mesa</span><span class="unc">Avenger of Zendikar</span><span class="unc">Bloodstained Mire</span><span class="unc">Crop Rotation</span><span class="unc">Crucible of Worlds</span><span class="unc">Eternal Witness</span><span class="unc">Farseek</span><span class="unc">Felidar Retreat</span><span class="unc">Flooded Strand</span><span class="unc">Forest</span><span class="unc">Greater Good</span><span class="unc">Island</span><span class="unc">Knight of the Reliquary</span><span class="unc">Kodama of the East Tree</span><span class="unc">Lumra, Bellow of the Woods</span><span class="unc">Marsh Flats</span><span class="unc">Meloku the Clouded Mirror</span><span class="unc">Misty Rainforest</span><span class="unc">Mountain</span><span class="unc">Mythos of Illuna</span><span class="unc">Nature's Lore</span><span class="unc">Negate</span><span class="unc">Oko, Thief of Crowns</span><span class="unc">Pir's Whim</span><span class="unc">Plains</span><span class="unc">Polluted Delta</span><span class="unc">Prismatic Omen</span><span class="unc">Ramunap Excavator</span><span class="unc">Retreat to Coralhelm</span><span class="unc">Ruin Ghost</span><span class="unc">Scalding Tarn</span><span class="unc">Scapeshift</span><span class="unc">Scute Swarm</span><span class="unc">Skyshroud Claim</span><span class="unc">Snow-Covered Forest</span><span class="unc">Snow-Covered Island</span><span class="unc">Snow-Covered Mountain</span><span class="unc">Snow-Covered Plains</span><span class="unc">Three Visits</span><span class="unc">Traveling Chocobo</span><span class="unc">Twinflame Travelers</span><span class="unc">Verdant Catacombs</span><span class="unc">Vesuva</span><span class="unc">Windswept Heath</span><span class="unc">Wooded Foothills</span></div>
+</div>
+<footer>deck_health.py &nbsp;·&nbsp; 2026-05-24</footer>
+</body>
+</html>

@@ -1,0 +1,85 @@
+=== primer omnath.html ===
+id="combos">
+    <h2>Key Combos</h2>
+    <p>The deck contains <strong>9 fully assembled infinite combos</strong> confirmed by Commander Spellbook, built around two primary engines: <strong>Retreat to Coralhelm</strong> (5 combos) and <strong>Kodama of the East Tree</strong> (4 combos). Every combo produces infinite landfall triggers — with Omnath in play that means lethal damage to all opponents on the same turn. The deck also runs a Valakut burn package and Scapeshift as non-combo burst wins.</p>
+
+    <!-- ── RETREAT ENGINE ── -->
+    <h3>Retreat to Coralhelm Engine</h3>
+    <p>Retreat to Coralhelm triggers on every landfall, letting you untap a creature. That untapped creature puts another land into play, looping indefinitely. All five Retreat combos win through Omnath's third landfall trigger dealing 4 damage to each opponent, repeated infinitely.</p>
+
+    <div class="row">
+        <img src="images/Retreat to Coralhelm.jpg" alt="Retreat to Coralhelm">
+        <div>
+            <h4>Ruin Ghost + Retreat to Coralhelm &nbsp;<span style="font-size:.8em;color:var(--muted)">2 cards · simplest loop</span></h4>
+            <p>Activate Ruin Ghost ({W}, tap): blink a land. Land re-enters → Retreat untaps Ruin Ghost. Repeat. Requires only one white mana to start and a land already in play — the cheapest, most resilient loop in the deck.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sakura-Tribe Scout.jpg" alt="Sakura-Tribe Scout">
+        <div>
+            <h4>Retreat to Coralhelm + Sakura-Tribe Scout + Simic Growth Chamber &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards</span></h4>
+            <p>Tap Scout: put Simic Growth Chamber (SGC) from hand onto the battlefield. SGC triggers Retreat, untapping Scout. SGC also triggers itself, returning to your hand. Repeat. Needs SGC in hand to start the loop.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Trade Routes.jpg" alt="Trade Routes">
+        <div>
+            <h4>Retreat to Coralhelm + Sakura-Tribe Scout + Trade Routes &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards</span></h4>
+            <p>Tap land for {1}. Activate Trade Routes ({1}): return land to hand. Tap Scout: put land back into play. Land ETB → Retreat untaps Scout. Repeat. Trade Routes replaces the need for Simic Growth Chamber, turning any land into the bounce piece.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Meloku the Clouded Mirror.jpg" alt="Meloku the Clouded Mirror">
+        <div>
+            <h4>Retreat to Coralhelm + Sakura-Tribe Scout + Meloku the Clouded Mirror &nbsp;<span style="font-size:.8em;color:var(--muted)">3 cards · produces tokens</span></h4>
+            <p>Tap Scout: put a land into play. Land ETB → Retreat untaps Scout. Tap land for {1}. Activate Meloku ({1}): return land to hand, create a 1/1 flying Illusion token. Repeat. Produces infinite 1/1 flying tokens alongside infinite landfall — closes th
+
+=== primer syr konrad.html ===
+id="combos">
+    <h2>Combo Package</h2>
+
+    <p>The deck contains five distinct combo lines. Most win the game immediately or within one turn cycle. Each operates independently, making it very difficult for opponents to stop all lines simultaneously.</p>
+
+    <ul class="combo-list">
+        <li>
+            <div>
+                <strong>Gravecrawler + Phyrexian Altar → Infinite Pings</strong><br>
+                <span style="color:#aaa;font-size:.9em;">With Konrad in play: sacrifice Gravecrawler to Phyrexian Altar for one black mana, then recast Gravecrawler from the graveyard for one black mana (Gravecrawler can be cast from the graveyard as long as you control a Zombie — and Konrad is a Knight, so you need another Zombie or use Mikaeus to give Gravecrawler undying instead). Each sacrifice triggers Konrad once. Repeat infinitely. Kills the table simultaneously. No extra mana required beyond the initial casts.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Bloodchief Ascension + Mindcrank → Infinite Mill and Drain</strong><br>
+                <span style="color:#aaa;font-size:.9em;">Once Bloodchief Ascension has 3 quest counters (any player loses 2+ life three times in a game — Mesmeric Orb accelerates this), the loop begins: any life loss causes the losing player to mill that many cards (Mindcrank), any creature milled triggers Bloodchief Ascension dealing 2 life loss, which mills 2 more cards... infinite mill and infinite life drain until all opponents are dead. Counters accumulate naturally through Konrad pings and Mesmeric Orb untap triggers.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Exquisite Blood + Sanguine Bond → Infinite Life Loop</strong><br>
+                <span style="color:#aaa;font-size:.9em;">When you gain life, Sanguine Bond deals that much damage to one opponent. When any opponent loses life, Exquisite Blood gains you that much life (triggering Sanguine Bond again). Both enchantments are strong independently — Exquisite Blood turns every Konrad ping into life gain; Sanguine Bond turns every life gain into extra damage. Together they form an infinite loop that triggers off almost anything in this deck.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Basalt Monolith + Rings of Brighthearth → Infinite Mana</strong><br>
+                <span style="color:#aaa;font-size:.9em;">Pay 3 to activate Basalt Monolith's untap ability. Copy it with Rings of Brighthearth for 2 mana. The copy resolves, untapping Monolith. Tap Monolith for 3 mana. Net: spend 5 mana, get 6 mana back — repeat for infinite colorless mana. Use it to activate Konrad's mill ability (1B per activation) for lethal damage across the table, or cast everything in your hand.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Morality Shift → One-Turn Mass Damage Burst</strong><br>
+    
+
+=== primer yurlok.html === NO COMBO SECTION FOUND
+
+=== primer jurassic park dinos.html === NO COMBO SECTION FOUND
+
+=== primer slivers.html === NO COMBO SECTION FOUND
+
+=== primer lathril.html === NO COMBO SECTION FOUND
+
+=== primer dhalsim.html === NO COMBO SECTION FOUND
+

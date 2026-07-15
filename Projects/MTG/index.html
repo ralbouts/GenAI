@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commander Decks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #06060f;
+      color: #e0ddd8;
+      font-family: 'Georgia', serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────────── */
+    header {
+      position: relative;
+      padding: 80px 24px 64px;
+      text-align: center;
+      overflow: hidden;
+      background: #06060f;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% -10%, rgba(160,110,20,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 50%, rgba(40,20,100,.10) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 80% 50%, rgba(20,80,100,.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .header-eyebrow {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 18px;
+      position: relative;
+    }
+    header h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: normal;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      background: linear-gradient(175deg, #f0d878 0%, #c9a227 35%, #8a6510 70%, #c9a227 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 22px;
+      position: relative;
+      line-height: 1.1;
+    }
+    .header-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .header-rule span {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: #888;
+    }
+    .header-rule::before, .header-rule::after {
+      content: '';
+      flex: 1;
+      max-width: 100px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #3a2a0e);
+    }
+    .header-rule::after {
+      background: linear-gradient(to left, transparent, #3a2a0e);
+    }
+    .header-meta {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      color: #888;
+      position: relative;
+    }
+
+    /* ── GRID ───────────────────────────────────────── */
+    .deck-grid {
+      max-width: 1360px;
+      margin: 0 auto 72px;
+      padding: 0 36px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+    @media (max-width: 1160px) { .deck-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 860px)  { .deck-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 0 20px; } }
+    @media (max-width: 480px)  { .deck-grid { grid-template-columns: 1fr; } }
+
+    /* ── DECK CARD ──────────────────────────────────── */
+    .deck-card {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      background: #0b0b16;
+      border: 1px solid #181828;
+      border-radius: 14px;
+      overflow: visible;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s cubic-bezier(.22,.68,0,1.2),
+                  box-shadow 0.3s ease,
+                  border-color 0.3s ease;
+      cursor: pointer;
+    }
+    .deck-card:hover {
+      transform: translateY(-10px) scale(1.015);
+      border-color: var(--accent);
+      box-shadow:
+        0 28px 70px rgba(0,0,0,.75),
+        0 0 0 1px var(--accent),
+        0 0 50px var(--glow);
+      z-index: 10;
+    }
+
+    /* ── CARD ART ───────────────────────────────────── */
+    .art-wrap {
+      position: relative;
+      background: #000;
+      overflow: hidden;
+      border-radius: 13px 13px 0 0;
+    }
+    .art-wrap img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 63 / 88;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.4s ease, filter 0.4s ease;
+    }
+    .deck-card:hover .art-wrap img {
+      transform: scale(1.05);
+      filter: brightness(1.06) saturate(1.12);
+    }
+    /* gradient overlay on art so the bottom fades into the card body */
+    .art-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 45%;
+      background: linear-gradient(to bottom, transparent 0%, #0b0b16 100%);
+      pointer-events: none;
+    }
+
+    /* ── CARD BODY ──────────────────────────────────── */
+    .card-body {
+      padding: 12px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .card-name {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #f0ece4;
+      line-height: 1.3;
+    }
+
+    /* ── MANA PIPS ──────────────────────────────────── */
+    .pips {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .pip {
+      width: 17px; height: 17px;
+      border-radius: 50%;
+      font-size: 0.48rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      letter-spacing: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,.5);
+    }
+    .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+    .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+    .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+    .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+    .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+    .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+    .pip-5 {
+      background: conic-gradient(
+        #f5e6a0 0 72deg,
+        #1758c8 72deg 144deg,
+        #2a1a3e 144deg 216deg,
+        #c02020 216deg 288deg,
+        #186830 288deg 360deg
+      );
+      border: 1.5px solid rgba(255,255,255,.25);
+      width: 19px; height: 19px;
+    }
+
+    /* ── ARCHETYPE ──────────────────────────────────── */
+    .archetype {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.7rem;
+      color: #888;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+    }
+
+    /* ── UPDATED STAMP ──────────────────────────────── */
+    .updated {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4a4a5e;
+    }
+
+    /* ── POWER DOTS ─────────────────────────────────── */
+    .power-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .power-label {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888;
+      flex-shrink: 0;
+    }
+    .dots {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+    .dots .dot:nth-child(1)  { --dot-color: hsl(120,72%,38%); }
+    .dots .dot:nth-child(2)  { --dot-color: hsl(107,72%,38%); }
+    .dots .dot:nth-child(3)  { --dot-color: hsl(93,72%,36%); }
+    .dots .dot:nth-child(4)  { --dot-color: hsl(80,72%,36%); }
+    .dots .dot:nth-child(5)  { --dot-color: hsl(65,78%,36%); }
+    .dots .dot:nth-child(6)  { --dot-color: hsl(45,85%,42%); }
+    .dots .dot:nth-child(7)  { --dot-color: hsl(28,82%,46%); }
+    .dots .dot:nth-child(8)  { --dot-color: hsl(14,80%,48%); }
+    .dots .dot:nth-child(9)  { --dot-color: hsl(5,78%,46%); }
+    .dots .dot:nth-child(10) { --dot-color: hsl(0,75%,42%); }
+    .dot-on  { background: var(--dot-color); box-shadow: 0 0 5px var(--dot-color); }
+    .dot-off { background: #1a1a28; border: 1px solid #2a2a38; }
+
+    /* ── BADGES ─────────────────────────────────────── */
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+    .badge-b2 { background: #041410; border: 1px solid #144022; color: #5ecb7a; }
+    .badge-b3 { background: #060c24; border: 1px solid #142260; color: #6090f0; }
+    .badge-b4 { background: #1c0d00; border: 1px solid #5a2800; color: #f5b840; }
+    .badge-b5 { background: #200000; border: 1px solid #700000; color: #ff6060; }
+    .badge-easy   { background: #041a08; border: 1px solid #1a5c2a; color: #6ee89a; }
+    .badge-medium { background: #1a1200; border: 1px solid #5a3e00; color: #f0c040; }
+    .badge-hard   { background: #1a0408; border: 1px solid #6a1020; color: #f07080; }
+
+    /* ── TOOLTIP ─────────────────────────────────────── */
+    .tip {
+      position: relative;
+      display: inline-block;
+      cursor: help;
+    }
+    .tip .tip-box {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 230px;
+      background: #111122;
+      border: 1px solid #2a2a50;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.7rem;
+      font-weight: normal;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.55;
+      color: #b0b8d0;
+      box-shadow: 0 8px 24px rgba(0,0,0,.6);
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+      z-index: 200;
+      white-space: normal;
+    }
+    .tip .tip-box::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #2a2a50;
+    }
+    .tip:hover .tip-box {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* ── PRIMER BUTTON ──────────────────────────────── */
+    .primer-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      margin-top: auto;
+      background: rgba(255,255,255,.03);
+      border: 1px solid #1a1a28;
+      border-radius: 7px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .deck-card:hover .primer-btn {
+      background: rgba(255,255,255,.07);
+      color: #c0c0d0;
+      border-color: var(--accent);
+    }
+    .primer-btn svg {
+      width: 10px; height: 10px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    .deck-card:hover .primer-btn svg { transform: translateX(3px); }
+
+    /* ── FOOTER ─────────────────────────────────────── */
+    footer {
+      border-top: 1px solid #0e0e18;
+      padding: 36px 24px 32px;
+      text-align: center;
+    }
+    footer p {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: #2e2e3e;
+    }
+
+    /* ── BRACKET LEGEND ─────────────────────────────── */
+    .legend {
+      max-width: 600px;
+      margin: 0 auto 56px;
+      padding: 0 36px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      color: #888;
+    }
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────── -->
+<header>
+  <div class="header-eyebrow">Personal Collection · 2026</div>
+  <h1>Commander Decks</h1>
+
+  <div class="header-meta">10 Decks &nbsp;·&nbsp; Singleton 100-Card Format &nbsp;·&nbsp; Index updated 09-07-2026 &nbsp;·&nbsp; <a href="deck bracket table.html" style="color:#c9a227;text-decoration:none;border-bottom:1px solid #5a4510;">Bracket table ↗</a> &nbsp;·&nbsp; <a href="token list.html" style="color:#c9a227;text-decoration:none;border-bottom:1px solid #5a4510;">Token checklist ↗</a></div>
+</header>
+
+<!-- ── BRACKET LEGEND ─────────────────────────────────────── -->
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#5ecb7a;"></div>
+    Bracket 2 — Core
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#6090f0;"></div>
+    Bracket 3 — Upgraded
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#f5b840;"></div>
+    Bracket 4 — Optimized
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#ff6060;"></div>
+    Bracket 5 — cEDH
+  </div>
+  <div class="legend-item" style="margin-left:12px;">
+    <div class="legend-dot" style="background:#6ee89a;"></div>
+    Easy to Pilot
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#f0c040;"></div>
+    Medium to Pilot
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#f07080;"></div>
+    Hard to Pilot
+  </div>
+</div>
+
+<!-- ── DECK GRID ───────────────────────────────────────────── -->
+<div class="deck-grid">
+
+  <!-- ── OMNATH, LOCUS OF CREATION ──────────────── -->
+  <a class="deck-card"
+     href="primer omnath.html"
+     style="--accent:#1ab8a0; --glow:rgba(26,184,160,.22);">
+    <div class="art-wrap">
+      <img src="images/Omnath Locus of Creation.jpg"
+           alt="Omnath, Locus of Creation" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Omnath, Locus of Creation</div>
+      <div class="pips">
+        <span class="pip pip-w">W</span>
+        <span class="pip pip-u">U</span>
+        <span class="pip pip-r">R</span>
+        <span class="pip pip-g">G</span>
+      </div>
+      <span class="badge badge-hard">Hard to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">9 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b3">Bracket 3 · Upgraded</span>
+          <div class="tip-box">Contains 2 Game Changers: Rhystic Study and Consecrated Sphinx. Multiple landfall combo lines win consistently around turn 6–8.</div>
+        </div>
+      </div>
+      <div class="archetype">Landfall Combo · Spike / Johnny</div>
+      <div class="updated">Updated 05-07-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── LATHRIL, BLADE OF THE ELVES ──────────────── -->
+  <a class="deck-card"
+     href="primer lathril.html"
+     style="--accent:#22a855; --glow:rgba(34,168,85,.20);">
+    <div class="art-wrap">
+      <img src="images/Lathril Blade of the Elves.jpg"
+           alt="Lathril, Blade of the Elves" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Lathril, Blade of the Elves</div>
+      <div class="pips">
+        <span class="pip pip-b">B</span>
+        <span class="pip pip-g">G</span>
+      </div>
+      <span class="badge badge-hard">Hard to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">8 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b3">Bracket 3 · Upgraded</span>
+          <div class="tip-box">No Game Changers, but consistent infinite mana combos via Heritage Druid. Lathril's 10-tap drain ability closes games decisively around turn 6–7.</div>
+        </div>
+      </div>
+      <div class="archetype">Elf Tribal · Combo Drain · Johnny / Spike</div>
+      <div class="updated">Updated 25-05-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── PANTLAZA, SUN-FAVORED ─────────────────────── -->
+  <a class="deck-card"
+     href="primer jurassic park dinos.html"
+     style="--accent:#c8891e; --glow:rgba(200,137,30,.20);">
+    <div class="art-wrap">
+      <img src="images/Pantlaza Sun-Favored.jpg"
+           alt="Pantlaza, Sun-Favored" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Pantlaza, Sun-Favored</div>
+      <div class="pips">
+        <span class="pip pip-r">R</span>
+        <span class="pip pip-g">G</span>
+        <span class="pip pip-w">W</span>
+      </div>
+      <span class="badge badge-medium">Medium to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">7 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b3">Bracket 3 · Upgraded</span>
+          <div class="tip-box">No Game Changers. Powerful Discover engine and Atla Palani + Forerunner combo lines. Strong midrange threats win around turn 7–8.</div>
+        </div>
+      </div>
+      <div class="archetype">Dinosaur Tribal · Midrange Combo · Johnny / Timmy</div>
+      <div class="updated">Updated 09-07-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── SYR KONRAD, THE GRIM ──────────────────────── -->
+  <a class="deck-card" data-deck="konrad"
+     href="primer syr konrad.html"
+     style="--accent:#8b5cf6; --glow:rgba(139,92,246,.20);">
+    <div class="art-wrap">
+      <img src="images/Syr Konrad the Grim.jpg"
+           alt="Syr Konrad, the Grim" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Syr Konrad, the Grim</div>
+      <div class="pips">
+        <span class="pip pip-b">B</span>
+      </div>
+      <span class="badge badge-medium">Medium to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">7 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b3">Bracket 3 · Upgraded</span>
+          <div class="tip-box">Contains 3 Game Changers: Demonic Tutor, Vampiric Tutor, and Necropotence — the maximum allowed in Bracket 3. Consistent mill and drain combo wins around turn 6–7.</div>
+        </div>
+      </div>
+      <div class="archetype">Graveyard Combo · Johnny / Spike</div>
+      <div class="updated">Updated 25-05-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── SLIVER GRAVEMOTHER ────────────────────────── -->
+  <a class="deck-card" data-deck="slivers"
+     href="primer slivers.html"
+     style="--accent:#c9a227; --glow:rgba(201,162,39,.20);">
+    <div class="art-wrap">
+      <img src="images/Sliver Gravemother.jpg"
+           alt="Sliver Gravemother" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Sliver Gravemother</div>
+      <div class="pips">
+        <span class="pip pip-5" title="WUBRG"></span>
+      </div>
+      <span class="badge badge-medium">Medium to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">7 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b3">Bracket 3 · Upgraded</span>
+          <div class="tip-box">No Game Changers found, but 5-color tribal synergies stack powerfully. Slivers share all abilities — the board becomes overwhelming by turn 5–6.</div>
+        </div>
+      </div>
+      <div class="archetype">Sliver Tribal · Aggro · Timmy / Johnny</div>
+      <div class="updated">Updated 03-07-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── ZHULODOK, VOID GORGER ─────────────────────── -->
+  <a class="deck-card"
+     href="primer eldrazi.html"
+     style="--accent:#d47d1a; --glow:rgba(212,125,26,.20);">
+    <div class="art-wrap">
+      <img src="images/Zhulodok Void Gorger.jpg"
+           alt="Zhulodok, Void Gorger" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Zhulodok, Void Gorger</div>
+      <div class="pips">
+        <span class="pip pip-c">C</span>
+      </div>
+      <span class="badge badge-easy">Easy to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">6 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b3">Bracket 3 · Upgraded</span>
+          <div class="tip-box">No Game Changers. Cascade-twice on 7+ mana spells turns every big Eldrazi into three spells. Overwhelming value chains from turn 6 onwards.</div>
+        </div>
+      </div>
+      <div class="archetype">Eldrazi Big Mana · Stompy · Timmy</div>
+      <div class="updated">Updated 09-07-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── YURLOK OF SCORCH THRASH ───────────────────── -->
+  <a class="deck-card"
+     href="primer yurlok.html"
+     style="--accent:#16a34a; --glow:rgba(22,163,74,.20);">
+    <div class="art-wrap">
+      <img src="images/Yurlok of Scorch Thrash.jpg"
+           alt="Yurlok of Scorch Thrash" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Yurlok of Scorch Thrash</div>
+      <div class="pips">
+        <span class="pip pip-b">B</span>
+        <span class="pip pip-r">R</span>
+        <span class="pip pip-g">G</span>
+      </div>
+      <span class="badge badge-medium">Medium to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">6 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b2">Bracket 2 · Core</span>
+          <div class="tip-box">No Game Changers. Group slug plays fair — punishes everyone with incremental damage from mana and enchantments. Casual and political, no combo finisher.</div>
+        </div>
+      </div>
+      <div class="archetype">Group Slug · Enchantress · Johnny</div>
+      <div class="updated">Updated 25-05-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── RUXA, PATIENT PROFESSOR ──────────────────── -->
+  <a class="deck-card"
+     href="primer ruxa.html"
+     style="--accent:#1a7a3a; --glow:rgba(26,122,58,.20);">
+    <div class="art-wrap">
+      <img src="images/Ruxa Patient Professor.jpg"
+           alt="Ruxa, Patient Professor" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Ruxa, Patient Professor</div>
+      <div class="pips">
+        <span class="pip pip-g">G</span>
+      </div>
+      <span class="badge badge-easy">Easy to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">6 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b2">Bracket 2 · Core</span>
+          <div class="tip-box">No Game Changers. Plays big vanilla creatures and pumps them with anthem effects. Very linear — no tutors, no combo, just large green things attacking. Great for new players who like Mono-Green stompy.</div>
+        </div>
+      </div>
+      <div class="archetype">Vanilla Matters · Stompy Aggro · Timmy</div>
+      <div class="updated">Updated 25-05-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── DHALSIM, PLIABLE PACIFIST ─────────────────── -->
+  <a class="deck-card"
+     href="primer dhalsim.html"
+     style="--accent:#c2670a; --glow:rgba(194,103,10,.20);">
+    <div class="art-wrap">
+      <img src="images/Dhalsim Pliable Pacifist.jpg"
+           alt="Dhalsim, Pliable Pacifist" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Dhalsim, Pliable Pacifist</div>
+      <div class="pips">
+        <span class="pip pip-g">G</span>
+        <span class="pip pip-w">W</span>
+      </div>
+      <span class="badge badge-easy">Easy to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">5 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b2">Bracket 2 · Core</span>
+          <div class="tip-box">No Game Changers. Straightforward toughness-matters strategy — play big walls, swing sideways. Linear and forgiving. Great starting point for new players.</div>
+        </div>
+      </div>
+      <div class="archetype">Toughness Matters · Aggro Combo · Timmy / Johnny</div>
+      <div class="updated">Updated 03-07-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <!-- ── HAKBAL OF THE SURGING SOUL ────────────────── -->
+  <a class="deck-card"
+     href="primer hakbal.html"
+     style="--accent:#0e7490; --glow:rgba(14,116,144,.22);">
+    <div class="art-wrap">
+      <img src="images/Hakbal of the Surging Soul.jpg"
+           alt="Hakbal of the Surging Soul" loading="lazy">
+    </div>
+    <div class="card-body">
+      <div class="card-name">Hakbal of the Surging Soul</div>
+      <div class="pips">
+        <span class="pip pip-g">G</span>
+        <span class="pip pip-u">U</span>
+      </div>
+      <span class="badge badge-easy">Easy to Pilot</span>
+      <div class="power-row">
+        <span class="power-label">Power</span>
+        <div class="dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+          <div class="dot dot-off"></div><div class="dot dot-off"></div><div class="dot dot-off"></div>
+        </div>
+        <span class="power-label">4 / 10</span>
+      </div>
+      <div class="badges">
+        <div class="tip">
+          <span class="badge badge-b2">Bracket 2 · Core</span>
+          <div class="tip-box">Unmodified "Explorers of the Deep" precon (LCC 2023). No Game Changers, no tutors. Team-wide explore value engine with a Simic Ascendancy alternate win — an honest, out-of-the-box Bracket 2.</div>
+        </div>
+      </div>
+      <div class="archetype">Merfolk Tribal Explore · Timmy / Johnny</div>
+      <div class="updated">Updated 09-07-2026</div>
+      <div class="primer-btn">
+        View Primer
+        <svg viewBox="0 0 12 12"><path d="M2 6h8M7 3l3 3-3 3"/></svg>
+      </div>
+    </div>
+  </a>
+
+</div><!-- /deck-grid -->
+
+<!-- ── FOOTER ──────────────────────────────────────────────── -->
+<footer>
+  <p>10 Commander Decks &nbsp;·&nbsp; 2026</p>
+</footer>
+
+</body>
+</html>

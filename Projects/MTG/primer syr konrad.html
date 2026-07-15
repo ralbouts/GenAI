@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syr Konrad, the Grim — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:        #08080f;
+            --bg2:       #0f0d1c;
+            --bg3:       #130f22;
+            --gold:      #8b5cf6;
+            --gold2:     #c4b5fd;
+            --text:      #e0ddd8;
+            --muted:     #888;
+            --border:    #1f1838;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        .hero {
+            background: linear-gradient(160deg, #030310 0%, #080518 40%, #060408 100%);
+            border-bottom: 3px solid var(--gold);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:''; position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(139,92,246,.18) 0%, rgba(60,10,100,.08) 40%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero::after {
+            content:''; position:absolute; inset:0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(100,20,160,.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(139,92,246,.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(139,92,246,.55), 0 0 80px rgba(80,20,200,.3);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub { color:var(--muted); letter-spacing:3px; font-size:.95em; margin-bottom:30px; position:relative; }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 50px rgba(139,92,246,.4), 0 0 100px rgba(40,10,120,.3);
+            position: relative;
+        }
+
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--gold); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--gold2); }
+
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        h2 {
+            font-size:1.8em; color:var(--gold); letter-spacing:2px;
+            margin-bottom:18px; display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--gold),transparent); }
+        h3 { color:var(--gold2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n   { font-size:2.4em; color:var(--gold); font-weight:bold; }
+        .stat .lbl { font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--gold2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        .box { background:var(--bg2); border-left:4px solid var(--gold); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip   { border-left-color:#4a90d9; }
+        .box.warn  { border-left-color:#ef4444; }
+        .box.combo { border-left-color:#9b59b6; }
+
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--gold); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--gold2); margin-bottom:4px; }
+
+        .combo-list { list-style:none; padding:0; margin:0; }
+        .combo-list li {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:12px 16px; margin-bottom:10px;
+            display:flex; gap:12px; align-items:flex-start;
+        }
+        .combo-list li::before { content:'◈'; color:var(--gold); font-size:1.1em; flex-shrink:0; margin-top:1px; }
+        .combo-list strong { color:var(--gold2); }
+
+        .tutor-list { list-style:none; padding:0; }
+        .tutor-list li {
+            border-left:3px solid var(--gold);
+            padding:10px 16px; margin-bottom:8px;
+            background:var(--bg2); border-radius:0 6px 6px 0;
+            font-size:.93em;
+        }
+        .tutor-list li strong { color:var(--gold2); }
+
+        .land-group { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; margin:18px 0; }
+        .land-card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .land-card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--gold); }
+        .land-card img  { width:100%; border-radius:7px; display:block; }
+        .land-card span { display:block; margin-top:6px; font-size:.75em; color:var(--muted); }
+
+        .trigger-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; margin:20px 0; }
+        .trigger-card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:20px; position:relative; overflow:hidden;
+        }
+        .trigger-card::before {
+            content: attr(data-num);
+            position:absolute; right:16px; top:12px;
+            font-size:3em; font-weight:bold; color:rgba(139,92,246,.12);
+            font-family:Georgia,serif; line-height:1;
+        }
+        .trigger-card h4 { color:var(--gold2); margin-bottom:8px; font-size:1.05em; }
+        .trigger-card p  { font-size:.88em; color:#bbb; margin:0; line-height:1.6; }
+
+        footer {
+            background:var(--bg3); border-top:3px solid var(--gold);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--gold); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+    
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--gold);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-b">B</span>
+    </div>
+    <h1>SYR KONRAD, THE GRIM</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; MONO-BLACK</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 25-05-2026</div>
+    <div style="color:var(--gold);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">GRAVEYARD COMBO &nbsp;·&nbsp; JOHNNY / SPIKE</div>
+    <img src="images/Syr Konrad the Grim.jpg" alt="Syr Konrad, the Grim">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#triggers">The Three Triggers</a></li>
+        <li><a href="#graveyard">Graveyard Engine</a></li>
+        <li><a href="#combos">Combo Package</a></li>
+        <li><a href="#drain">Drain Package</a></li>
+        <li><a href="#mana">Mana Package</a></li>
+        <li><a href="#draw">Card Advantage</a></li>
+        <li><a href="#control">Board Control</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 1: OVERVIEW -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+
+    <p>Every creature that dies is a knife in the heart. Every card milled from a library is a heartbeat lost. Every corpse dragged back from the graveyard is a scream heard across the table. Syr Konrad, the Grim doesn't win by overpowering opponents — he wins by making death itself the weapon.</p>
+    <p>This is a graveyard combo deck built around a single, relentless mechanic: <strong style="color:var(--gold2)">every creature that touches a graveyard deals damage to every opponent.</strong> Creatures dying, creatures being milled, creatures leaving the graveyard through reanimation — all of it feeds Konrad. The deck combines an explosive mono-black mana engine with a deep tutor suite, graveyard fillers, and multiple infinite combos to close games quickly and decisively.</p>
+    <p>The strategy is deceptively simple on the surface but deeply layered in execution. You can kill all three opponents simultaneously through creature churn, bleed them out through drain effects, mill them to death with Bloodchief Ascension and Mindcrank, or bury them under reanimated armies with Rise of the Dark Realms. Multiple independent paths to victory make this deck resilient and difficult to hate out.</p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">1</div><div class="lbl">COLOR (BLACK)</div></div>
+        <div class="stat"><div class="n">22</div><div class="lbl">CREATURES</div></div>
+        <div class="stat"><div class="n">37</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">5</div><div class="lbl">CMC COMMANDER</div></div>
+        <div class="stat"><div class="n">7</div><div class="lbl">POWER LEVEL (1–10)</div></div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Deck Identity:</strong> Mono-black graveyard combo. Fill the graveyard, trigger Konrad repeatedly, loop creatures through sacrifice outlets, and close the game with one of five distinct win conditions. The deck is resilient, fast, and punishes opponents who try to interact — because letting you reanimate everything is often worse than the pings they took while trying to stop you.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 2: THE COMMANDER -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Syr Konrad the Grim.jpg" alt="Syr Konrad, the Grim">
+        <div>
+            <h4>Syr Konrad, the Grim</h4>
+            <p><strong style="color:var(--gold)">3BB · 5/4 · Legendary Knight</strong></p>
+            <p style="margin-top:10px;">Syr Konrad has three distinct triggered abilities, each dealing 1 damage to each opponent. He costs 5 mana for a 5/4 body — already a reasonable threat — but his true power is that he converts every graveyard interaction into a damage ping. In a typical game, Konrad triggers 15 to 40 times, often enough to kill all three opponents without ever attacking.</p>
+            <p>His activated ability — pay 1B, each player mills 1 — lets you trigger him on demand. With enough mana, this drains life faster than most combat damage. Because each milled creature card triggers him separately, one activation that mills four creature cards among all players deals 4 damage to each opponent for 1B.</p>
+            <p>Konrad is also a <strong style="color:var(--gold2)">powerful deterrent.</strong> Opponents hesitate to use sweepers because every dying creature triggers him. They hesitate to kill Ulamog because the graveyard shuffle sends every creature in your graveyard through his "leaves the graveyard" trigger simultaneously — potentially 15–25 triggers dealing 45–75 damage in a single burst.</p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong style="color:#4a90d9">Commander Tax Note:</strong> Konrad is affordable enough to recast even at 7 or 9 mana with commander tax. The Cabal Coffers engine regularly produces 15–20 mana in the late game, so losing Konrad is rarely fatal. Cast him aggressively and don't hesitate to let him die if the triggers are worth it.
+    </div>
+
+    <h3>Ulamog — The Ultimate Deterrent</h3>
+    <p>Ulamog, the Infinite Gyre exemplifies Konrad's deterrent effect perfectly. His replacement trigger shuffles your graveyard into your library whenever he goes to the graveyard — meaning opponents <em>cannot safely kill him.</em> If Ulamog dies with 20 creatures in your graveyard, all 20 leave the graveyard simultaneously to re-enter the library. That is 20 Konrad triggers — 60 damage to a table of three opponents from a single removal spell cast against you. Most opponents will simply leave Ulamog alone, letting him attack for free each turn instead.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 3: THE THREE TRIGGERS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="triggers">
+    <h2>The Three Triggers</h2>
+
+    <p>Understanding exactly when Konrad triggers is essential to piloting this deck. He has three separate abilities, each activating in different situations. Stacking all three in a single turn is how you generate lethal damage from a single sequence of plays.</p>
+
+    <div class="trigger-grid">
+        <div class="trigger-card" data-num="1">
+            <h4>⚔ Trigger 1 — Creature Dies</h4>
+            <p>Whenever a creature dies (goes from battlefield to any graveyard), Konrad deals 1 damage to each opponent. This includes your creatures, opponent creatures, and any creature killed by your board wipes. Tokens do <em>not</em> trigger this — they disappear before reaching the graveyard.</p>
+        </div>
+        <div class="trigger-card" data-num="2">
+            <h4>📚 Trigger 2 — Milled or Discarded</h4>
+            <p>Whenever a creature card enters any graveyard from any zone other than the battlefield — milled from library, discarded from hand, or placed there directly with Entomb or Buried Alive — Konrad deals 1 damage to each opponent. Triggers for every player's mills, not just yours.</p>
+        </div>
+        <div class="trigger-card" data-num="3">
+            <h4>⬆ Trigger 3 — Leaves the Graveyard</h4>
+            <p>Whenever a creature card leaves a graveyard — through reanimation, exile, or library shuffle — Konrad deals 1 damage to each opponent. One trigger per creature leaving. Rise of the Dark Realms and Ulamog's shuffle trigger enormous damage bursts through this ability.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong style="color:#ef4444">Token Rule:</strong> Tokens never trigger Konrad. When tokens die they are removed from the game rather than going to the graveyard. Creature <em>cards</em> always trigger him; tokens never do. Altar of the Brood is in this deck specifically for Trigger 2 (milling creature cards from opponents' libraries), not for death triggers.
+    </div>
+
+    <h3>Damage Math Example</h3>
+    <p>Morality Shift swaps your entire library with your entire graveyard. In a typical mid-game with 18 creatures in the swap: 18 creature cards enter your graveyard (18× Trigger 2), then those same 18 creatures leave your graveyard as the new library (18× Trigger 3). That is 36 triggers — 108 damage spread across three opponents at 40 life each. One sorcery. One card.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 4: GRAVEYARD ENGINE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="graveyard">
+    <h2>Graveyard Engine</h2>
+
+    <p>The graveyard is both the fuel and the foundation. You need creatures there to trigger Konrad, to set up combos, and to power reanimation. The engine has two halves: cards that <em>fill</em> it and cards that <em>use</em> it.</p>
+
+    <h3>Graveyard Fillers</h3>
+
+    <div class="row">
+        <img src="images/Buried Alive.jpg" alt="Buried Alive">
+        <div>
+            <h4>Buried Alive — The Most Important Setup Card</h4>
+            <p>Three mana puts three creatures directly from your library into your graveyard. Each one triggers Konrad (Trigger 2). More importantly, the lines you unlock are enormous: bury Gravecrawler + Mikaeus + Sheoldred to have an infinite combo piece, a lord that grants undying, and a powerful reanimation target all ready to go. Buried Alive into Victimize is among the most powerful two-card sequences in mono-black.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Mesmeric Orb.jpg" alt="Mesmeric Orb">
+        <div>
+            <h4>Mesmeric Orb — Passive Mill Engine</h4>
+            <p>Every time any permanent untaps, its controller mills one card. In a typical Commander untap step, each player mills 6–10 cards. For you this means a steady stream of creature cards entering your graveyard — triggering Konrad passively, fueling Bloodchief Ascension's quest counters, and filling the graveyard for reanimation. A turn-2 Mesmeric Orb is one of the strongest openers in the deck.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Stitcher%2527s Supplier.jpg" alt="Stitcher's Supplier">
+        <div>
+            <h4>Stitcher's Supplier</h4>
+            <p>Mills 3 cards on ETB and another 3 when it dies — 6 total milled cards and 2 Konrad triggers for a single black mana. Excellent early-game graveyard filler that also replaces itself with its own death trigger. Can be sacrificed to Phyrexian Tower or Altar for additional value after both mill triggers have resolved.</p>
+        </div>
+    </div>
+
+    <h3>Tutors</h3>
+    <ul class="tutor-list">
+        <li><strong>Demonic Tutor</strong> — Find any card. Priority: Phyrexian Altar (combo enabler) or Necropotence (when you need cards).</li>
+        <li><strong>Vampiric Tutor</strong> — Any card at instant speed, top of library. Use at end of an opponent's turn to set up your combo for the next turn.</li>
+        <li><strong>Grim Tutor</strong> — Any card, lose 3 life. Worth the cost. The drain package easily offsets it.</li>
+        <li><strong>Entomb</strong> — Put any card directly into your graveyard at instant speed. Best targets: Gravecrawler (starts the infinite loop), Sheoldred (reanimate for enormous value), Gray Merchant of Asphodel (reanimate for mass drain).</li>
+        <li><strong>Buried Alive</strong> — Put three creatures into your graveyard. The most powerful setup card in the deck.</li>
+        <li><strong>Corpse Connoisseur</strong> — Put a creature from your library into your graveyard. Unearth it later to do it again for free.</li>
+        <li><strong>Sidisi, Undead Vizier</strong> — Exploit a creature (sacrifice it) to tutor any card to hand. Use a small creature you want dying anyway — Stitcher's Supplier, Gravecrawler — to search without losing real value.</li>
+    </ul>
+
+    <h3>Reanimation</h3>
+    <div class="grid">
+        <div class="card">
+            <img src="images/Animate Dead.jpg" alt="Animate Dead">
+            <span>Animate Dead</span>
+        </div>
+        <div class="card">
+            <img src="images/Victimize.jpg" alt="Victimize">
+            <span>Victimize</span>
+        </div>
+        <div class="card">
+            <img src="images/Rise of the Dark Realms.jpg" alt="Rise of the Dark Realms">
+            <span>Rise of the Dark Realms</span>
+        </div>
+        <div class="card">
+            <img src="images/Incarnation Technique.jpg" alt="Incarnation Technique">
+            <span>Incarnation Technique</span>
+        </div>
+        <div class="card">
+            <img src="images/Tortured Existence.jpg" alt="Tortured Existence">
+            <span>Tortured Existence</span>
+        </div>
+        <div class="card">
+            <img src="images/Whip of Erebos.jpg" alt="Whip of Erebos">
+            <span>Whip of Erebos</span>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Tortured Existence:</strong> For one black mana, discard a creature card and return any creature from your graveyard to your hand. This cycles creatures through the graveyard generating Trigger 2 (discarded creature enters graveyard) and can loop Gravecrawler back to hand repeatedly for recasting. With two creature cards in hand, you can keep swapping them indefinitely for continuous Konrad triggers at 1B each.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 5: COMBO PACKAGE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="combos">
+    <h2>Combo Package</h2>
+
+    <p>The deck contains <strong>six</strong> distinct combo lines confirmed by Commander Spellbook. Most win the game immediately or within one turn cycle. Each operates independently, making it very difficult for opponents to stop all lines simultaneously.</p>
+
+    <ul class="combo-list">
+        <li>
+            <div>
+                <strong>Gravecrawler + Phyrexian Altar → Infinite Pings</strong><br>
+                <span style="color:#aaa;font-size:.9em;">With Konrad in play: sacrifice Gravecrawler to Phyrexian Altar for one black mana, then recast Gravecrawler from the graveyard for one black mana (Gravecrawler can be cast from the graveyard as long as you control a Zombie — and Konrad is a Knight, so you need another Zombie or use Mikaeus to give Gravecrawler undying instead). Each sacrifice triggers Konrad once. Repeat infinitely. Kills the table simultaneously. No extra mana required beyond the initial casts.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Bloodchief Ascension + Mindcrank → Infinite Mill and Drain</strong><br>
+                <span style="color:#aaa;font-size:.9em;">Once Bloodchief Ascension has 3 quest counters (any player loses 2+ life three times in a game — Mesmeric Orb accelerates this), the loop begins: any life loss causes the losing player to mill that many cards (Mindcrank), any creature milled triggers Bloodchief Ascension dealing 2 life loss, which mills 2 more cards... infinite mill and infinite life drain until all opponents are dead. Counters accumulate naturally through Konrad pings and Mesmeric Orb untap triggers.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Exquisite Blood + Sanguine Bond → Infinite Life Loop</strong><br>
+                <span style="color:#aaa;font-size:.9em;">When you gain life, Sanguine Bond deals that much damage to one opponent. When any opponent loses life, Exquisite Blood gains you that much life (triggering Sanguine Bond again). Both enchantments are strong independently — Exquisite Blood turns every Konrad ping into life gain; Sanguine Bond turns every life gain into extra damage. Together they form an infinite loop that triggers off almost anything in this deck.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Basalt Monolith + Rings of Brighthearth → Infinite Mana</strong><br>
+                <span style="color:#aaa;font-size:.9em;">Pay 3 to activate Basalt Monolith's untap ability. Copy it with Rings of Brighthearth for 2 mana. The copy resolves, untapping Monolith. Tap Monolith for 3 mana. Net: spend 5 mana, get 6 mana back — repeat for infinite colorless mana. Use it to activate Konrad's mill ability (1B per activation) for lethal damage across the table, or cast everything in your hand.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Morality Shift → One-Turn Mass Damage Burst</strong><br>
+                <span style="color:#aaa;font-size:.9em;">Not infinite, but often a one-turn kill. Swaps your entire library with your entire graveyard. Every creature card entering the graveyard triggers Konrad (Trigger 2), and every creature card leaving the graveyard triggers Konrad (Trigger 3). With 18 creatures in the swap, this is 36 triggers — 108 damage across three opponents. Best cast when the graveyard is already stacked with creatures from Buried Alive, Mesmeric Orb, or Entomb.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Basalt Monolith + Mesmeric Orb → Infinite Self-Mill</strong><br>
+                <span style="color:#aaa;font-size:.9em;">Tap Basalt Monolith for {3}, then pay {3} to activate its untap ability. When Basalt Monolith untaps, Mesmeric Orb triggers and mills one card from your library. Net mana cost is zero — you can repeat this cycle indefinitely, milling your entire library one card at a time. Every creature card milled triggers Konrad (Trigger 2), dealing 1 damage to each opponent. With 20 creatures in the library, this is 60 damage across three opponents from a single two-card engine. Mesmeric Orb is already in the deck as a passive filler; Basalt Monolith is already in the deck as a mana rock — this combo assembles at zero opportunity cost. Unlike Gravecrawler + Altar, this requires no Zombie on board and no additional mana beyond the initial setup.</span>
+            </div>
+        </li>
+    </ul>
+
+    <div class="box combo">
+        <strong style="color:#9b59b6">Stacking Triggers:</strong> The most devastating plays chain all three trigger types. Example: cast Buried Alive to put three creatures in the graveyard (3× Trigger 2), Victimize to reanimate two of them (2× Trigger 3), attack, then activate Phyrexian Altar with Gravecrawler for infinite Trigger 1 pings. Three trigger types firing in one turn, built from three cards.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 6: DRAIN PACKAGE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="drain">
+    <h2>Drain Package</h2>
+
+    <p>Beyond infinite combos, the deck has a powerful incremental drain engine that wins games and — critically — offsets the life you spend on Necropotence, Grim Tutor, Phyrexian Arena, and Toxic Deluge. These cards turn every creature death into a life swing in your favor.</p>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Blood Artist.jpg" alt="Blood Artist">
+            <span>Blood Artist</span>
+        </div>
+        <div class="card">
+            <img src="images/Zulaport Cutthroat.jpg" alt="Zulaport Cutthroat">
+            <span>Zulaport Cutthroat</span>
+        </div>
+        <div class="card">
+            <img src="images/Ayara First of Locthwain.jpg" alt="Ayara, First of Locthwain">
+            <span>Ayara, First of Locthwain</span>
+        </div>
+        <div class="card">
+            <img src="images/Gray Merchant of Asphodel.jpg" alt="Gray Merchant of Asphodel">
+            <span>Gray Merchant of Asphodel</span>
+        </div>
+        <div class="card">
+            <img src="images/Exquisite Blood.jpg" alt="Exquisite Blood">
+            <span>Exquisite Blood</span>
+        </div>
+        <div class="card">
+            <img src="images/Whip of Erebos.jpg" alt="Whip of Erebos">
+            <span>Whip of Erebos</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Gray Merchant of Asphodel.jpg" alt="Gray Merchant of Asphodel">
+        <div>
+            <h4>Gray Merchant of Asphodel — Gary</h4>
+            <p>The quintessential mono-black finisher. Gary drains each opponent for your devotion to black — in this deck, routinely 6 to 14 mana symbols deep — and gains you that much life. This deck regularly sports 8–12 devotion from permanents like Cabal Coffers, Necropotence, Grave Pact, Phyrexian Arena, and Mikaeus. Reanimating Gary repeatedly with Victimize or Rise of the Dark Realms triggers multiple ETB drains in a single turn. A single Gary ETB at 10 devotion is 30 damage total and 30 life gained.</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong style="color:var(--gold2)">Life as a Resource:</strong> This deck spends life deliberately — Necropotence, Phyrexian Arena, Toxic Deluge, and Grim Tutor all cost life. Blood Artist, Zulaport Cutthroat, Whip of Erebos (gives all your creatures lifelink), and Exquisite Blood collectively generate 5–20 life per turn cycle in a typical mid-game. You should expect to end games at 40–60 life despite spending it aggressively throughout.
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 7: MANA PACKAGE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="mana">
+    <h2>Mana Package</h2>
+
+    <p>Mono-black mana generation is among the best in Commander. This deck layers traditional mana rocks with Swamp-based doublers to regularly reach 10–20 mana by turns 5–7. Cabal Coffers and Crypt Ghast can independently generate enough mana to cast anything in the deck — together, they produce extraordinary amounts.</p>
+
+    <div class="row">
+        <img src="images/Cabal Coffers.jpg" alt="Cabal Coffers">
+        <div>
+            <h4>Cabal Coffers + Urborg, Tomb of Yawgmoth — The Core Engine</h4>
+            <p>Urborg makes every land a Swamp. Cabal Coffers taps for black mana equal to the number of Swamps you control. With Urborg in play, every land becomes a Swamp — including Coffers itself and Cabal Stronghold. A 10-land board with Urborg and Coffers produces 9 mana from Coffers alone. Add Crypt Ghast, which doubles all Swamp mana, and that same board produces 18 mana from Coffers. This is the engine that powers Necropotence refills, Rise of the Dark Realms, and Bolas's Citadel chains in a single turn.</p>
+        </div>
+    </div>
+
+    <h3>Mana Rocks</h3>
+    <div class="grid">
+        <div class="card">
+            <img src="images/Sol Ring.jpg" alt="Sol Ring">
+            <span>Sol Ring</span>
+        </div>
+        <div class="card">
+            <img src="images/Arcane Signet.jpg" alt="Arcane Signet">
+            <span>Arcane Signet</span>
+        </div>
+        <div class="card">
+            <img src="images/Thran Dynamo.jpg" alt="Thran Dynamo">
+            <span>Thran Dynamo</span>
+        </div>
+        <div class="card">
+            <img src="images/Mind Stone.jpg" alt="Mind Stone">
+            <span>Mind Stone</span>
+        </div>
+        <div class="card">
+            <img src="images/Thought Vessel.jpg" alt="Thought Vessel">
+            <span>Thought Vessel</span>
+        </div>
+        <div class="card">
+            <img src="images/Basalt Monolith.jpg" alt="Basalt Monolith">
+            <span>Basalt Monolith</span>
+        </div>
+        <div class="card">
+            <img src="images/Crypt Ghast.jpg" alt="Crypt Ghast">
+            <span>Crypt Ghast</span>
+        </div>
+        <div class="card">
+            <img src="images/Bontu%2527s Monument.jpg" alt="Bontu's Monument">
+            <span>Bontu's Monument</span>
+        </div>
+    </div>
+
+    <h3>Key Lands</h3>
+    <div class="land-group">
+        <div class="land-card">
+            <img src="images/Cabal Coffers.jpg" alt="Cabal Coffers">
+            <span>Cabal Coffers</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Urborg Tomb of Yawgmoth.jpg" alt="Urborg, Tomb of Yawgmoth">
+            <span>Urborg, Tomb of Yawgmoth</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Cabal Stronghold.jpg" alt="Cabal Stronghold">
+            <span>Cabal Stronghold</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Phyrexian Tower.jpg" alt="Phyrexian Tower">
+            <span>Phyrexian Tower</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Bojuka Bog.jpg" alt="Bojuka Bog">
+            <span>Bojuka Bog</span>
+        </div>
+        <div class="land-card">
+            <img src="images/Mortuary Mire.jpg" alt="Mortuary Mire">
+            <span>Mortuary Mire</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 8: CARD ADVANTAGE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Advantage</h2>
+
+    <p>Mono-black compensates for its lack of blue card draw with some of the most efficient life-for-cards engines in the game. With the mana and life gain this deck generates, paying life to draw cards is rarely dangerous.</p>
+
+    <div class="row">
+        <img src="images/Necropotence.jpg" alt="Necropotence">
+        <div>
+            <h4>Necropotence — The Black Lotus of Card Draw</h4>
+            <p>Pay 1 life: at the beginning of your next end step, put the top card of your library into your hand. This is effectively "pay 1 life: draw 1 card" with a one-turn delay. The Cabal Coffers engine routinely generates 15+ mana in the late game, meaning you can refill your entire hand for 10–15 life in a single upkeep. Blood Artist and Zulaport Cutthroat easily offset the cost over a few turns of creature cycling. Be careful about discarding cards at end of step — Necropotence exiles anything discarded, so hold the cards you set aside.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Bolas%2527s Citadel.jpg" alt="Bolas's Citadel">
+        <div>
+            <h4>Bolas's Citadel</h4>
+            <p>Play the top card of your library at any time, paying life instead of mana. The tap ability forces each opponent to sacrifice permanents until they've lost 10 — each sacrifice triggers Konrad. In the late game, chaining spells off the top of the library while Konrad sits in play turns every spell into additional damage. The life cost is typically recovered within a turn through the drain package. Pairs exceptionally well with Necropotence — stack good cards off the top with Necropotence, then chain-cast them off Citadel.</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Necropotence.jpg" alt="Necropotence">
+            <span>Necropotence</span>
+        </div>
+        <div class="card">
+            <img src="images/Phyrexian Arena.jpg" alt="Phyrexian Arena">
+            <span>Phyrexian Arena</span>
+        </div>
+        <div class="card">
+            <img src="images/Bolas%2527s Citadel.jpg" alt="Bolas's Citadel">
+            <span>Bolas's Citadel</span>
+        </div>
+        <div class="card">
+            <img src="images/Solemn Simulacrum.jpg" alt="Solemn Simulacrum">
+            <span>Solemn Simulacrum</span>
+        </div>
+        <div class="card">
+            <img src="images/Ayara First of Locthwain.jpg" alt="Ayara, First of Locthwain">
+            <span>Ayara, First of Locthwain</span>
+        </div>
+        <div class="card">
+            <img src="images/The Eldest Reborn.jpg" alt="The Eldest Reborn">
+            <span>The Eldest Reborn</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 9: BOARD CONTROL -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="control">
+    <h2>Board Control</h2>
+
+    <p>The deck applies pressure through attrition and pings, but it needs to survive long enough to assemble combos. A suite of board wipes, sacrifice effects, and deterrent enchantments keeps the table under control — and crucially, every creature that dies to your board wipes is an additional Konrad trigger.</p>
+
+    <h3>Board Wipes</h3>
+    <div class="row">
+        <img src="images/Damnation.jpg" alt="Damnation">
+        <div>
+            <h4>Damnation</h4>
+            <p>Four mana, all creatures die, no regeneration. The most efficient black sweeper. Every creature dying (yours and theirs) triggers Konrad — so a board of 12 creatures generates 12 pings on top of clearing the field. Aim to cast it when your board is empty or when you'll get more triggers from opponents' creatures dying than you lose from your own.</p>
+        </div>
+    </div>
+    <div class="row">
+        <img src="images/Toxic Deluge.jpg" alt="Toxic Deluge">
+        <div>
+            <h4>Toxic Deluge</h4>
+            <p>Pay X life: all creatures get -X/-X until end of turn. Hits indestructible creatures that Damnation misses. The life cost is trivial. Choose X = 1 to clear tokens and utility creatures while keeping your larger threats alive, or pay 5–6 life to wipe everything cleanly.</p>
+        </div>
+    </div>
+
+    <h3>Ongoing Deterrents</h3>
+    <div class="row">
+        <img src="images/Grave Pact.jpg" alt="Grave Pact">
+        <div>
+            <h4>Grave Pact</h4>
+            <p>Whenever one of your creatures dies, each other player sacrifices a creature. With your sacrifice outlets (Phyrexian Altar, Phyrexian Tower, Altar of Dementia), you choose when to pull the trigger — forcing opponents to sacrifice their best creatures one at a time. Each opponent creature sacrificed to Grave Pact also triggers Konrad. This single enchantment dismantles creature-based strategies and generates ongoing pings every turn you have something to sacrifice.</p>
+        </div>
+    </div>
+    <div class="row">
+        <img src="images/No Mercy.jpg" alt="No Mercy">
+        <div>
+            <h4>No Mercy</h4>
+            <p>Whenever a creature deals damage to you, destroy it. A soft lock against combat-focused decks — any creature that attacks you is destroyed after dealing damage, triggering Konrad. Opponents with wide creature boards effectively cannot attack you profitably, buying you time to set up the combo. Often wins the political game too: opponents with No Mercy on the field tend to direct aggression elsewhere.</p>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <img src="images/Damnation.jpg" alt="Damnation">
+            <span>Damnation</span>
+        </div>
+        <div class="card">
+            <img src="images/Toxic Deluge.jpg" alt="Toxic Deluge">
+            <span>Toxic Deluge</span>
+        </div>
+        <div class="card">
+            <img src="images/Massacre Girl.jpg" alt="Massacre Girl">
+            <span>Massacre Girl</span>
+        </div>
+        <div class="card">
+            <img src="images/Grave Pact.jpg" alt="Grave Pact">
+            <span>Grave Pact</span>
+        </div>
+        <div class="card">
+            <img src="images/No Mercy.jpg" alt="No Mercy">
+            <span>No Mercy</span>
+        </div>
+        <div class="card">
+            <img src="images/Sheoldred Whispering One.jpg" alt="Sheoldred, Whispering One">
+            <span>Sheoldred, Whispering One</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 10: GAME PLAN -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <p>The deck has multiple lines to victory but follows a consistent progression: build mana, deploy Konrad, fill the graveyard, and activate a combo finisher. Each phase has redundancy — if one path is disrupted, another is immediately available.</p>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Turns 1–3: Establish Mana</h4>
+            <p>Priority is acceleration. Play Sol Ring, Arcane Signet, Thran Dynamo, and any available rocks. Resolve Urborg, Tomb of Yawgmoth or Cabal Coffers early — together they are the big mana engine. By turn 3 you want 5+ mana available to cast Konrad and still hold up resources. Mesmeric Orb on turn 2 is one of the best openers in the deck — it immediately starts filling the graveyard while every player untaps into mana, generating passive Konrad value the moment he hits the table.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Turns 3–4: Deploy Syr Konrad</h4>
+            <p>Cast Konrad as early as possible. A turn-3 Konrad with two rocks in play is an immediate clock — every Mesmeric Orb untap trigger, every creature milled, every removal spell opponents cast generates damage. If Konrad is removed, recasting from the command zone is manageable once the Coffers engine is active. Konrad at 7 or 9 mana is still correct because a single Morality Shift or Gravecrawler loop kills the table regardless of how many times you recasted him.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Turns 4–5: Load the Graveyard</h4>
+            <p>With Konrad in play, use Entomb, Buried Alive, or Corpse Connoisseur to fill the graveyard and set up your combo. The ideal Buried Alive package is Gravecrawler + Sheoldred, Whispering One + Gray Merchant of Asphodel — this gives you an infinite combo piece, a reanimation engine, and a devastating drain target all simultaneously. Each card entering the graveyard pings for Trigger 2. If you have Demonic Tutor or Vampiric Tutor in hand, now is the time to find Phyrexian Altar.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Turns 5–6: Assemble the Win</h4>
+            <p>With Gravecrawler in the graveyard, Phyrexian Altar in play, and another Zombie on the battlefield (use Diregraf Colossus, Gravedigger, or Relentless Dead), activate the infinite loop: cast Gravecrawler, sacrifice to Altar for B, repeat. Infinite death triggers, infinite Konrad damage. Alternatively: if Bloodchief Ascension has charged through Mesmeric Orb, find Mindcrank with Demonic Tutor for the infinite mill combo. Or simply cast Morality Shift with a loaded graveyard for a non-infinite but usually lethal burst of 30–100+ triggers.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">5</div>
+        <div>
+            <h4>Backup Plan: Rise of the Dark Realms</h4>
+            <p>If combos are disrupted, Rise of the Dark Realms is the alternate closer. Cast it late game to reanimate every creature from every graveyard — each creature entering your battlefield from an opponent's graveyard triggers Konrad's Trigger 3 (leaves opponent's graveyard). A board of 20 reanimated creatures is 20 pings for 60 damage, plus whatever those creatures threaten on the next combat step. After Rise resolves, you control the largest and most threatening board on the table.</p>
+        </div>
+    </div>
+
+    <h3>Tutoring Priority by Game State</h3>
+    <ul class="tutor-list">
+        <li><strong>Need card draw:</strong> Demonic Tutor → Necropotence. Refill your hand at the next end step. Phyrexian Arena is the slower, safer alternative when life is tight.</li>
+        <li><strong>Need the combo pieces:</strong> Entomb → Gravecrawler (into graveyard), then Vampiric Tutor → Phyrexian Altar (to top of library). Cast Altar next turn, activate the loop immediately.</li>
+        <li><strong>Need board protection:</strong> Demonic Tutor → Grave Pact. With a sacrifice outlet in play, this neutralises every aggressive creature strategy at the table.</li>
+        <li><strong>Need to close immediately:</strong> Vampiric Tutor → Morality Shift (if graveyard is full) or Grim Tutor → Mindcrank (if Bloodchief Ascension has 3 counters).</li>
+        <li><strong>Behind on mana:</strong> Demonic Tutor → Cabal Coffers or Crypt Ghast. A single untap with Coffers + Urborg + Crypt Ghast puts you back ahead of any mana deficit.</li>
+        <li><strong>Facing graveyard hate:</strong> Feed the Swarm or Demonic Tutor → Feed the Swarm. Immediately answer Rest in Peace or Leyline of the Void before they shut down the engine entirely.</li>
+    </ul>
+
+    <div class="box warn">
+        <strong style="color:#ef4444">Watch Out For:</strong> Rest in Peace and Leyline of the Void shut down a large portion of the deck's synergies. Keep Feed the Swarm in hand when you suspect graveyard hate. Bojuka Bog can clear an opponent's graveyard at instant speed if they try to flash one in. If all graveyard access is locked out, Sheoldred, Ulamog, and The Haunt of Hightower still win through combat damage and hand disruption independently of the graveyard engine.
+    </div>
+</section>
+
+</div><!-- /wrap -->
+
+<footer>
+    <strong>Syr Konrad, the Grim</strong> &nbsp;·&nbsp; Commander Deck Primer &nbsp;·&nbsp; Mono-Black &nbsp;·&nbsp; Graveyard Combo
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>

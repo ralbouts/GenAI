@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruxa, Patient Professor — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:     #050d05;
+            --bg2:    #0a160a;
+            --bg3:    #101e10;
+            --green:  #16a34a;
+            --green2: #4ade80;
+            --text:   #e8f5e8;
+            --muted:  #5a7a5a;
+            --border: #1a2e1a;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(160deg, #020802 0%, #0d1f0d 50%, #050d05 100%);
+            border-bottom: 3px solid var(--green);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(22,163,74,.14) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--green2);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(22,163,74,.6);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub {
+            color: var(--muted);
+            letter-spacing: 3px;
+            font-size: .95em;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--green);
+            box-shadow: 0 0 50px rgba(22,163,74,.4);
+            position: relative;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--green); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--green2); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-size:1.8em; color:var(--green2); letter-spacing:2px;
+            margin-bottom:18px;
+            display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--green),transparent); }
+        h3 { color:var(--green2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* ── STAT BOXES ── */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n  { font-size:2.4em; color:var(--green2); font-weight:bold; }
+        .stat .lbl{ font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* ── CARD GRID ── */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--green); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* ── CARD ROW (image + text) ── */
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--green2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        /* ── CALLOUT BOXES ── */
+        .box { background:var(--bg2); border-left:4px solid var(--green); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#4a90d9; }
+        .box.warn { border-left-color:#ef4444; }
+
+        /* ── STEPS ── */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--green); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--green2); margin-bottom:4px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--bg3); border-top:3px solid var(--green);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--green2); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+    
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--green);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--green);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-g">G</span>
+    </div>
+    <h1>RUXA, PATIENT PROFESSOR</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; MONO-GREEN VANILLA MATTERS</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 25-05-2026</div>
+    <div style="color:var(--green);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">STOMPY AGGRO &nbsp;·&nbsp; TIMMY</div>
+    <img src="images/Ruxa Patient Professor.jpg" alt="Ruxa, Patient Professor">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#vanilla">Vanilla Herd</a></li>
+        <li><a href="#anthems">Anthem Stack</a></li>
+        <li><a href="#ramp">Ramp</a></li>
+        <li><a href="#draw">Card Draw</a></li>
+        <li><a href="#removal">Removal &amp; Protection</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════
+     OVERVIEW
+══════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+    <p>
+        This is a Mono-Green stompy deck built around <strong>Ruxa, Patient Professor</strong> — a commander who rewards playing the simplest creatures in Magic: creatures with absolutely no abilities. A Gigantosaurus is already a 10/10 for five mana. Under Ruxa it becomes an 11/11. Add Muraganda Petroglyphs and it's a 13/13. Stack Unnatural Growth and it attacks as a 26/26. Your opponents are going to get hit by some very large numbers.
+    </p>
+    <p>
+        The deck is deliberately simple: play forests, play big green things, attack. But the math behind the anthem stack turns those plain vanilla creatures into some of the highest-power attackers in casual Commander. Selvala, Heart of the Wilds turns your biggest creature into a mana engine that chains the rest of your hand into play. Traverse the Outlands with a 13-power Gigantosaurus puts thirteen forests into play at once. You reach a point where every turn is drawing ten cards, casting enormous creatures, and watching opponents scramble to find answers they probably don't have enough of.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">1</div><div class="lbl">COLOR</div></div>
+        <div class="stat"><div class="n">34</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">12</div><div class="lbl">VANILLA CREATURES</div></div>
+    </div>
+
+    <div class="box">
+        <strong>Threat Assessment:</strong> The deck has two key engine pieces — an anthem effect (Ruxa or Muraganda Petroglyphs) plus at least one draw engine (Selvala, Garruk's Packleader, Toski). Without card draw you run out of creatures. Without an anthem your creatures are large but not overwhelming. Protect Selvala, Heart of the Wilds above all else — she generates more mana than any other card in the deck and can chain your entire hand into play in one turn.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE COMMANDER
+══════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Ruxa Patient Professor.jpg" alt="Ruxa, Patient Professor">
+        <div>
+            <h4>Ruxa, Patient Professor &nbsp;·&nbsp; 2GG &nbsp;·&nbsp; 4/4 Legendary Bear Druid</h4>
+            <p>Ruxa does three things. First and most importantly, every creature you control with no abilities gets +1/+1 — turning every vanilla creature into something significantly more threatening. A Quilled Slagwurm (8/8) becomes a 9/9. A Vorstclaw (7/7) becomes an 8/8. A Gigantosaurus (10/10) becomes an 11/11. Since Ruxa herself is a 4/4 with abilities, she does not benefit from her own pump — but she doesn't need to.</p>
+            <p>Second, whenever Ruxa enters or attacks, return target creature card with no abilities from your graveyard to your hand — free recursion that triggers on ETB and every attack step, keeping your vanilla herd coming back. Third, for each creature you control with no abilities, you may have that creature assign its combat damage as though it weren't blocked — every vanilla creature in your army deals its full damage directly to the player even when blocked. Combined with Dolmen Gate, your creatures take no combat damage from blockers while still dealing their full power to players.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Muraganda Petroglyphs.jpg" alt="Muraganda Petroglyphs">
+        <div>
+            <h4>Muraganda Petroglyphs &nbsp;·&nbsp; 3G &nbsp;·&nbsp; Enchantment</h4>
+            <p>The second anthem for creatures with no abilities. Muraganda gives +2/+2 while Ruxa gives +1/+1 — stacked together every vanilla creature gets +3/+3. Gigantosaurus becomes a 13/13. Quilled Slagwurm becomes an 11/11. Vorstclaw becomes a 10/10. These numbers are not ones that most Commander boards are equipped to block or survive — and since your creatures assign damage as though unblocked, blocking doesn't actually save the player anyway.</p>
+            <p>Muraganda Petroglyphs is the first card to look for after casting Ruxa. It doubles the anthem effect and dramatically raises the power ceiling of the entire deck. Unlike Ruxa, it cannot be removed by commander tax — opponents must spend a targeted enchantment removal spell to answer it, which is a scarce resource in many Commander games.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     VANILLA HERD
+══════════════════════════════════════ -->
+<section id="vanilla">
+    <h2>Vanilla Herd</h2>
+    <p>The backbone of the deck is twelve creatures with absolutely no abilities — no keywords, no triggered abilities, no activated abilities, no text box at all. This earns them the full benefit of Ruxa and Muraganda Petroglyphs. They are selected for having the highest raw stats relative to their mana cost in Mono-Green.</p>
+
+    <div class="grid">
+        <div class="card"><img src="https://api.scryfall.com/cards/named?fuzzy=Quakestrider+Ceratops&format=image&version=normal" alt="Quakestrider Ceratops"><span>Quakestrider Ceratops · 12/8</span></div>
+        <div class="card"><img src="images/Gigantosaurus.jpg" alt="Gigantosaurus"><span>Gigantosaurus · 10/10</span></div>
+        <div class="card"><img src="https://api.scryfall.com/cards/named?fuzzy=Terrian+World+Tyrant&format=image&version=normal" alt="Terrian, World Tyrant"><span>Terrian, World Tyrant · 9/7</span></div>
+        <div class="card"><img src="images/Quilled Slagwurm.jpg" alt="Quilled Slagwurm"><span>Quilled Slagwurm · 8/8</span></div>
+        <div class="card"><img src="images/Vorstclaw.jpg" alt="Vorstclaw"><span>Vorstclaw · 7/7</span></div>
+        <div class="card"><img src="images/Primordial Wurm.jpg" alt="Primordial Wurm"><span>Primordial Wurm · 7/6</span></div>
+        <div class="card"><img src="images/Leatherback Baloth.jpg" alt="Leatherback Baloth"><span>Leatherback Baloth · 4/5</span></div>
+        <div class="card"><img src="images/Alpine Grizzly.jpg" alt="Alpine Grizzly"><span>Alpine Grizzly · 4/2</span></div>
+        <div class="card"><img src="images/Kalonian Tusker.jpg" alt="Kalonian Tusker"><span>Kalonian Tusker · 3/3</span></div>
+        <div class="card"><img src="images/Terrain Elemental.jpg" alt="Terrain Elemental"><span>Terrain Elemental · 3/3</span></div>
+        <div class="card"><img src="images/Orazca Frillback.jpg" alt="Orazca Frillback"><span>Orazca Frillback · 3/3</span></div>
+        <div class="card"><img src="images/Swordwise Centaur.jpg" alt="Swordwise Centaur"><span>Swordwise Centaur · 3/2</span></div>
+    </div>
+
+    <div class="box">
+        <strong>The math with Ruxa + Muraganda Petroglyphs (+3/+3 total):</strong> Quakestrider Ceratops (12/8) → 15/11. Gigantosaurus (10/10) → 13/13. Terrian, World Tyrant (9/7) → 12/10. Quilled Slagwurm (8/8) → 11/11. Vorstclaw (7/7) → 10/10. These power numbers interact explosively with Traverse the Outlands and Selvala, Heart of the Wilds. A 15-power Quakestrider Ceratops taps Selvala for 15 mana and Traverse the Outlands fetches up to 15 forests in a single spell.
+    </div>
+
+    <div class="box tip">
+        <strong>Ruxa's unblocked damage ability</strong> means your vanilla creatures deal their full power to the player regardless of how many creatures block them. An opponent throwing three creatures in front of your Quakestrider Ceratops (15/11 under Ruxa + Muraganda) still takes 15 damage. Combined with Dolmen Gate — which prevents all combat damage to your attacking creatures — your vanilla herd attacks with full damage output and zero risk of losing creatures to blocks. This makes chump blocking completely irrelevant against this deck.
+    </div>
+
+    <div class="box tip">
+        <strong>Lair of the Hydra</strong> is a land that can be activated to become an X/X Hydra with no abilities until end of turn (cost: 2G + X). Because it has no abilities, it gets Ruxa's +1/+1 and Muraganda's +2/+2 — so activating for X=10 creates a 13/13. On a mana-rich late game turn, activate it before combat to create a massive surprise attacker, or tap it into Selvala for a huge mana spike. Treat it as a mana sink when you have leftover mana at end of an opponent's turn.
+    </div>
+
+    <div class="box tip">
+        <strong>Saproling Symbiosis</strong> creates a 1/1 Saproling token for each creature you control. <strong>Tendershoot Dryad</strong> creates one at the beginning of every upkeep — including all three opponents' — for free each turn cycle. Saproling tokens have no abilities, so they are vanilla creatures that benefit fully from Ruxa and Muraganda: a plain 1/1 Saproling becomes a 4/4 under both anthems. With Tendershoot Dryad's City's Blessing bonus active (easy to achieve in Commander), they become 6/6s. Use Saproling Symbiosis when you have a large board to instantly create an overwhelming number of anthem-pumped attackers.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     ANTHEM STACK
+══════════════════════════════════════ -->
+<section id="anthems">
+    <h2>Anthem Stack</h2>
+    <p>The deck runs multiple global pump effects. Ruxa and Muraganda Petroglyphs only affect vanilla creatures, but several others boost everything green — keeping your support creatures competitive too. Stack enough anthems and even your 3/3 utility creatures become major threats.</p>
+
+    <h3>Vanilla-Only Anthems</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Muraganda Petroglyphs.jpg" alt="Muraganda Petroglyphs"><span>Muraganda Petroglyphs · +2/+2</span></div>
+    </div>
+    <p>Combined with Ruxa's static effect (+1/+1), this is +3/+3 total on every no-ability creature before any other anthem applies.</p>
+
+    <h3>Broad Anthems (all green creatures)</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Sylvan Anthem.jpg" alt="Sylvan Anthem"><span>Sylvan Anthem · +1/+1 + scry</span></div>
+        <div class="card"><img src="images/Gaea%2527s Anthem.jpg" alt="Gaea's Anthem"><span>Gaea's Anthem · +1/+1</span></div>
+        <div class="card"><img src="images/Hall of Triumph.jpg" alt="Hall of Triumph"><span>Hall of Triumph · +1/+1</span></div>
+        <div class="card"><img src="images/Heraldic Banner.jpg" alt="Heraldic Banner"><span>Heraldic Banner · +1/+0 + taps for mana</span></div>
+        <div class="card"><img src="images/Renata Called to the Hunt.jpg" alt="Renata, Called to the Hunt"><span>Renata, Called to the Hunt · +1/+1 counters</span></div>
+    </div>
+
+    <h3>Combat Multipliers</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Unnatural Growth.jpg" alt="Unnatural Growth"><span>Unnatural Growth · doubles each combat</span></div>
+        <div class="card"><img src="images/Beastmaster Ascension.jpg" alt="Beastmaster Ascension"><span>Beastmaster Ascension · +5/+5 at 7 counters</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Unnatural Growth.jpg" alt="Unnatural Growth">
+        <div>
+            <h4>Unnatural Growth — The Game Ender</h4>
+            <p>At the beginning of each combat, double the power and toughness of each creature you control until end of turn. A Gigantosaurus that is already a 13/13 under Ruxa and Muraganda becomes a 26/26 when Unnatural Growth triggers. A 26-power creature tapping Selvala, Heart of the Wilds generates 26 mana. Traverse the Outlands after that combat puts every remaining forest in your library into play.</p>
+            <p>Unnatural Growth is the card that ends games. Once it resolves, any attack that gets through is lethal for at least one opponent. Even a single unblocked creature at those power levels represents 26 damage — more than enough to eliminate a player in one swing.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Beastmaster Ascension.jpg" alt="Beastmaster Ascension">
+        <div>
+            <h4>Beastmaster Ascension — Rush to Threshold</h4>
+            <p>Gets a quest counter whenever a creature you control attacks. After seven counters, all your creatures get +5/+5. In a deck that attacks every turn with multiple creatures, this reaches threshold by turn 2 or 3 after it resolves. The +5/+5 stacks on top of every other anthem — a Gigantosaurus under Ruxa, Muraganda, and Beastmaster Ascension is a 19/19 before Unnatural Growth even enters the picture.</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong>Full anthem stack (Ruxa + Muraganda + Sylvan Anthem + Gaea's Anthem + Hall of Triumph + Beastmaster Ascension):</strong> Vanilla creatures get +1+2+1+1+1+5 = <strong>+11/+11</strong>. Gigantosaurus (10/10) becomes a 21/21. Unnatural Growth then doubles that to a 42/42 at the start of combat. That is a one-hit kill on any player in Commander with room to spare.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     RAMP
+══════════════════════════════════════ -->
+<section id="ramp">
+    <h2>Ramp</h2>
+    <p>Mono-Green has access to the best mana acceleration in Commander. The deck ramps in three ways: spell-based land fetching, creature-based mana generation, and a powerful synergy between large creatures and payoff cards like Selvala and Traverse the Outlands.</p>
+
+    <h3>Land Fetching</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Sakura-Tribe Elder.jpg" alt="Sakura-Tribe Elder"><span>Sakura-Tribe Elder</span></div>
+        <div class="card"><img src="images/Cultivate.jpg" alt="Cultivate"><span>Cultivate</span></div>
+        <div class="card"><img src="images/Kodama%2527s Reach.jpg" alt="Kodama's Reach"><span>Kodama's Reach</span></div>
+        <div class="card"><img src="images/Nissa%2527s Pilgrimage.jpg" alt="Nissa's Pilgrimage"><span>Nissa's Pilgrimage</span></div>
+        <div class="card"><img src="images/Harvest Season.jpg" alt="Harvest Season"><span>Harvest Season</span></div>
+        <div class="card"><img src="images/Traverse the Outlands.jpg" alt="Traverse the Outlands"><span>Traverse the Outlands</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Traverse the Outlands.jpg" alt="Traverse the Outlands">
+        <div>
+            <h4>Traverse the Outlands — The Mana Explosion</h4>
+            <p>Search your library for up to X basic land cards where X is the greatest power among creatures you control, then put them onto the battlefield tapped. When your biggest creature is a 13/13 Gigantosaurus under Ruxa and Muraganda, this fetches up to thirteen forests in one spell. The mana floor for this card in the deck is four (a vanilla Leatherback Baloth without anthems). The ceiling is your entire remaining Forest supply. Cast this whenever you have a creature with power 8 or higher — waiting for the perfect moment means leaving mana on the table.</p>
+        </div>
+    </div>
+
+    <h3>Creature-Based Mana</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Selvala Heart of the Wilds.jpg" alt="Selvala, Heart of the Wilds"><span>Selvala, Heart of the Wilds</span></div>
+        <div class="card"><img src="images/Karametra%2527s Acolyte.jpg" alt="Karametra's Acolyte"><span>Karametra's Acolyte</span></div>
+        <div class="card"><img src="images/Leafkin Druid.jpg" alt="Leafkin Druid"><span>Leafkin Druid</span></div>
+        <div class="card"><img src="images/Nyx Lotus.jpg" alt="Nyx Lotus"><span>Nyx Lotus</span></div>
+        <div class="card"><img src="images/Heraldic Banner.jpg" alt="Heraldic Banner"><span>Heraldic Banner</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/Selvala Heart of the Wilds.jpg" alt="Selvala, Heart of the Wilds">
+        <div>
+            <h4>Selvala, Heart of the Wilds — The Mana Engine</h4>
+            <p>Whenever another creature enters, its controller may draw a card if its power is greater than each other creature's power on the battlefield. This means Selvala draws when a new creature enters with strictly the highest power — not just any large creature. Practically: the first big creature each turn draws a card, but casting a second Gigantosaurus when one is already in play does not. Tap: add X mana in any combination of colors where X equals the greatest power among creatures you control. In this deck Selvala routinely taps for 13–15 mana with an anthem stack assembled — enough to cast every creature remaining in your hand in a single turn. She is the most important support creature in the deck. Equip Lightning Greaves or Swiftfoot Boots to her immediately.</p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong>Harvest Season</strong> is most explosive when played at instant speed after combat. Tap your utility creatures before combat, attack with your vanilla beaters, then cast Harvest Season with all tapped creatures counted. In the mid game this routinely fetches 5–7 forests for three mana — sometimes more if you also tapped Karametra's Acolyte and Leafkin Druid before swinging.
+    </div>
+
+    <div class="box tip">
+        <strong>Rhonas's Monument</strong> reduces the cost of every green creature spell by one generic mana — significant when you are chaining four or five creatures in one turn. More importantly, whenever you cast a creature spell, a creature you control gains +2/+2 and trample until end of turn. Trample is the most important keyword for this deck: vanilla creatures have no built-in evasion, and opponents can chump-block indefinitely to soak your damage. Activate this trigger on your biggest attacker before swinging — combined with Ruxa's unblocked damage ability, the excess still goes through even when blocked, and now the full power goes to the player.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CARD DRAW
+══════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Draw</h2>
+    <p>Mono-Green's biggest weakness is card advantage. This deck addresses it with power-triggered draw that fires every time you cast a large creature, attack-triggered draw from Toski, and enormous one-shot draw spells that scale with your board size.</p>
+
+    <h3>Power-Triggered Draw</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Selvala Heart of the Wilds.jpg" alt="Selvala, Heart of the Wilds"><span>Selvala, Heart of the Wilds</span></div>
+        <div class="card"><img src="images/Garruk%2527s Packleader.jpg" alt="Garruk's Packleader"><span>Garruk's Packleader</span></div>
+        <div class="card"><img src="images/Elemental Bond.jpg" alt="Elemental Bond"><span>Elemental Bond</span></div>
+    </div>
+
+    <p>Selvala draws a card whenever a creature enters with strictly greater power than every other creature already on the battlefield — so the first large creature each turn draws, but a second copy of the same creature does not. Garruk's Packleader draws whenever a creature with power 3 or greater enters under your control. Elemental Bond does the same. With a hand full of Gigantosauri and Leatherback Baloths, every creature you cast triggers multiple draw effects simultaneously.</p>
+
+    <h3>Attack-Triggered Draw</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Toski Bearer of Secrets.jpg" alt="Toski, Bearer of Secrets"><span>Toski, Bearer of Secrets</span></div>
+        <div class="card"><img src="images/Hunter%2527s Insight.jpg" alt="Hunter's Insight"><span>Hunter's Insight</span></div>
+        <div class="card"><img src="images/Augur of Autumn.jpg" alt="Augur of Autumn"><span>Augur of Autumn</span></div>
+    </div>
+
+    <h3>Mass Draw Spells</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Rishkar%2527s Expertise.jpg" alt="Rishkar's Expertise"><span>Rishkar's Expertise</span></div>
+        <div class="card"><img src="images/Soul%2527s Majesty.jpg" alt="Soul's Majesty"><span>Soul's Majesty</span></div>
+        <div class="card"><img src="images/Shamanic Revelation.jpg" alt="Shamanic Revelation"><span>Shamanic Revelation</span></div>
+        <div class="card"><img src="images/Garruk Primal Hunter.jpg" alt="Garruk, Primal Hunter"><span>Garruk, Primal Hunter (−3)</span></div>
+        <div class="card"><img src="images/Mouth %252F%252F Feed.jpg" alt="Mouth // Feed"><span>Mouth // Feed</span></div>
+    </div>
+
+    <div class="row">
+        <img src="images/The Great Henge.jpg" alt="The Great Henge">
+        <div>
+            <h4>The Great Henge — The Draw Engine</h4>
+            <p>Costs 7GG, but is reduced by the power of your greatest creature. With a 13/13 Gigantosaurus on board it costs as little as zero mana. Taps for GG and places a +1/+1 counter on a creature each tap — counters do not add abilities, so vanilla creatures with counters still benefit from Ruxa and Muraganda. Whenever a nontoken creature enters under your control, you draw a card and gain 2 life — every vanilla creature you cast refills your hand. Cast it the turn you plan to chain creatures, using a large creature to dramatically reduce the cost.</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <strong>Rishkar's Expertise</strong> with a 13/13 Gigantosaurus on board draws thirteen cards and lets you cast a spell costing 5 or less for free. <strong>Soul's Majesty</strong> draws cards equal to the greatest power you control — easily 10–14 in the late game. <strong>Shamanic Revelation</strong> draws one card per creature you control, which with a full board is 6–8 cards minimum. These spells refill your hand entirely from nothing and put you immediately back into business after a board wipe.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     REMOVAL & PROTECTION
+══════════════════════════════════════ -->
+<section id="removal">
+    <h2>Removal &amp; Protection</h2>
+
+    <h3>Fight-Based Removal</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Primal Might.jpg" alt="Primal Might"><span>Primal Might</span></div>
+        <div class="card"><img src="images/Ram Through.jpg" alt="Ram Through"><span>Ram Through</span></div>
+    </div>
+
+    <p>Primal Might pumps your creature by X and fights another target creature — with a 13/13 Gigantosaurus you can pump for 0 and destroy virtually anything in Commander. Ram Through deals damage equal to your creature's power to any target, representing 13 damage for two mana when your Gigantosaurus is online. Both spells grow dramatically better the larger your creatures are, which is exactly what the rest of the deck is doing.</p>
+
+    <h3>Enchantment-Based Removal</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Song of the Dryads.jpg" alt="Song of the Dryads"><span>Song of the Dryads</span></div>
+        <div class="card"><img src="images/Kenrith%2527s Transformation.jpg" alt="Kenrith's Transformation"><span>Kenrith's Transformation</span></div>
+        <div class="card"><img src="images/Lignify.jpg" alt="Lignify"><span>Lignify</span></div>
+    </div>
+
+    <p>Song of the Dryads turns any permanent — creature, planeswalker, problematic land, opposing commander — into a Forest. It permanently disables the permanent without sending it to a graveyard. Kenrith's Transformation and Lignify convert threats into 3/3 or 0/4 vanilla creatures with no abilities, which also happens to lock out the commander's abilities for good while the aura stays attached.</p>
+
+    <h3>General Removal</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Beast Within.jpg" alt="Beast Within"><span>Beast Within</span></div>
+        <div class="card"><img src="images/Ezuri%2527s Predation.jpg" alt="Ezuri's Predation"><span>Ezuri's Predation</span></div>
+        <div class="card"><img src="images/Broken Wings.jpg" alt="Broken Wings"><span>Broken Wings</span></div>
+        <div class="card"><img src="images/Nature%2527s Claim.jpg" alt="Nature's Claim"><span>Nature's Claim</span></div>
+        <div class="card"><img src="images/Return to Nature.jpg" alt="Return to Nature"><span>Return to Nature</span></div>
+    </div>
+
+    <div class="box warn">
+        <strong>Ezuri's Predation</strong> is a board wipe you control. For each creature an opponent controls, you create a 4/4 green Beast token that immediately fights it. Under global anthems those tokens are often larger than whatever they're fighting. This wipes opponents' boards while simultaneously building yours — one of the most powerful and thematic sweepers in Mono-Green.
+    </div>
+
+    <h3>Protection</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Heroic Intervention.jpg" alt="Heroic Intervention"><span>Heroic Intervention</span></div>
+        <div class="card"><img src="images/Dolmen Gate.jpg" alt="Dolmen Gate"><span>Dolmen Gate</span></div>
+        <div class="card"><img src="images/Lightning Greaves.jpg" alt="Lightning Greaves"><span>Lightning Greaves</span></div>
+        <div class="card"><img src="images/Swiftfoot Boots.jpg" alt="Swiftfoot Boots"><span>Swiftfoot Boots</span></div>
+        <div class="card"><img src="images/Commander%27s Plate.jpg" alt="Commander's Plate"><span>Commander's Plate</span></div>
+        <div class="card"><img src="images/Blanchwood Armor.jpg" alt="Blanchwood Armor"><span>Blanchwood Armor</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Dolmen Gate</strong> prevents all combat damage that would be dealt to your attacking creatures. Your 13/13 Gigantosaurus cannot die in combat — no blocks kill it, no combat tricks destroy it. Combined with the size of your creatures, Dolmen Gate turns combat into pure damage output with zero downside. Attack with everything, every turn, with no fear of losing your creatures to blocks.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     GAME PLAN
+══════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Early Game (Turns 1–3) — Ramp Aggressively</h4>
+            <p>Prioritise hitting every land drop and getting ahead on mana. Sakura-Tribe Elder on turn 2 puts you immediately ahead. Cultivate and Kodama's Reach on turn 3 give you five mana on turn 4. Leafkin Druid and Karametra's Acolyte generate significant mana once your devotion to green climbs. Nissa's Pilgrimage is excellent if you already have three Forests. The goal is 6–7 mana available by turn 4 so you can cast Ruxa and a big vanilla creature in the same turn.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Mid Game (Turns 4–5) — Deploy the Engine</h4>
+            <p>Cast Ruxa, Patient Professor and immediately begin deploying vanilla creatures. Leatherback Baloth alongside Ruxa is already a 5/6 for three mana. Find and cast Selvala, Heart of the Wilds at the earliest opportunity — she generates more mana than anything else in the deck and draws you cards on every subsequent large creature. Look for Muraganda Petroglyphs to double Ruxa's effect. Equip Lightning Greaves or Swiftfoot Boots to Ruxa immediately to protect her from targeted removal.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Mid-Late Game (Turns 6–8) — Build the Board</h4>
+            <p>Tap Selvala for enormous mana and chain creatures into play from hand. Traverse the Outlands with a 10+ power creature puts most of your remaining forests into play in one spell — after this, commander tax is essentially irrelevant. Cast Rishkar's Expertise or Soul's Majesty to draw 10+ cards and refuel. Beastmaster Ascension reaches threshold quickly once you start attacking with 4–5 creatures per turn. Add Unnatural Growth when you can — the turn it comes down, every attacking creature doubles its stats. Begin targeting the most threatening opponent first.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Win — Run Them Over</h4>
+            <p>With Ruxa, Muraganda Petroglyphs, and Unnatural Growth all active, even three or four creatures represent 80+ total power in a single attack. Swing at opponents in threat-assessment order. If a board wipe lands, Ruxa's attack trigger returns your best vanilla creature from the graveyard on the next attack, and Bala Ged Recovery retrieves any key piece. Howl of the Night Pack on a 20-Forest board generates 20 wolf tokens ready to swing the following turn. Feed the Pack sacrifices your biggest creature into a matching number of 2/2 wolves. The deck's raw power is enough to end games in two or three attack steps once the anthems are assembled.</p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong>Sandwurm Convergence</strong> shuts off all flyers — no attacking with flying creatures — and generates a 5/5 Wurm token at the beginning of each of your end steps. In a deck that wins on the ground, Sandwurm Convergence removes the most common way opponents race past your creatures while quietly building your board for free every single turn.
+    </div>
+
+    <div class="box warn">
+        <strong>The weak point:</strong> This deck has almost no interaction on opponents' turns except Heroic Intervention. If an opponent is going to combo off, you cannot stop it with counterspells or instant removal. The plan is to be faster — attack before the combo player assembles their pieces. Prioritise the combo threat and eliminate them first, even if it means leaving a slower opponent at higher life.
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <strong>Ruxa, Patient Professor</strong> &nbsp;·&nbsp; Commander Deck Primer<br>
+    Mono-Green Vanilla Matters &nbsp;·&nbsp; G
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>

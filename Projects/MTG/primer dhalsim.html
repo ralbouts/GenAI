@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhalsim, Pliable Pacifist — Commander Deck Primer</title>
+    <style>
+        :root {
+            --bg:     #0d0800;
+            --bg2:    #150f04;
+            --bg3:    #1c1508;
+            --orange: #c2670a;
+            --orange2:#fb923c;
+            --text:   #f0e8d8;
+            --muted:  #8a7055;
+            --border: #2a1a08;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Georgia',serif; line-height:1.75; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(160deg, #080400 0%, #1a0e04 50%, #0d0800 100%);
+            border-bottom: 3px solid var(--orange);
+            padding: 70px 20px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 60%, rgba(194,103,10,.14) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--orange2);
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(194,103,10,.6);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .hero .sub {
+            color: var(--muted);
+            letter-spacing: 3px;
+            font-size: .95em;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .hero img {
+            width: min(280px, 80vw);
+            border-radius: 14px;
+            border: 3px solid var(--orange);
+            box-shadow: 0 0 50px rgba(194,103,10,.4);
+            position: relative;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            position: sticky; top:0; z-index:100;
+        }
+        nav ul { display:flex; flex-wrap:wrap; gap:16px; list-style:none; justify-content:center; max-width:1200px; margin:0 auto; }
+        nav a { color:var(--orange); text-decoration:none; font-size:.85em; letter-spacing:1px; transition:color .15s; }
+        nav a:hover { color:var(--orange2); }
+
+        /* ── LAYOUT ── */
+        .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+        section { padding:60px 0; border-bottom:1px solid var(--border); }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-size:1.8em; color:var(--orange2); letter-spacing:2px;
+            margin-bottom:18px;
+            display:flex; align-items:center; gap:14px;
+        }
+        h2::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--orange),transparent); }
+        h3 { color:var(--orange2); font-size:1.15em; margin:28px 0 10px; }
+        p  { margin-bottom:14px; }
+
+        /* ── STAT BOXES ── */
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin:28px 0; }
+        .stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+        .stat .n  { font-size:2.4em; color:var(--orange2); font-weight:bold; }
+        .stat .lbl{ font-size:.8em; color:var(--muted); letter-spacing:2px; }
+
+        /* ── CARD GRID ── */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+            gap:16px; margin:18px 0;
+        }
+        .card {
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:8px; text-align:center;
+            transition: transform .2s, border-color .2s;
+        }
+        .card:hover { transform:translateY(-6px) scale(1.03); border-color:var(--orange); z-index: 10; }
+        .card img   { width:100%; border-radius:7px; display:block; }
+        .card span  { display:block; margin-top:7px; font-size:.75em; color:var(--muted); }
+
+        /* ── CARD ROW (image + text) ── */
+        .row {
+            display:flex; gap:18px; align-items:flex-start;
+            background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+            padding:14px; margin:16px 0;
+        }
+        .row img  { width:140px; flex-shrink:0; border-radius:8px; }
+        .row h4   { color:var(--orange2); margin-bottom:6px; }
+        .row p    { font-size:.88em; color:#bbb; margin:0; }
+        @media(max-width:600px){ .row { flex-direction:column; } .row img { width:100%; max-width:220px; } }
+
+        /* ── CALLOUT BOXES ── */
+        .box { background:var(--bg2); border-left:4px solid var(--orange); border-radius:0 8px 8px 0; padding:16px 20px; margin:18px 0; }
+        .box.tip  { border-left-color:#4a90d9; }
+        .box.warn { border-left-color:#ef4444; }
+
+        /* ── STEPS ── */
+        .step { display:flex; gap:18px; align-items:flex-start; margin-bottom:24px; }
+        .step-num {
+            width:48px; height:48px; border-radius:50%; background:var(--orange); color:#000;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.3em; font-weight:bold; flex-shrink:0;
+        }
+        .step h4 { color:var(--orange2); margin-bottom:4px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background:var(--bg3); border-top:3px solid var(--orange);
+            padding:36px 20px; text-align:center; color:var(--muted); font-size:.85em;
+        }
+        footer strong { color:var(--orange2); }
+
+        /* ── MANA PIPS ── */
+        .pip {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.6);
+        }
+        .pip-w { background: #f5e6a0; color: #7a5500; border: 1.5px solid #c8a820; }
+        .pip-u { background: #1758c8; color: #c0deff; border: 1.5px solid #2e80ff; }
+        .pip-b { background: #2a1a3e; color: #c0a8f0; border: 1.5px solid #6030a0; }
+        .pip-r { background: #c02020; color: #ffc0c0; border: 1.5px solid #e04040; }
+        .pip-g { background: #186830; color: #90f0b0; border: 1.5px solid #26a84e; }
+        .pip-c { background: #464660; color: #d8d8f0; border: 1.5px solid #7878a8; }
+    
+        /* -- IMAGE HOVER ZOOM -- */
+        .card { overflow: visible; position: relative; }
+        .card img, .row img {
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0s;
+            position: relative;
+            z-index: 1;
+        }
+        .card img:hover {
+            transform: scale(2.4);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .row img:hover {
+            transform: scale(2.0);
+            z-index: 50;
+            box-shadow: 0 16px 56px rgba(0,0,0,.95);
+        }
+        .hero img { cursor: zoom-in; }
+
+        /* -- LIGHTBOX -- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(6px);
+        }
+        #lightbox.open { display: flex; }
+        #lightbox-img {
+            max-width: min(520px, 90vw);
+            max-height: 90vh;
+            border-radius: 16px;
+            border: 2px solid var(--orange);
+            box-shadow: 0 0 80px rgba(0,0,0,.6);
+            pointer-events: none;
+        }
+        #lightbox-close {
+            position: fixed;
+            top: 20px; right: 28px;
+            font-size: 2rem;
+            color: var(--orange);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            opacity: .8;
+            transition: opacity .15s;
+        }
+        #lightbox-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:20px;position:relative;">
+        <span class="pip pip-g">G</span>
+        <span class="pip pip-w">W</span>
+    </div>
+    <h1>DHALSIM, PLIABLE PACIFIST</h1>
+    <div class="sub">COMMANDER DECK PRIMER &nbsp;·&nbsp; SELESNYA TOUGHNESS MATTERS</div>
+    <div class="last-updated" style="color:var(--muted);font-size:.72em;letter-spacing:2px;margin:-18px 0 30px;position:relative;">LAST UPDATED: 03-07-2026</div>
+    <div style="color:var(--orange);letter-spacing:3px;font-size:.9em;margin-bottom:28px;position:relative;">AGGRO COMBO &nbsp;·&nbsp; TIMMY / JOHNNY</div>
+    <img src="images/Dhalsim Pliable Pacifist.jpg" alt="Dhalsim, Pliable Pacifist">
+</div>
+
+<!-- NAV -->
+<nav>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#commander">The Commander</a></li>
+        <li><a href="#toughness">Toughness Payoffs</a></li>
+        <li><a href="#spiders">The Spider Horde</a></li>
+        <li><a href="#evasion">Evasion Engine</a></li>
+        <li><a href="#draw">Card Draw</a></li>
+        <li><a href="#removal">Removal &amp; Protection</a></li>
+        <li><a href="#gameplan">Game Plan</a></li>
+    </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════
+     OVERVIEW
+══════════════════════════════════════ -->
+<section id="overview">
+    <h2>Overview</h2>
+    <p>
+        This is a Selesnya (Green/White) toughness matters Commander deck built around <strong>Dhalsim, Pliable Pacifist</strong>. The strategy looks deceptively fragile: a board of 1-power spiders and reach creatures that opponents feel comfortable blocking or ignoring. Then Sidar Kondo of Jamuraa makes them all unblockable, and a toughness-as-damage effect turns every 1/3, 1/4, and 1/5 into a creature dealing 3, 4, or 5 combat damage straight to opponents' faces.
+    </p>
+    <p>
+        What appears to be a casual spider tribal deck is actually a focused combo — creatures that hit harder than they look, evasion that can't be outgrown, and six redundant toughness payoffs that are nearly impossible to fully answer. Every creature you play is quietly loading a gun that your opponents won't see until it fires.
+    </p>
+
+    <div class="stats">
+        <div class="stat"><div class="n">100</div><div class="lbl">CARDS</div></div>
+        <div class="stat"><div class="n">2</div><div class="lbl">COLORS</div></div>
+        <div class="stat"><div class="n">35</div><div class="lbl">LANDS</div></div>
+        <div class="stat"><div class="n">6</div><div class="lbl">TOUGHNESS PAYOFFS</div></div>
+    </div>
+
+    <div class="box">
+        <strong>Threat Assessment:</strong> The deck has two pillars — toughness-as-damage and evasion. Opponents who try to answer one miss the other. Protect Sidar Kondo of Jamuraa and at least one toughness payoff at all times. Dusk/Dawn is your reset button: it wipes opponents' boards while leaving yours completely intact.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE COMMANDER
+══════════════════════════════════════ -->
+<section id="commander">
+    <h2>The Commander</h2>
+
+    <div class="row">
+        <img src="images/Dhalsim Pliable Pacifist.jpg" alt="Dhalsim, Pliable Pacifist">
+        <div>
+            <h4>Dhalsim, Pliable Pacifist &nbsp;·&nbsp; 1WW &nbsp;·&nbsp; 1/3 Legendary Human Monk</h4>
+            <p>Dhalsim has hexproof when he is not attacking, making him extremely hard to remove through targeted spells while he sits back and enables your board. He turns every reach creature you control into a toughness-matters attacker and draws a card whenever your creatures deal combat damage to a player — meaning a successful attack with five creatures draws five cards.</p>
+            <p>Because the vast majority of the deck's creatures have reach, Dhalsim's ability covers almost the entire board. He is not the only toughness payoff, but he is the glue that ties the whole strategy together while simultaneously fuelling your hand. Getting him down early and protecting him is the primary goal of every opening hand.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Sidar Kondo of Jamuraa.jpg" alt="Sidar Kondo of Jamuraa">
+        <div>
+            <h4>Sidar Kondo of Jamuraa &nbsp;·&nbsp; 2GW &nbsp;·&nbsp; 2/5 Legendary Human Knight</h4>
+            <p>The deck's second pillar. Sidar Kondo gives all your creatures with power 2 or less the ability to not be blocked by creatures with power 2 or less — and since almost everything in your deck has power 1, almost everything is unblockable through normal boards. A 1/5 spider dealing 5 toughness damage that can't be blocked is a legitimate threat. A full board of them is a one-turn kill. Sidar Kondo turns a collection of spiders that opponents were comfortable ignoring into an unstoppable wrecking crew.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TOUGHNESS PAYOFFS
+══════════════════════════════════════ -->
+<section id="toughness">
+    <h2>Toughness Payoffs</h2>
+    <p>The deck runs six cards that convert high toughness into combat damage. This level of redundancy means you can lose two or three of them to removal and still execute the strategy. You need exactly one in play alongside Sidar Kondo to start winning.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Assault Formation.jpg" alt="Assault Formation"><span>Assault Formation</span></div>
+        <div class="card"><img src="images/Huatli the Sun%2527s Heart.jpg" alt="Huatli, the Sun's Heart"><span>Huatli, the Sun's Heart</span></div>
+        <div class="card"><img src="images/Rasaad yn Bashir.jpg" alt="Rasaad yn Bashir"><span>Rasaad yn Bashir</span></div>
+        <div class="card"><img src="images/Baldin Century Herdmaster.jpg" alt="Baldin, Century Herdmaster"><span>Baldin, Century Herdmaster</span></div>
+        <div class="card"><img src="images/Tapestry Warden.jpg" alt="Tapestry Warden"><span>Tapestry Warden</span></div>
+    </div>
+
+    <div class="box">
+        <strong>How they stack:</strong> Multiple toughness payoffs in play at the same time do not stack the damage — a 1/5 spider still deals 5 damage, not 10. But redundancy matters: having three or four of these in play means opponents need three or four answers just to neutralise the strategy, and you only need one to stay on the board.
+    </div>
+
+    <div class="row">
+        <img src="images/Assault Formation.jpg" alt="Assault Formation">
+        <div>
+            <h4>Assault Formation &nbsp;·&nbsp; 1G &nbsp;·&nbsp; Enchantment</h4>
+            <p>Creatures assign combat damage equal to their toughness. Also gives each creature +0/+1 and lets you pay {G} to have creatures assign toughness damage for just one turn — useful for sudden alpha strikes opponents don't see coming. The cheapest and most efficient toughness enabler in the deck at two mana.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Huatli the Sun%2527s Heart.jpg" alt="Huatli, the Sun's Heart">
+        <div>
+            <h4>Huatli, the Sun's Heart &nbsp;·&nbsp; 2G &nbsp;·&nbsp; Legendary Planeswalker</h4>
+            <p>A static ability — all creatures assign damage equal to their toughness — on a planeswalker that is very hard to answer cleanly. Opponents must attack through or use targeted removal. The -1 gains you life equal to a target creature's toughness, which synergises with your high-toughness board and pads your life total significantly over multiple turns.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Rasaad yn Bashir.jpg" alt="Rasaad yn Bashir">
+        <div>
+            <h4>Rasaad yn Bashir &nbsp;·&nbsp; 2W &nbsp;·&nbsp; 0/3 Legendary Human Monk</h4>
+            <p>A creature-based toughness enabler — all your creatures assign combat damage equal to their toughness. At 0 power he is himself a toughness-matters creature, dealing 3 damage unblocked through Sidar Kondo. He is easier to remove than an enchantment but also easier to recast and harder to interact with at instant speed.</p>
+        </div>
+    </div>
+
+    <h3>The Secret Weapon</h3>
+    <div class="row">
+        <img src="images/The Walls of Ba Sing Se.jpg" alt="The Walls of Ba Sing Se">
+        <div>
+            <h4>The Walls of Ba Sing Se &nbsp;·&nbsp; {8} &nbsp;·&nbsp; 0/30 Legendary Artifact Creature — Wall</h4>
+            <p>The most powerful threat in the deck once Assault Formation is active. Walls cannot normally attack — but Assault Formation's {0} activated ability lets any creature with Defender attack as though it didn't have Defender. A 0/30 that assigns damage equal to its toughness deals 30 damage in a single swing. With Sidar Kondo of Jamuraa in play, power 0 means nothing with power 2 or less can block it — in most Commander games, that is the entire opposing board. One unblocked hit ends any player's game.</p>
+            <p>Before Assault Formation arrives, The Walls earns its slot through protection alone. The moment it resolves, every other permanent you control gains indestructible — your spiders, your enchantments, Sidar Kondo, Dhalsim. Board wipes stop working on your side. Opponents must kill The Walls itself to break the effect. Eight mana is steep, but the floor is full board protection and the ceiling is a one-swing kill.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     THE SPIDER HORDE
+══════════════════════════════════════ -->
+<section id="spiders">
+    <h2>The Spider Horde</h2>
+    <p>The backbone of the deck is a web of reach creatures — mostly spiders — that are perfectly positioned for the strategy. Nearly all have power 1 (unblockable through Sidar Kondo) and toughness 3 to 5 (lethal damage output through toughness payoffs). Reach means Dhalsim's ability covers them directly. They look like wall creatures. They attack for 3 to 5 damage unblocked.</p>
+
+    <div class="grid">
+        <div class="card"><img src="images/Sporecap Spider.jpg" alt="Sporecap Spider"><span>Sporecap Spider · 1/5</span></div>
+        <div class="card"><img src="images/Hitchclaw Recluse.jpg" alt="Hitchclaw Recluse"><span>Hitchclaw Recluse · 1/5</span></div>
+        <div class="card"><img src="images/Sporeweb Weaver.jpg" alt="Sporeweb Weaver"><span>Sporeweb Weaver · 1/4</span></div>
+        <div class="card"><img src="images/Chainweb Aracnir.jpg" alt="Chainweb Aracnir"><span>Chainweb Aracnir · 1/4</span></div>
+        <div class="card"><img src="images/Tower Winder.jpg" alt="Tower Winder"><span>Tower Winder · 1/4</span></div>
+        <div class="card"><img src="images/Canopy Spider.jpg" alt="Canopy Spider"><span>Canopy Spider · 1/3</span></div>
+        <div class="card"><img src="images/Juvenile Gloomwidow.jpg" alt="Juvenile Gloomwidow"><span>Juvenile Gloomwidow · 1/3</span></div>
+        <div class="card"><img src="images/Oran-Rief Recluse.jpg" alt="Oran-Rief Recluse"><span>Oran-Rief Recluse · 1/3</span></div>
+        <div class="card"><img src="images/Ruins Recluse.jpg" alt="Ruins Recluse"><span>Ruins Recluse · 1/3</span></div>
+        <div class="card"><img src="images/Snarespinner.jpg" alt="Snarespinner"><span>Snarespinner · 1/3</span></div>
+        <div class="card"><img src="images/Arasta of the Endless Web.jpg" alt="Arasta of the Endless Web"><span>Arasta · 2/4 + tokens</span></div>
+        <div class="card"><img src="images/Twin-Silk Spider.jpg" alt="Twin-Silk Spider"><span>Twin-Silk Spider · spawns 1/2s</span></div>
+    </div>
+
+    <div class="box">
+        <strong>The math:</strong> With Sidar Kondo and one toughness payoff active, a full attack with five 1/4 spiders deals 20 combat damage — unblocked — to a single opponent. Two opponents sharing that damage still takes 10 each. An 1/5 Sporecap Spider or Hitchclaw Recluse is effectively a 5-power unblockable creature that your opponents spent the early game ignoring.
+    </div>
+
+    <h3>Key Non-Spider Reach Creatures</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Ohran Frostfang.jpg" alt="Ohran Frostfang"><span>Ohran Frostfang · 2/6</span></div>
+        <div class="card"><img src="images/Thornweald Archer.jpg" alt="Thornweald Archer"><span>Thornweald Archer · 1/2 deathtouch</span></div>
+        <div class="card"><img src="images/Dragon Sniper.jpg" alt="Dragon Sniper"><span>Dragon Sniper · 1/1 deathtouch</span></div>
+        <div class="card"><img src="images/Skyshooter.jpg" alt="Skyshooter"><span>Skyshooter · 1/3</span></div>
+        <div class="card"><img src="images/Ezuri%2527s Archers.jpg" alt="Ezuri's Archers"><span>Ezuri's Archers · 1/3</span></div>
+        <div class="card"><img src="images/Arboreal Grazer.jpg" alt="Arboreal Grazer"><span>Arboreal Grazer · 0/3</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Thornweald Archer and Dragon Sniper</strong> have deathtouch. With Sidar Kondo they are unblockable, but if they do get blocked they kill whatever blocks them. With toughness payoffs they deal 2 and 1 damage respectively — less impressive — but deathtouch on connection with a player is still damage, and deathtouch in blocks makes your whole board a threat to attack into.
+    </div>
+
+    <h3>Spider Token Generation</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Arasta of the Endless Web.jpg" alt="Arasta of the Endless Web"><span>Arasta of the Endless Web</span></div>
+        <div class="card"><img src="images/Arachnogenesis.jpg" alt="Arachnogenesis"><span>Arachnogenesis</span></div>
+        <div class="card"><img src="images/Twin-Silk Spider.jpg" alt="Twin-Silk Spider"><span>Twin-Silk Spider</span></div>
+    </div>
+
+    <p>Arasta creates a 1/2 spider token whenever an opponent casts an instant or sorcery — free board presence that punishes interaction. Arachnogenesis creates one 1/2 spider token per attacking creature and prevents all combat damage. Twin-Silk Spider enters as two 1/2 spiders. Every token is a reach body, a potential toughness-damage attacker, and a Sidar Kondo-eligible unblockable threat.</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     EVASION ENGINE
+══════════════════════════════════════ -->
+<section id="evasion">
+    <h2>Evasion Engine</h2>
+    <p>The toughness-as-damage strategy only matters if your creatures can connect. The deck has two dedicated evasion pieces and one powerful anti-threat card that keeps the lane clear.</p>
+
+    <div class="row">
+        <img src="images/Sidar Kondo of Jamuraa.jpg" alt="Sidar Kondo of Jamuraa">
+        <div>
+            <h4>Sidar Kondo of Jamuraa — Primary Evasion</h4>
+            <p>Creatures you control with power 2 or less can't be blocked by creatures with power 2 or less. In a typical Commander game where opponents build boards of 3/3s, 4/4s, and bigger, every single one of your 1-power creatures walks through unchallenged. Sidar Kondo is the most important non-commander piece in the deck. Keep him alive at all costs — he is the reason the entire spider horde connects.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Champion of Lambholt.jpg" alt="Champion of Lambholt">
+        <div>
+            <h4>Champion of Lambholt — Secondary Evasion</h4>
+            <p>Gets a +1/+1 counter whenever a creature enters the battlefield under your control. Creatures with power less than the Champion's power can't block your creatures. In a deck that is constantly playing creatures and generating spider tokens, the Champion grows quickly. A Champion at 4 counters means nothing with power 4 or less can block your board — which in many games is everything your opponents have.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <img src="images/Noetic Scales.jpg" alt="Noetic Scales">
+        <div>
+            <h4>Noetic Scales — Board Control</h4>
+            <p>At the beginning of each player's upkeep, they must return a creature they control with power greater than the number of cards in their hand to its owner's hand. Your 1-power creatures are almost never at risk — you only need 2 cards in hand. Opponents running out of cards while controlling their 5/5 or 6/6 threats will see those threats bounced back every single turn. Noetic Scales is a soft lock against big-creature decks that compounds over time, quietly clearing the path for your entire board.</p>
+        </div>
+    </div>
+
+    <div class="box warn">
+        <strong>Protecting evasion:</strong> If both Sidar Kondo and Champion of Lambholt are removed, your 1-power creatures are blockable again. Your toughness payoffs still work — your 1/5 spider still deals 5 damage — but it trades with whatever blocks it. Keep Divine Resilience or Restoration Magic up when Sidar Kondo is on the battlefield. He is the hardest card to replace.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CARD DRAW
+══════════════════════════════════════ -->
+<section id="draw">
+    <h2>Card Draw</h2>
+    <p>The draw package is built around connecting with attacks — once the board is assembled and Sidar Kondo is live, a full swing draws massive cards. Early game draw comes from selective filtering that digs for creatures and enchantments.</p>
+
+    <h3>Attack-Based Draw</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Toski Bearer of Secrets.jpg" alt="Toski, Bearer of Secrets"><span>Toski, Bearer of Secrets</span></div>
+        <div class="card"><img src="images/Ohran Frostfang.jpg" alt="Ohran Frostfang"><span>Ohran Frostfang</span></div>
+    </div>
+
+    <div class="box">
+        <strong>Toski + Ohran Frostfang + Sidar Kondo</strong> is the engine. Toski is indestructible, must attack, and draws a card whenever any creature you control deals combat damage to a player. Ohran Frostfang does the same. With five unblockable spiders hitting a player, that is five Toski triggers and five Frostfang triggers — ten cards in one attack step. This refills your hand completely and gives you fuel to rebuild after any board wipe.
+    </div>
+
+    <h3>Filtering &amp; Selection</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Benefaction of Rhonas.jpg" alt="Benefaction of Rhonas"><span>Benefaction of Rhonas</span></div>
+        <div class="card"><img src="images/Commune with the Gods.jpg" alt="Commune with the Gods"><span>Commune with the Gods</span></div>
+        <div class="card"><img src="images/Adventure Awaits.jpg" alt="Adventure Awaits"><span>Adventure Awaits</span></div>
+        <div class="card"><img src="images/Malevolent Rumble.jpg" alt="Malevolent Rumble"><span>Malevolent Rumble</span></div>
+        <div class="card"><img src="images/Invasion of Ixalan.jpg" alt="Invasion of Ixalan"><span>Invasion of Ixalan</span></div>
+        <div class="card"><img src="images/Growing Rites of Itlimoc.jpg" alt="Growing Rites of Itlimoc"><span>Growing Rites of Itlimoc</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Benefaction of Rhonas</strong> is the best of the filtering spells here — it looks at the top 6 cards and lets you take both an enchantment and a creature. That means it can simultaneously find a toughness payoff (Assault Formation) and a spider in one card, which is exactly what the deck needs in the mid game.
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     REMOVAL & PROTECTION
+══════════════════════════════════════ -->
+<section id="removal">
+    <h2>Removal &amp; Protection</h2>
+
+    <h3>The Crown Jewel — Dusk // Dawn</h3>
+    <div class="row">
+        <img src="images/Dusk %252F%252F Dawn.jpg" alt="Dusk // Dawn">
+        <div>
+            <h4>Dusk // Dawn — One-Sided Board Wipe</h4>
+            <p>Dusk destroys all creatures with power 3 or greater. Your entire board has power 1 or 2 — nothing dies on your side. Opponents lose their biggest threats. Dawn is the aftermath: return all creatures with power 2 or less from your graveyard to hand, then exile Dawn. After a wipe you rebuild instantly. This is the most powerful single card in the deck — a board wipe that leaves you untouched and a recovery spell rolled into one.</p>
+        </div>
+    </div>
+
+    <h3>Other Removal</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Grasp of Fate.jpg" alt="Grasp of Fate"><span>Grasp of Fate</span></div>
+        <div class="card"><img src="images/Searing Light.jpg" alt="Searing Light"><span>Searing Light</span></div>
+        <div class="card"><img src="images/Last Breath.jpg" alt="Last Breath"><span>Last Breath</span></div>
+        <div class="card"><img src="images/Druid of Purification.jpg" alt="Druid of Purification"><span>Druid of Purification</span></div>
+        <div class="card"><img src="images/Razorgrass Ambush.jpg" alt="Razorgrass Ambush"><span>Razorgrass Ambush</span></div>
+    </div>
+
+    <div class="box tip">
+        <strong>Searing Light</strong> destroys any creature with toughness 5 or greater — a somewhat unusual removal spell that is perfectly positioned here. Your 1-power creatures have high toughness, but you are never targeting your own board. Opponents running Doran, Loxodon Smiter, or large defensive creatures are primary targets. Be aware that your own Sporecap Spider (1/5) and Hitchclaw Recluse (1/5) are valid targets for opponents who have access to this effect.
+    </div>
+
+    <h3>Fog &amp; Defensive Tools</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Arachnogenesis.jpg" alt="Arachnogenesis"><span>Arachnogenesis</span></div>
+        <div class="card"><img src="images/Nature%2527s Will.jpg" alt="Nature's Will"><span>Nature's Will</span></div>
+    </div>
+
+    <div class="box">
+        <strong>Arachnogenesis</strong> is both a fog and a board builder. When an opponent swings everything at you, create X 1/2 spider tokens where X is the number of attacking creatures, then prevent all combat damage this turn. You walk away from the attack with a bigger board than you started with. Every token is a future Sidar Kondo unblockable threat.
+    </div>
+
+    <div class="box">
+        <strong>Nature's Will</strong> with Sidar Kondo active is effectively a one-sided Time Walk. When your power-2-or-less creatures deal combat damage to a player, tap all lands that player controls and add mana equal to the number of basic lands you control. After your attack their mana is gone for the turn — they cannot play removal, block during your second main phase, or respond meaningfully. You gain mana, they lose it.
+    </div>
+
+    <h3>Protection</h3>
+    <div class="grid">
+        <div class="card"><img src="images/Divine Resilience.jpg" alt="Divine Resilience"><span>Divine Resilience</span></div>
+        <div class="card"><img src="images/Restoration Magic.jpg" alt="Restoration Magic"><span>Restoration Magic</span></div>
+        <div class="card"><img src="images/The Walls of Ba Sing Se.jpg" alt="The Walls of Ba Sing Se"><span>The Walls of Ba Sing Se</span></div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     GAME PLAN
+══════════════════════════════════════ -->
+<section id="gameplan">
+    <h2>Game Plan</h2>
+
+    <div class="step">
+        <div class="step-num">1</div>
+        <div>
+            <h4>Early Game (Turns 1–3) — Build the Web</h4>
+            <p>Play cheap reach creatures and ramp. Arboreal Grazer on turn 1 accelerates your land drops and blocks flyers. Jaspera Sentinel, Poison Dart Frog, and Bugenhagen all generate mana in addition to being reach bodies on board. Dragon Sniper (1/1 reach deathtouch vigilance) on turn 1 is an excellent deterrent that opponents cannot attack into safely. The goal is a board of 3–5 low-power reach creatures by turn 4 and at least one toughness payoff or Sidar Kondo ready to cast.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">2</div>
+        <div>
+            <h4>Mid Game (Turns 4–5) — Flip the Switch</h4>
+            <p>Deploy Dhalsim and either Sidar Kondo of Jamuraa or a toughness-as-damage effect. Once both pillars are in play — evasion and toughness damage — begin attacking. Your 1/4 and 1/5 spiders are now unblockable 4- and 5-damage threats. Dhalsim draws a card for each creature that connects. A board of five unblockable reach creatures draws five cards per turn cycle and deals 15–25 damage. Use Benefaction of Rhonas or Commune with the Gods if you need to find a toughness payoff or Sidar Kondo.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">3</div>
+        <div>
+            <h4>Engine Running (Turns 5–7) — Control the Board</h4>
+            <p>Keep adding creatures. Arasta of the Endless Web generates free spider tokens every time an opponent casts an instant or sorcery — opponents who try to interact with you are building your board for you. Use Noetic Scales to bounce opponents' large threats turn after turn. If someone tries to board wipe, hold up Divine Resilience or Restoration Magic. If you do lose the board, Dusk/Dawn leaves your side intact and returns your graveyard to hand. Champion of Lambholt grows every turn as creatures enter, eventually making your board unblockable by everything opponents can deploy.</p>
+        </div>
+    </div>
+
+    <div class="step">
+        <div class="step-num">4</div>
+        <div>
+            <h4>Win — The Unblockable Strike</h4>
+            <p>With Sidar Kondo, a toughness payoff, and a full board of 1/3 to 1/5 reach creatures, swing at whichever opponent is most dangerous first. Toski and Ohran Frostfang refuel your hand as you connect. Bar the Door, Tower Defense, and Solidarity are instant-speed toughness pumps that surprise opponents mid-combat — Solidarity with 8 spiders gives each +0/+8, turning every 1/5 into a 1/13 dealing 13 damage, a one-swing kill on any player. Nature's Will locks out their response after the attack. If the board gets answered, Dawn returns your whole army to hand and you rebuild next turn.</p>
+        </div>
+    </div>
+
+    <div class="box tip">
+        <strong>Bar the Door</strong> (+0/+4 to all creatures, draw a card), <strong>Tower Defense</strong> (+0/+5 to all creatures, gain reach), and <strong>Solidarity</strong> (+0/+X where X = creatures sharing a type) are your surprise pump spells. Cast one during your declare attackers step after Sidar Kondo has made everything unblockable. Solidarity is the most explosive — with 8 spiders on board each gets +0/+8, turning a 1/5 into a 1/13 dealing 13 damage. Five unblockable spiders hitting for 13 each is 65 damage in one swing. Opponents who let it through thinking their life total is safe will not see it coming.
+    </div>
+
+    <div class="box warn">
+        <strong>The one rule:</strong> Never attack with Dhalsim unless he is the last attacker needed to close the game. He has hexproof only while not attacking — the moment he enters combat he becomes a target for any removal spell your opponent is holding. Keep him back, let the spiders do the work, and only swing with him when it is lethal or he is protected.
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <strong>Dhalsim, Pliable Pacifist</strong> &nbsp;·&nbsp; Commander Deck Primer<br>
+    Selesnya Toughness Matters &nbsp;·&nbsp; G/W
+</footer>
+
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+    <button id="lightbox-close" aria-label="Close">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+    var lb      = document.getElementById('lightbox');
+    var lbImg   = document.getElementById('lightbox-img');
+    var lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('click', function (e) {
+            e.stopPropagation();
+            lbImg.src = img.src;
+            lbImg.alt = img.alt;
+            lb.classList.add('open');
+        });
+    });
+
+    function closeLB() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLB);
+    lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLB(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLB(); });
+}());
+</script>
+
+</body>
+</html>

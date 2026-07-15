@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTG Swap Sheet — Physical Deck Upgrades</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0d0d;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+      border-bottom: 2px solid #333;
+      padding: 36px 40px 28px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    header p {
+      color: #888;
+      margin-top: 6px;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+    }
+
+    .progress-bar-wrap {
+      max-width: 680px;
+      margin: 28px auto 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 8px;
+    }
+
+    .progress-label span:last-child {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .progress-track {
+      background: #222;
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #2d8f4e, #3dbb6a);
+      transition: width 0.4s ease;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #111;
+      border-bottom: 1px solid #222;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 10px 24px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #888;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    nav a:hover { color: #fff; border-color: #333; }
+
+    main {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    .deck-section { margin-bottom: 56px; }
+
+    .deck-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .deck-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .deck-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #fff;
+    }
+
+    .deck-header .commander {
+      font-size: 0.8rem;
+      color: #888;
+      margin-left: auto;
+      letter-spacing: 0.04em;
+    }
+
+    .deck-header .count-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      color: #aaa;
+      white-space: nowrap;
+    }
+
+    .swap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swap-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #141414;
+      border: 1px solid #1f1f1f;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .swap-row:hover {
+      background: #1a1a1a;
+      border-color: #2e2e2e;
+    }
+
+    .swap-row.done {
+      background: #0e1a12;
+      border-color: #1d3626;
+      opacity: 0.75;
+    }
+
+    .swap-row.done .in-card,
+    .swap-row.done .out-card {
+      text-decoration: line-through;
+    }
+
+    .swap-row.done .swap-checkbox {
+      background: #2d8f4e;
+      border-color: #2d8f4e;
+    }
+
+    .swap-row.done .swap-checkbox::after {
+      content: '✓';
+      color: #fff;
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+
+    .swap-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid #444;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .swap-body {
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .out-card { color: #fca5a5; font-weight: 600; }
+    .out-card.none { color: #555; font-weight: 400; font-style: italic; }
+    .in-card  { color: #86efac; font-weight: 600; }
+    .swap-arrow { color: #555; font-size: 0.85rem; }
+
+    .tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-owned { background: #1a1a28; color: #93c5fd; border: 1px solid #252540; }
+    .tag-cutonly { background: #3d1515; color: #f87171; border: 1px solid #5a2020; }
+
+    .box {
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #151515;
+      padding: 14px 18px;
+      margin: 14px 0 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #aaa;
+    }
+
+    .box.warn { border-color: #5a3a10; background: #1a1206; }
+    .box.warn strong { color: #e8a832; }
+    .box.binder { border-color: #252540; background: #0e0e1a; }
+    .box.binder strong { color: #93c5fd; }
+
+    .reset-btn {
+      display: block;
+      margin: 32px auto 0;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #888;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .reset-btn:hover {
+      border-color: #555;
+      color: #bbb;
+    }
+
+    footer {
+      text-align: center;
+      color: #444;
+      font-size: 0.8rem;
+      margin-top: 60px;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Swap Sheet</h1>
+  <p>Physical deck upgrades — pull the red card, sleeve the green one</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span>Swaps done</span>
+      <span id="progress-text">0 / 59</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="#omnath">🌊 Omnath (5)</a>
+  <a href="#yurlok">🌿 Yurlok (5)</a>
+  <a href="#konrad">💀 Konrad (7)</a>
+  <a href="#ruxa">🐻 Ruxa (14)</a>
+  <a href="#dinos">🦕 Dinos (28)</a>
+</nav>
+
+<main>
+
+  <!-- ── OMNATH ─────────────────────────────────────────────── -->
+  <div class="deck-section" id="omnath">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#0d9488;"></div>
+      <h2>Omnath, Locus of Creation</h2>
+      <span class="commander">WURG · Landfall Combo</span>
+      <span class="count-badge" id="omnath-count">0 / 5</span>
+    </div>
+    <div class="swap-list">
+      <div class="swap-row" data-deck="omnath" data-id="omnath-1" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Splendid Reclamation</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Lumra, Bellow of the Woods</span></div>
+      </div>
+      <div class="swap-row" data-deck="omnath" data-id="omnath-2" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Moraug, Fury of Akoum</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Traveling Chocobo</span></div>
+      </div>
+      <div class="swap-row" data-deck="omnath" data-id="omnath-3" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Sylvan Awakening</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Twinflame Travelers</span></div>
+      </div>
+      <div class="swap-row" data-deck="omnath" data-id="omnath-4" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Midnight Clock</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Ruin Ghost</span><span class="tag tag-owned">already owned</span></div>
+      </div>
+      <div class="swap-row" data-deck="omnath" data-id="omnath-5" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Zacama, Primal Calamity</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Sterling Grove</span><span class="tag tag-owned">already owned</span></div>
+      </div>
+    </div>
+    <div class="box">Ruin Ghost and Sterling Grove were not in this order — you already own them, so grab both from your collection when doing these swaps.</div>
+  </div>
+
+  <!-- ── YURLOK ─────────────────────────────────────────────── -->
+  <div class="deck-section" id="yurlok">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#16a34a;"></div>
+      <h2>Yurlok of Scorch Thrash</h2>
+      <span class="commander">Jund · Group Slug Enchantress</span>
+      <span class="count-badge" id="yurlok-count">0 / 5</span>
+    </div>
+    <div class="swap-list">
+      <div class="swap-row" data-deck="yurlok" data-id="yurlok-1" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Structural Assault</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Repercussion</span></div>
+      </div>
+      <div class="swap-row" data-deck="yurlok" data-id="yurlok-2" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Tectonic Instability</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Rain of Gore</span></div>
+      </div>
+      <div class="swap-row" data-deck="yurlok" data-id="yurlok-3" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Exquisite Blood</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Havoc Festival</span></div>
+      </div>
+      <div class="swap-row" data-deck="yurlok" data-id="yurlok-4" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Stoneshaker Shaman</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Argothian Enchantress</span></div>
+      </div>
+      <div class="swap-row" data-deck="yurlok" data-id="yurlok-5" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Relic of Progenitus</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Bojuka Bog</span></div>
+      </div>
+    </div>
+    <div class="box">Exquisite Blood goes to the binder — the lifegain combo identity stays exclusive to Syr Konrad. Argothian Enchantress is one of the proxy cards.</div>
+  </div>
+
+  <!-- ── SYR KONRAD ──────────────────────────────────────────── -->
+  <div class="deck-section" id="konrad">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#9333ea;"></div>
+      <h2>Syr Konrad, the Grim</h2>
+      <span class="commander">Mono-Black · Graveyard Combo</span>
+      <span class="count-badge" id="konrad-count">0 / 7</span>
+    </div>
+    <div class="swap-list">
+      <div class="swap-row" data-deck="konrad" data-id="konrad-1" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Vicious Rumors</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Buried Alive</span></div>
+      </div>
+      <div class="swap-row" data-deck="konrad" data-id="konrad-2" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Archfiend of Depravity</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Necropotence</span></div>
+      </div>
+      <div class="swap-row" data-deck="konrad" data-id="konrad-3" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Death Baron</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Grave Pact</span></div>
+      </div>
+      <div class="swap-row" data-deck="konrad" data-id="konrad-4" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Profane Memento</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Rings of Brighthearth</span><span class="tag tag-owned">on hold — no copy available</span></div>
+      </div>
+      <div class="swap-row" data-deck="konrad" data-id="konrad-5" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Zombie Master</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Stitcher's Supplier</span></div>
+      </div>
+      <div class="swap-row" data-deck="konrad" data-id="konrad-6" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Scheming Symmetry</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Phyrexian Arena</span></div>
+      </div>
+      <div class="swap-row" data-deck="konrad" data-id="konrad-7" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Sword of Body and Mind</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Bolas's Citadel</span></div>
+      </div>
+    </div>
+    <div class="box">Necropotence and Grave Pact are proxy cards from the order. The Rings of Brighthearth swap is on hold (no copy available) — Profane Memento stays in until a Rings is free; note the Basalt Monolith infinite-mana combo is offline until then.</div>
+  </div>
+
+  <!-- ── RUXA ────────────────────────────────────────────────── -->
+  <div class="deck-section" id="ruxa">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#4ade80;"></div>
+      <h2>Ruxa, Patient Professor</h2>
+      <span class="commander">Mono-Green · Vanilla Stompy</span>
+      <span class="count-badge" id="ruxa-count">0 / 14</span>
+    </div>
+    <div class="swap-list">
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-1" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Sandwurm Convergence</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Umbral Mantle</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-2" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Howl of the Night Pack</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Finale of Devastation</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-3" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Saproling Symbiosis</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Overwhelming Stampede</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-4" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Feed the Pack</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Pathbreaker Ibex</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-5" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Lignify</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Reclamation Sage</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-6" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Primal Bellow</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Concordant Crossroads</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-7" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Orazca Frillback</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Worldly Tutor</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-8" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Kalonian Tusker</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Beast Whisperer</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-9" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Swordwise Centaur</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Nevinyrral's Disk</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-10" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Alpine Grizzly</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Oblivion Stone</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-11" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Terrain Elemental</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Bane of Progress</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-12" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Hall of Triumph</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Krosan Grip</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-13" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Heraldic Banner</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Force of Vigor</span></div>
+      </div>
+      <div class="swap-row" data-deck="ruxa" data-id="ruxa-14" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Ghost Quarter</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Terastodon</span></div>
+      </div>
+    </div>
+    <div class="box">After this swap the Decklist Ruxa.md file needs updating — it still shows the pre-upgrade 99.</div>
+  </div>
+
+  <!-- ── JURASSIC PARK DINOS ─────────────────────────────────── -->
+  <div class="deck-section" id="dinos">
+    <div class="deck-header">
+      <div class="deck-dot" style="background:#c8891e;"></div>
+      <h2>Jurassic Park Dinos</h2>
+      <span class="commander">Pantlaza, Sun-Favored · Naya</span>
+      <span class="count-badge" id="dinos-count">0 / 28</span>
+    </div>
+
+    <div class="swap-list">
+      <div class="swap-row" data-deck="dinos" data-id="dinos-1" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Kinjalli's Sunwing</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Otepec Huntmaster</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-2" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Dino DNA</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Runic Armasaur</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-3" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Rampaging Brontodon</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Get Lost</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-4" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Plains (basic)</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Ondu Inversion</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-5" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Mountain (basic)</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Shatterskull Smashing</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-6" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Goring Ceratops</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Drover of the Mighty</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-7" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Sunfrill Imitator</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Carnage Tyrant</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-8" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Swooping Pteranodon</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Roaming Throne</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-9" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Itzquinth, Firstborn of Gishath</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Ghalta, Stampede Tyrant</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-10" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Bronzebeak Foragers</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Vaultborn Tyrant</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-11" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Wayta, Trainer Prodigy</span><span class="swap-arrow">▶ replaced by</span><span class="in-card">Bonehoard Dracosaur</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-12" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card">Descendants' Path</span><span class="swap-arrow">▶ comes out</span><span class="tag tag-cutonly">cut only</span></div>
+      </div>
+
+      <div class="swap-row" data-deck="dinos" data-id="dinos-13" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Forerunner of the Empire</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-14" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Blasphemous Act</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-15" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Garruk's Uprising</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-16" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Greater Good</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-17" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Kodama's Reach</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-18" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Nature's Lore</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-19" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Skyshroud Claim</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-20" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Heroic Intervention</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-21" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Lightning Greaves</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-22" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Semester's End</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-23" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Beast Within</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-24" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Fateful Absence</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-25" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Bellowing Aegisaur</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-26" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Trapjaw Tyrant</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-27" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Thunderherd Migration</span></div>
+      </div>
+      <div class="swap-row" data-deck="dinos" data-id="dinos-28" onclick="toggle(this)">
+        <div class="swap-checkbox"></div>
+        <div class="swap-body"><span class="out-card none">no cut assigned</span><span class="swap-arrow">▶ sleeve in</span><span class="in-card">Swords to Plowshares</span></div>
+      </div>
+    </div>
+
+    <div class="box warn"><strong>Heads-up:</strong> the 16 "no cut assigned" cards never had documented cuts — they displace whatever filled those slots before (most likely extra basics or filler). After all swaps, lay the deck out against <strong>Decklist Jurassic Park Dinos.md</strong> and pull anything not on that list until you're back at 99 + commander.</div>
+    <div class="box binder"><strong>To the binder (bought but not in the deck):</strong> Flawless Maneuver — you kept Welcome to . . . for the JP gate art. Atla Palani, Nest Tender — the add/cut list slotted her in for Descendants' Path, but the final 99 doesn't include her; if you want her in after all, something else has to come out.</div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">Reset all checkboxes</button>
+
+</main>
+
+<footer>
+  <p>Checkboxes saved automatically · Refreshing the page keeps your progress</p>
+</footer>
+
+<script>
+  const TOTAL = 59;
+
+  function toggle(row) {
+    row.classList.toggle('done');
+    save(row.dataset.id, row.classList.contains('done'));
+    updateProgress();
+  }
+
+  function save(id, state) {
+    localStorage.setItem('mtg-swap-' + id, state ? '1' : '0');
+  }
+
+  function load() {
+    document.querySelectorAll('.swap-row').forEach(row => {
+      const saved = localStorage.getItem('mtg-swap-' + row.dataset.id);
+      if (saved === '1') row.classList.add('done');
+    });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const done = document.querySelectorAll('.swap-row.done').length;
+    document.getElementById('progress-text').textContent = done + ' / ' + TOTAL;
+    document.getElementById('progress-fill').style.width = Math.round((done / TOTAL) * 100) + '%';
+
+    ['omnath', 'yurlok', 'konrad', 'ruxa', 'dinos'].forEach(deck => {
+      const rows = document.querySelectorAll(`.swap-row[data-deck="${deck}"]`);
+      const d = document.querySelectorAll(`.swap-row[data-deck="${deck}"].done`).length;
+      const el = document.getElementById(deck + '-count');
+      if (el) el.textContent = d + ' / ' + rows.length;
+    });
+  }
+
+  function resetAll() {
+    if (!confirm('Reset all checkboxes?')) return;
+    document.querySelectorAll('.swap-row').forEach(row => {
+      row.classList.remove('done');
+      localStorage.removeItem('mtg-swap-' + row.dataset.id);
+    });
+    updateProgress();
+  }
+
+  load();
+</script>
+
+</body>
+</html>

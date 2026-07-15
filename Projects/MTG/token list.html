@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Token Checklist — All Decks</title>
+<style>
+  body { font-family: Georgia, serif; color: #e0ddd8; background: #06060f; max-width: 900px; margin: 40px auto; padding: 0 24px; }
+  h1 { font-size: 1.6em; letter-spacing: 2px; margin-bottom: 4px;
+       background: linear-gradient(175deg, #f0d878 0%, #c9a227 55%, #8a6510 100%);
+       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  h2 { font-size: 1.15em; margin: 26px 0 8px; border-bottom: 2px solid #c9a227; padding-bottom: 4px; color: #f0d878; letter-spacing: 1px; }
+  .sub { color: #888; font-size: .85em; margin-bottom: 20px; font-family: 'Segoe UI', system-ui, sans-serif; letter-spacing: .06em; }
+  a.back { font-family: 'Segoe UI', system-ui, sans-serif; font-size: .78em; color: #c9a227; text-decoration: none; border-bottom: 1px solid #5a4510; }
+  table { width: 100%; border-collapse: collapse; font-size: .88em; margin-bottom: 8px; }
+  th { text-align: left; font-family: 'Segoe UI', system-ui, sans-serif; font-size: .72em; letter-spacing: .08em; text-transform: uppercase; color: #888; border-bottom: 1px solid #5a4510; padding: 5px 8px; }
+  td { padding: 6px 8px; border-bottom: 1px solid #181828; vertical-align: top; }
+  tr:nth-child(even) td { background: #0b0b16; }
+  .qty { white-space: nowrap; font-weight: bold; color: #f0d878; }
+  .src { font-size: .85em; color: #888; }
+  .note { background: #0b0b16; border-left: 3px solid #c9a227; padding: 8px 14px; font-size: .85em; margin: 14px 0; color: #b0aca4; }
+  .chk { width: 26px; }
+  .chk input { accent-color: #c9a227; cursor: pointer; }
+  tr.done td { color: #4a4a5e; text-decoration: line-through; }
+  tr.done td.chk, tr.done td .qty { text-decoration: none; }
+  .cnt { white-space: nowrap; }
+  .cnt button { width: 22px; height: 22px; border-radius: 50%; background: transparent; border: 1px solid #5a4510;
+                color: #c9a227; cursor: pointer; font-size: .95em; line-height: 1; vertical-align: middle; }
+  .cnt button:hover:not(:disabled) { border-color: #c9a227; background: #0b0b16; }
+  .cnt button:disabled { opacity: .25; cursor: default; border-color: #2a2a38; color: #4a4a5e; }
+  .cnt .n { display: inline-block; min-width: 28px; text-align: center; font-weight: bold; color: #f0d878; }
+  tr.done td .n { text-decoration: none; color: #4a4a5e; }
+  .tabs { display: flex; gap: 10px; margin: 20px 0 22px; }
+  .tabs button { font-family: 'Segoe UI', system-ui, sans-serif; font-size: .78em; letter-spacing: .1em; text-transform: uppercase;
+                 padding: 8px 18px; background: transparent; color: #c9a227; border: 1px solid #5a4510; border-radius: 7px; cursor: pointer; }
+  .tabs button.active { background: #c9a227; color: #06060f; font-weight: bold; }
+  .tabs button:hover:not(.active) { border-color: #c9a227; }
+  @media print {
+    body { margin: 0; max-width: none; background: #fff; color: #1a1a1a; }
+    h1 { -webkit-text-fill-color: initial; background: none; color: #1a1a1a; }
+    h2 { color: #1a1a1a; border-bottom-color: #333; page-break-after: avoid; }
+    th { color: #555; border-bottom-color: #999; }
+    td { border-bottom-color: #e2e0da; }
+    tr:nth-child(even) td { background: #f7f6f2; }
+    .qty { color: #1a1a1a; } .src { color: #555; } .sub { color: #666; }
+    .note { background: #f2f0e8; border-left-color: #8a6510; color: #1a1a1a; }
+    a.back { display: none; }
+    .tabs { display: none; }
+    .cnt button { display: none; }
+    .cnt .n { color: #1a1a1a; }
+    table { page-break-inside: avoid; }
+    @page { margin: 1.5cm; }
+  }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Back to decks</a>
+<h1>Token Checklist — All Decks</h1>
+<div class="sub">10 decks &nbsp;·&nbsp; what to bring and how many &nbsp;·&nbsp; generated from decklists via Scryfall &nbsp;·&nbsp; 09-07-2026</div>
+
+<div class="note"><strong>General advice:</strong> for anything marked "10+" bring dice instead of trying to own enough physical tokens — Lathril, Scute Swarm, Polyraptor, and Tendershoot Dryad all outgrow any reasonable token collection. Generic "Copy" tokens work across decks, so one shared stack of 6–8 copy tokens covers the whole binder.</div>
+
+<div class="tabs">
+  <button id="tab-deck" class="active" onclick="showView('deck')">By deck</button>
+  <button id="tab-token" onclick="showView('token')">By token</button>
+</div>
+
+<div id="view-deck">
+
+<h2>Dhalsim, Pliable Pacifist</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Eldrazi Spawn 0/1</td><td class="qty">1</td><td class="src">Malevolent Rumble</td></tr>
+<tr><td>Food</td><td class="qty">1</td><td class="src">Cache Grab</td></tr>
+<tr><td>Saproling 1/1</td><td class="qty">2–3</td><td class="src">Sporeweb Weaver</td></tr>
+<tr><td>Spider 1/2 reach</td><td class="qty">8–10</td><td class="src">Arachnogenesis (one per attacker!), Arasta of the Endless Web, Twin-Silk Spider</td></tr>
+</table>
+
+<h2>Hakbal of the Surging Soul (precon)</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Beast 3/3</td><td class="qty">1</td><td class="src">Beast Within</td></tr>
+<tr><td>Bird 1/1 flying</td><td class="qty">1</td><td class="src">Ravenform</td></tr>
+<tr><td>Boar 2/2</td><td class="qty">5–6</td><td class="src">Curse of the Swine (X exiled creatures get replaced — you choose targets on all boards)</td></tr>
+<tr><td>Copy (generic)</td><td class="qty">3–4</td><td class="src">Reflections of Littjara, Mist Dancer encore (3 at once)</td></tr>
+<tr><td>Frog Lizard 3/3</td><td class="qty">1</td><td class="src">Rapid Hybridization</td></tr>
+<tr><td>Map</td><td class="qty">1–2</td><td class="src">Topography Tracker</td></tr>
+<tr><td>Merfolk 1/1 hexproof</td><td class="qty">8–10</td><td class="src">Deeproot Waters (every Merfolk spell), Emperor Mihail II</td></tr>
+</table>
+
+<h2>Jurassic Park Dinos (Pantlaza)</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Beast 3/3</td><td class="qty">1</td><td class="src">Beast Within</td></tr>
+<tr><td>Clue</td><td class="qty">1</td><td class="src">Fateful Absence</td></tr>
+<tr><td>Copy (generic, for Polyraptor)</td><td class="qty">10+ (dice!)</td><td class="src">Polyraptor — the infinite combo makes arbitrary copies; Vaultborn Tyrant death copy</td></tr>
+<tr><td>Dinosaur 3/1 (red)</td><td class="qty">3–4</td><td class="src">Bonehoard Dracosaur (every upkeep on a land flip)</td></tr>
+<tr><td>Dinosaur 3/3 (green)</td><td class="qty">2–3</td><td class="src">Regisaur Alpha, Welcome to . . .</td></tr>
+<tr><td>Dinosaur Beast X/X trample</td><td class="qty">4–5</td><td class="src">Quartzwood Crasher (every combat damage — use dice for P/T)</td></tr>
+<tr><td>Egg 0/1 defender</td><td class="qty">4–6</td><td class="src">Dr. Ian Malcolm (Atla Palani, Nest Tender)</td></tr>
+<tr><td>Elephant 3/3</td><td class="qty">1</td><td class="src">Generous Gift</td></tr>
+<tr><td>Map</td><td class="qty">1</td><td class="src">Get Lost</td></tr>
+<tr><td>Treasure</td><td class="qty">3–4</td><td class="src">Bonehoard Dracosaur (nonland flips)</td></tr>
+</table>
+
+<h2>Lathril, Blade of the Elves</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Copy (generic)</td><td class="qty">1</td><td class="src">Elvish Dreadlord</td></tr>
+<tr><td>Elf Warrior 1/1</td><td class="qty">20+ (dice!)</td><td class="src">Lathril (X per hit), Elvish Warmaster, Lys Alana Huntmaster, Imperious Perfect, Elvish Promenade, Elven Ambush, Wolverine Riders, Tyvar Kell</td></tr>
+<tr><td>Tyvar Kell emblem</td><td class="qty">1 (optional)</td><td class="src">Tyvar Kell ultimate</td></tr>
+</table>
+
+<h2>Omnath, Locus of Creation</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Beast 3/3</td><td class="qty">1</td><td class="src">Beast Within</td></tr>
+<tr><td>Cat Beast 2/2</td><td class="qty">4–6</td><td class="src">Felidar Retreat (every landfall)</td></tr>
+<tr><td>Clue</td><td class="qty">3–4</td><td class="src">Tireless Tracker (every landfall)</td></tr>
+<tr><td>Copy (generic)</td><td class="qty">3</td><td class="src">Scute Swarm copies, Mythos of Illuna</td></tr>
+<tr><td>Elephant 3/3</td><td class="qty">1</td><td class="src">Generous Gift</td></tr>
+<tr><td>Food</td><td class="qty">1–2</td><td class="src">Oko, Thief of Crowns</td></tr>
+<tr><td>Illusion 1/1 flying</td><td class="qty">4–6</td><td class="src">Meloku the Clouded Mirror (combo piece — can make many)</td></tr>
+<tr><td>Insect 1/1 (green)</td><td class="qty">10+ (dice!)</td><td class="src">Scute Swarm — copies grow exponentially with landfall</td></tr>
+<tr><td>Plant 0/1</td><td class="qty">8–10</td><td class="src">Avenger of Zendikar (one per land you control)</td></tr>
+<tr><td>Zombie 2/2</td><td class="qty">2</td><td class="src">Hour of Promise (with 3+ Deserts... usually 2)</td></tr>
+</table>
+
+<h2>Ruxa, Patient Professor</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Beast 3/3</td><td class="qty">2–3</td><td class="src">Garruk, Primal Hunter (+1), Beast Within</td></tr>
+<tr><td>Phyrexian Beast 4/4</td><td class="qty">6–8</td><td class="src">Ezuri's Predation (one per opposing creature!)</td></tr>
+<tr><td>Saproling 1/1</td><td class="qty">10+ (dice!)</td><td class="src">Tendershoot Dryad (EVERY upkeep, all players), Saproling Symbiosis (doubles your creature count)</td></tr>
+<tr><td>Wolf 2/2</td><td class="qty">6–8</td><td class="src">Howl of the Night Pack (per Forest), Feed the Pack (per toughness)</td></tr>
+<tr><td>Wurm 5/5 and 6/6</td><td class="qty">4–6</td><td class="src">Sandwurm Convergence (5/5 each end step), Garruk, Primal Hunter ultimate (6/6 per land)</td></tr>
+</table>
+
+<h2>Sliver Gravemother</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Copy (generic)</td><td class="qty">4–6</td><td class="src">Sliver Gravemother encore (one per opponent = 3 at once), Hatchery Sliver</td></tr>
+<tr><td>Shapeshifter 2/2 changeling</td><td class="qty">2–3</td><td class="src">Maskwood Nexus</td></tr>
+<tr><td>Sliver 1/1</td><td class="qty">10+ (dice!)</td><td class="src">Sliver Queen (any amount of mana), Sliver Hive, Brood Sliver (per combat damage)</td></tr>
+<tr><td>Sliver Army 0/0 (amass)</td><td class="qty">1–2</td><td class="src">Lazotep Sliver (use dice for counters)</td></tr>
+</table>
+
+<h2>Syr Konrad, the Grim</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Thrull</td><td class="qty">4–6</td><td class="src">Szat's Will (X tokens, usually 3–5)</td></tr>
+<tr><td>Zombie 2/2</td><td class="qty">4</td><td class="src">Diregraf Colossus (per Zombie spell)</td></tr>
+</table>
+
+<h2>Yurlok of Scorch Thrash</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Beast 3/3</td><td class="qty">1</td><td class="src">Beast Within</td></tr>
+<tr><td>Treasure</td><td class="qty">4–6</td><td class="src">Spiteful Banditry (one per creature that died that turn)</td></tr>
+</table>
+
+<h2>Zhulodok Eldrazi</h2>
+<table>
+<tr><th>Token</th><th>Bring</th><th>Made by</th></tr>
+<tr><td>Copy (generic)</td><td class="qty">4–5</td><td class="src">Echoes of Eternity (copies EVERY colorless permanent spell), Mirrorpool</td></tr>
+<tr><td>Eldrazi Scion 1/1 (sac for {C})</td><td class="qty">4–6</td><td class="src">Spawnbed Protector (two per end step)</td></tr>
+<tr><td>Eldrazi Spawn 0/1 (sac for {C})</td><td class="qty">8</td><td class="src">Glaring Fleshraker (every colorless spell — cascade turns make 3+), Kozilek's Command (X)</td></tr>
+<tr><td>Spirit 2/2 (colorless)</td><td class="qty">2–3</td><td class="src">Ugin, the Ineffable (+1, repeatable)</td></tr>
+</table>
+
+<div class="note"><strong>Shared shopping tip:</strong> Beast 3/3 (Beast Within) appears in five decks and Copy tokens in six — a single set of each in your accessories box covers everything. The heavy lifters worth owning in bulk: Elf Warriors, Slivers, Saprolings, Spiders, and Eldrazi Spawn.</div>
+
+
+
+</div><!-- /view-deck -->
+
+<div id="view-token" style="display:none;">
+
+<h2>All tokens, A–Z <span id="tok-count" style="float:right;font-size:.75em;color:#888;"></span></h2>
+<div class="note">"Bring" is the maximum any single deck needs — you only pilot one deck at a time, so you never need the sum.</div>
+<table>
+<tr><th></th><th>Token</th><th>Bring</th><th>Have</th><th>Needed by</th></tr>
+<tr data-token="Beast 3/3 (green)"><td class="chk"><input type="checkbox"></td><td>Beast 3/3 (green)</td><td class="qty">3</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos, Hakbal, Omnath, Ruxa, Yurlok</td></tr>
+<tr data-token="Bird 1/1 flying"><td class="chk"><input type="checkbox"></td><td>Bird 1/1 flying</td><td class="qty">1</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Hakbal</td></tr>
+<tr data-token="Boar 2/2"><td class="chk"><input type="checkbox"></td><td>Boar 2/2</td><td class="qty">5–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Hakbal</td></tr>
+<tr data-token="Cat Beast 2/2"><td class="chk"><input type="checkbox"></td><td>Cat Beast 2/2</td><td class="qty">4–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Omnath</td></tr>
+<tr data-token="Clue"><td class="chk"><input type="checkbox"></td><td>Clue</td><td class="qty">3–4</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos, Omnath</td></tr>
+<tr data-token="Copy (generic)"><td class="chk"><input type="checkbox"></td><td>Copy (generic)</td><td class="qty">6–8 + dice</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos (Polyraptor! 10+), Eldrazi, Hakbal, Lathril, Omnath, Slivers</td></tr>
+<tr data-token="Dinosaur 3/1 (red)"><td class="chk"><input type="checkbox"></td><td>Dinosaur 3/1 (red)</td><td class="qty">3–4</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos</td></tr>
+<tr data-token="Dinosaur 3/3 (green)"><td class="chk"><input type="checkbox"></td><td>Dinosaur 3/3 (green)</td><td class="qty">2–3</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos</td></tr>
+<tr data-token="Dinosaur Beast X/X trample"><td class="chk"><input type="checkbox"></td><td>Dinosaur Beast X/X trample</td><td class="qty">4–5</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos</td></tr>
+<tr data-token="Egg 0/1 defender"><td class="chk"><input type="checkbox"></td><td>Egg 0/1 defender</td><td class="qty">4–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos</td></tr>
+<tr data-token="Eldrazi Scion 1/1 (sac for {C})"><td class="chk"><input type="checkbox"></td><td>Eldrazi Scion 1/1 (sac for {C})</td><td class="qty">4–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Eldrazi</td></tr>
+<tr data-token="Eldrazi Spawn 0/1 (sac for {C})"><td class="chk"><input type="checkbox"></td><td>Eldrazi Spawn 0/1 (sac for {C})</td><td class="qty">8</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dhalsim, Eldrazi</td></tr>
+<tr data-token="Elephant 3/3"><td class="chk"><input type="checkbox"></td><td>Elephant 3/3</td><td class="qty">1</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos, Omnath</td></tr>
+<tr data-token="Elf Warrior 1/1"><td class="chk"><input type="checkbox"></td><td>Elf Warrior 1/1</td><td class="qty">20+ (dice!)</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Lathril</td></tr>
+<tr data-token="Food"><td class="chk"><input type="checkbox"></td><td>Food</td><td class="qty">1–2</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dhalsim, Omnath</td></tr>
+<tr data-token="Frog Lizard 3/3"><td class="chk"><input type="checkbox"></td><td>Frog Lizard 3/3</td><td class="qty">1</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Hakbal</td></tr>
+<tr data-token="Illusion 1/1 flying"><td class="chk"><input type="checkbox"></td><td>Illusion 1/1 flying</td><td class="qty">4–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Omnath</td></tr>
+<tr data-token="Insect 1/1"><td class="chk"><input type="checkbox"></td><td>Insect 1/1</td><td class="qty">10+ (dice!)</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Omnath</td></tr>
+<tr data-token="Map"><td class="chk"><input type="checkbox"></td><td>Map</td><td class="qty">1–2</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos, Hakbal</td></tr>
+<tr data-token="Merfolk 1/1 hexproof"><td class="chk"><input type="checkbox"></td><td>Merfolk 1/1 hexproof</td><td class="qty">8–10</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Hakbal</td></tr>
+<tr data-token="Phyrexian Beast 4/4"><td class="chk"><input type="checkbox"></td><td>Phyrexian Beast 4/4</td><td class="qty">6–8</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Ruxa</td></tr>
+<tr data-token="Plant 0/1"><td class="chk"><input type="checkbox"></td><td>Plant 0/1</td><td class="qty">8–10</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Omnath</td></tr>
+<tr data-token="Saproling 1/1"><td class="chk"><input type="checkbox"></td><td>Saproling 1/1</td><td class="qty">10+ (dice!)</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dhalsim, Ruxa</td></tr>
+<tr data-token="Shapeshifter 2/2 changeling"><td class="chk"><input type="checkbox"></td><td>Shapeshifter 2/2 changeling</td><td class="qty">2–3</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Slivers</td></tr>
+<tr data-token="Sliver 1/1"><td class="chk"><input type="checkbox"></td><td>Sliver 1/1</td><td class="qty">10+ (dice!)</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Slivers</td></tr>
+<tr data-token="Sliver Army 0/0 (amass)"><td class="chk"><input type="checkbox"></td><td>Sliver Army 0/0 (amass)</td><td class="qty">1–2</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Slivers</td></tr>
+<tr data-token="Spider 1/2 reach"><td class="chk"><input type="checkbox"></td><td>Spider 1/2 reach</td><td class="qty">8–10</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dhalsim</td></tr>
+<tr data-token="Spirit 2/2 (colorless)"><td class="chk"><input type="checkbox"></td><td>Spirit 2/2 (colorless)</td><td class="qty">2–3</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Eldrazi</td></tr>
+<tr data-token="Thrull"><td class="chk"><input type="checkbox"></td><td>Thrull</td><td class="qty">4–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Syr Konrad</td></tr>
+<tr data-token="Treasure"><td class="chk"><input type="checkbox"></td><td>Treasure</td><td class="qty">4–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Dinos, Yurlok</td></tr>
+<tr data-token="Tyvar Kell emblem"><td class="chk"><input type="checkbox"></td><td>Tyvar Kell emblem</td><td class="qty">1 (optional)</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Lathril</td></tr>
+<tr data-token="Wolf 2/2"><td class="chk"><input type="checkbox"></td><td>Wolf 2/2</td><td class="qty">6–8</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Ruxa</td></tr>
+<tr data-token="Wurm 5/5 + 6/6"><td class="chk"><input type="checkbox"></td><td>Wurm 5/5 + 6/6</td><td class="qty">4–6</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Ruxa</td></tr>
+<tr data-token="Zombie 2/2"><td class="chk"><input type="checkbox"></td><td>Zombie 2/2</td><td class="qty">4</td><td class="cnt"><button class="minus" aria-label="minus">&#8722;</button><span class="n">0</span><button class="plus" aria-label="plus">+</button></td><td class="src">Konrad, Omnath</td></tr>
+</table>
+
+</div><!-- /view-token -->
+
+<script>
+(function () {
+  var key = 'token-checklist-v3';
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#view-token tr[data-token]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  try {  // migrate v2 checkbox-only state once
+    var old = JSON.parse(localStorage.getItem('token-checklist-v2') || '{}');
+    for (var k in old) { if (!(k in saved)) saved[k] = { c: 1, n: 0 }; }
+  } catch (e) {}
+  rows.forEach(function (r) {
+    var s = saved[r.dataset.token] || { c: 0, n: 0 };
+    r.querySelector('input[type=checkbox]').checked = !!s.c;
+    r.querySelector('.n').textContent = s.n || 0;
+  });
+  function update() {
+    var done = 0, state = {};
+    rows.forEach(function (r) {
+      var b = r.querySelector('input[type=checkbox]');
+      var n = parseInt(r.querySelector('.n').textContent, 10) || 0;
+      r.classList.toggle('done', b.checked);
+      r.querySelector('.plus').disabled = b.checked;
+      r.querySelector('.minus').disabled = b.checked;
+      if (b.checked) done++;
+      state[r.dataset.token] = { c: b.checked ? 1 : 0, n: n };
+    });
+    document.getElementById('tok-count').textContent = done + ' / ' + rows.length + ' collected';
+    var tbody = rows[0].parentNode;
+    rows.slice().sort(function (a, b) {
+      var ca = a.querySelector('input').checked ? 1 : 0;
+      var cb = b.querySelector('input').checked ? 1 : 0;
+      if (ca !== cb) return ca - cb;
+      return a.dataset.token.toLowerCase() < b.dataset.token.toLowerCase() ? -1 : 1;
+    }).forEach(function (r) { tbody.appendChild(r); });
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
+  }
+  rows.forEach(function (r) {
+    r.querySelector('input').addEventListener('change', update);
+    r.querySelector('.plus').addEventListener('click', function () {
+      var el = r.querySelector('.n');
+      el.textContent = (parseInt(el.textContent, 10) || 0) + 1;
+      update();
+    });
+    r.querySelector('.minus').addEventListener('click', function () {
+      var el = r.querySelector('.n');
+      el.textContent = Math.max(0, (parseInt(el.textContent, 10) || 0) - 1);
+      update();
+    });
+  });
+  update();
+})();
+
+function showView(which) {
+  document.getElementById('view-deck').style.display = which === 'deck' ? '' : 'none';
+  document.getElementById('view-token').style.display = which === 'token' ? '' : 'none';
+  document.getElementById('tab-deck').classList.toggle('active', which === 'deck');
+  document.getElementById('tab-token').classList.toggle('active', which === 'token');
+}
+</script>
+
+</body>
+</html>
